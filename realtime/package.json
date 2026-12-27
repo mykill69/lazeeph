@@ -1,0 +1,9 @@
+{
+  "name": "klik-realtime",
+  "private": true,
+  "description": "LazeePH live updates: tells signed-in apps that something changed, so they reload it at once.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.mjs", "test": "node --test" },
+  "dependencies": { "ws": "^8.18.0" }
+}

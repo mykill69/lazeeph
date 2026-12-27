@@ -1,0 +1,6 @@
+# Copy to /etc/cron.d/klik. Laravel's scheduler: expires bookings, archives, billing, pruning.
+* * * * * www-data cd /var/www/klik/backend && php artisan schedule:run >> /dev/null 2>&1
+# Nightly backup of databases and uploads at 02:30, kept 14 days (deploy/backup.sh). Set RCLONE_REMOTE to an rclone
+# "crypt" remote (encrypted: the uploads include ID photos) after `rclone config`, or the off-server copy is skipped.
+RCLONE_REMOTE=
+30 2 * * * root /var/www/klik/deploy/backup.sh >> /var/log/klik/backup.log 2>&1

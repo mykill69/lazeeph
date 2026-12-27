@@ -1,0 +1,13 @@
+# /etc/mysql/mariadb.conf.d/90-klik.cnf on the main database server.
+[mysqld]
+bind-address            = 127.0.0.1      # use the private network IP only when a replica is added
+innodb_buffer_pool_size = 4G             # about a third of RAM on a shared app+DB box
+innodb_flush_log_at_trx_commit = 1
+max_connections         = 300
+slow_query_log          = 1
+long_query_time         = 0.5
+# --- Replication (only when you add a second database server) ---
+server_id               = 1
+log_bin                 = mysql-bin
+binlog_format           = ROW
+expire_logs_days        = 7

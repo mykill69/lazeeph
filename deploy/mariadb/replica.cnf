@@ -1,0 +1,11 @@
+# /etc/mysql/mariadb.conf.d/90-klik.cnf on a READ REPLICA (second VPS, same data centre).
+# Then on the replica: CHANGE MASTER TO MASTER_HOST='<primary private IP>', MASTER_USER='repl',
+#   MASTER_PASSWORD='...', MASTER_USE_GTID=slave_pos; START SLAVE;
+# And in the app's .env: DB_READ_HOSTS=<replica private IP>
+[mysqld]
+server_id       = 2
+read_only       = 1
+log_bin         = mysql-bin
+relay_log       = relay-bin
+log_slave_updates = 1
+innodb_buffer_pool_size = 4G

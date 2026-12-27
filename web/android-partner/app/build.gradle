@@ -1,0 +1,92 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
+// Release signing for the Play Store: the upload key and its passwords live OUTSIDE the project.
+// Create keystore.properties next to this app folder (never commit it):
+//   storeFile=C:/Users/<you>/klik-keys/upload.jks
+//   storePassword=...
+//   keyAlias=upload
+//   keyPassword=...
+def keystorePropsFile = rootProject.file('keystore.properties')
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) keystorePropsFile.withInputStream { keystoreProps.load(it) }
+
+android {
+    namespace = "ph.klik.partner"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "ph.klik.partner"
+        minSdkVersion rootProject.ext.minSdkVersion
+        versionCode 1
+        versionName "1.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (keystorePropsFile.exists()) {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (keystorePropsFile.exists()) signingConfig signingConfigs.release
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+}
+
+apply from: 'capacitor.build.gradle'
+
+// A Play Store build must never be the laptop test build: https only, a real server, and signed.
+// Runs before every release build, however it is started (npm script, Android Studio, gradlew bundleRelease).
+tasks.register('klikReleaseCheck') {
+    doLast {
+        def net = file('src/main/res/xml/network_security_config.xml')
+        def cap = file('src/main/assets/capacitor.config.json')
+        def problems = []
+        if (net.exists() && net.text.contains('cleartextTrafficPermitted="true"')) problems << 'plain http is allowed (run: node scripts/cleartext.mjs off ' + project.rootDir.name + ')'
+        if (cap.exists() && cap.text.replaceAll('\\s', '').contains('"androidScheme":"http"')) problems << 'capacitor.config.json is the local http build (run npm run app:sync / partner:sync)'
+        def js = fileTree('src/main/assets/public/assets') { include '*.js' }
+        if (js.any { it.text =~ /http:\/\/(192\.168|10\.|127\.|localhost)/ }) problems << 'the app still points at the laptop (rename the .env.*.local file and sync again)'
+        if (!keystorePropsFile.exists()) problems << 'keystore.properties is missing, so the release would not be signed'
+        if (problems) throw new GradleException('Not a store build:\n - ' + problems.join('\n - '))
+    }
+}
+tasks.matching { it.name ==~ /pre.*ReleaseBuild/ }.configureEach { dependsOn 'klikReleaseCheck' }
+
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

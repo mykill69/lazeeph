@@ -1,0 +1,16 @@
+{
+  "name": "LazeePH Driver",
+  "short_name": "Driver",
+  "id": "/klik/drive",
+  "start_url": "/klik/drive",
+  "scope": "/klik/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#16100C",
+  "theme_color": "#16100C",
+  "icons": [
+    { "src": "/klik/app/lazee-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/klik/app/lazee-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/klik/app/lazee-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

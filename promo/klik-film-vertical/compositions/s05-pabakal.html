@@ -1,0 +1,203 @@
+<template>
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+@font-face { font-family: 'Instrument Sans'; font-weight: 400 700; src: url('assets/fonts/instrument-sans.woff2') format('woff2'); }
+#root { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; font-family: 'Instrument Sans', sans-serif; }
+.s05-pabakal-layer { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.s05-pabakal-world { position: absolute; left: 50%; top: 50%; will-change: transform; }
+.s05-pabakal-floor { width: 1400px; height: 1800px; transform-style: preserve-3d; }
+.s05-pabakal-map { position: absolute; left: 0; top: 0; width: 1400px; height: 1800px; border-radius: 40px; box-shadow: var(--float);
+  background: url('assets/map-town.svg') -650px 0px / 2700px 1800px no-repeat; }
+.s05-pabakal-rt { position: absolute; overflow: visible; will-change: transform; }
+.s05-pabakal-rt line { fill: none; stroke-width: 12; stroke-linecap: round; stroke-dasharray: 2 22; }
+.s05-pabakal-mk { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; will-change: transform; }
+.s05-pabakal-ring { position: absolute; left: 14px; top: 221px; width: 362px; height: 235px; border-radius: 20px; border: 3px solid var(--brand); box-sizing: border-box; opacity: 0; }
+.s05-pabakal-txt { position: absolute; left: 90px; will-change: transform; opacity: 0; }
+.s05-pabakal-txt.kit-eyebrow { font-size: 32px; }
+.s05-pabakal-txt.kit-h1 { font-size: 84px; line-height: 1.04; }
+.s05-pabakal-txt.kit-h2 { font-size: 44px; }
+.s05-pabakal-txt.kit-chip { font-size: 34px; }
+.s05-pabakal-txt.kit-chip svg { width: 34px; height: 34px; }
+</style>
+<div id="root" data-composition-id="s05-pabakal" data-width="1080" data-height="1920">
+  <div id="s05-pabakal-ground" class="clip kit-ground" data-start="0" data-duration="9.8182" data-track-index="0"></div>
+
+  <div id="s05-pabakal-stage" class="clip" data-start="0" data-duration="9.8182" data-track-index="1" style="position:absolute; inset:0; perspective:1866px; perspective-origin:50% 50%;">
+    <div id="s05-pabakal-drift" class="s05-pabakal-layer">
+      <div id="s05-pabakal-cam" class="s05-pabakal-layer">
+
+        <!-- map floor (below the phone; the camera cranes down to it) -->
+        <div id="s05-pabakal-floor" class="s05-pabakal-world s05-pabakal-floor">
+          <div class="s05-pabakal-map"></div>
+          <svg id="s05-pabakal-r1" class="s05-pabakal-rt" style="left:370px; top:370px" width="620" height="20"><line x1="10" y1="10" x2="610" y2="10" stroke="#16181B"/></svg>
+          <svg id="s05-pabakal-r2" class="s05-pabakal-rt" style="left:970px; top:370px" width="20" height="340"><line x1="10" y1="10" x2="10" y2="330" stroke="#16181B"/></svg>
+          <svg id="s05-pabakal-r3" class="s05-pabakal-rt" style="left:970px; top:690px" width="20" height="320"><line x1="10" y1="10" x2="10" y2="310" stroke="#16181B"/></svg>
+          <svg id="s05-pabakal-r4" class="s05-pabakal-rt" style="left:410px; top:990px" width="580" height="20"><line x1="10" y1="10" x2="570" y2="10" stroke="#16181B"/></svg>
+          <svg id="s05-pabakal-r5" class="s05-pabakal-rt" style="left:410px; top:990px" width="20" height="320"><line x1="10" y1="10" x2="10" y2="310" stroke="#2563EB"/></svg>
+          <svg id="s05-pabakal-r6" class="s05-pabakal-rt" style="left:410px; top:1290px" width="500" height="20"><line x1="10" y1="10" x2="490" y2="10" stroke="#2563EB"/></svg>
+
+          <div id="s05-pabakal-pin1" class="s05-pabakal-mk"><div class="kit-zoom" style="--z:2.4"><span class="kit-store-n">1</span></div><div class="kit-zoom" style="--z:2.4"><div class="kit-store-pin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 016 0v2"/></svg></div></div></div>
+          <div id="s05-pabakal-pin2" class="s05-pabakal-mk"><div class="kit-zoom" style="--z:2.4"><span class="kit-store-n">2</span></div><div class="kit-zoom" style="--z:2.4"><div class="kit-store-pin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 016 0v2"/></svg></div></div></div>
+          <div id="s05-pabakal-pin3" class="s05-pabakal-mk"><div class="kit-zoom" style="--z:2.4"><span class="kit-store-n">3</span></div><div class="kit-zoom" style="--z:2.4"><div class="kit-store-pin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 016 0v2"/></svg></div></div></div>
+          <div id="s05-pabakal-cust" class="s05-pabakal-mk"><div class="kit-zoom" style="--z:2.6"><div class="kit-customer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0115 0"/></svg></div></div></div>
+          <div id="s05-pabakal-trike" class="s05-pabakal-mk"><div class="kit-zoom" style="--z:2.4"><div class="kit-trike"><svg viewBox="0 0 32 32" width="24" height="24"><rect x="8.5" y="4" width="7" height="24" rx="3.5" fill="#fff"/><rect x="5" y="8" width="14" height="2.6" rx="1.3" fill="#fff"/><rect x="17" y="10.5" width="9.5" height="15" rx="3.2" fill="#fff" opacity=".7"/><circle cx="12" cy="16" r="2" fill="#1F4FD8"/></svg></div></div></div>
+        </div>
+
+        <!-- three store lists (deal out of the phone) -->
+        <div id="s05-pabakal-card1" class="s05-pabakal-world"><div class="kit-zoom" style="--z:1.45">
+          <div class="kit-card kit-app" style="width:340px; padding:16px">
+            <div style="display:flex; gap:10px; align-items:center"><span class="kit-store-n">1</span><b style="font:700 16px 'Instrument Sans'" data-layout-allow-overlap>What to buy at Inasal sa Plaza</b></div>
+            <div class="kit-field" style="margin-top:10px" data-layout-allow-overlap>2 pcs chicken inasal<br>2 extra rice</div>
+          </div></div></div>
+        <div id="s05-pabakal-card2" class="s05-pabakal-world"><div class="kit-zoom" style="--z:1.45">
+          <div class="kit-card kit-app" style="width:340px; padding:16px">
+            <div style="display:flex; gap:10px; align-items:center"><span class="kit-store-n">2</span><b style="font:700 16px 'Instrument Sans'" data-layout-allow-overlap>What to buy at Tita Mely's Bakeshop</b></div>
+            <div class="kit-field" style="margin-top:10px" data-layout-allow-overlap>10 pcs pan de sal<br>1 ensaymada</div>
+          </div></div></div>
+        <div id="s05-pabakal-card3" class="s05-pabakal-world"><div class="kit-zoom" style="--z:1.45">
+          <div class="kit-card kit-app" style="width:340px; padding:16px">
+            <div style="display:flex; gap:10px; align-items:center"><span class="kit-store-n">3</span><b style="font:700 16px 'Instrument Sans'" data-layout-allow-overlap>What to buy at Bautista Hardware</b></div>
+            <div class="kit-field" style="margin-top:10px" data-layout-allow-overlap>1 kilo pako<br>1 martilyo</div>
+          </div></div></div>
+
+        <!-- the iPhone on the Pabakal screen -->
+        <div id="s05-pabakal-phone" class="s05-pabakal-world"><div class="kit-zoom" style="--z:1.25">
+          <div class="kit-iphone">
+            <div class="kit-iphone-bezel"></div>
+            <div class="kit-iphone-screen">
+              <div class="kit-iphone-sb" style="--sb:#fff; --sb-ink:#111418">
+                <span>9:41</span>
+                <span class="kit-sb-r">
+                  <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+                  <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.2c2.4 0 4.6.9 6.2 2.5l1.3-1.3A10.6 10.6 0 0 0 8 .3 10.6 10.6 0 0 0 .5 3.4l1.3 1.3A8.8 8.8 0 0 1 8 2.2Zm0 3.6c1.4 0 2.7.5 3.7 1.5L13 6a7 7 0 0 0-10 0l1.3 1.3c1-1 2.3-1.5 3.7-1.5Zm0 3.5c-.6 0-1.1.2-1.5.6L8 11.4l1.5-1.5c-.4-.4-.9-.6-1.5-.6Z"/></svg>
+                  <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="currentColor"/><rect x="24.5" y="4.5" width="2" height="4" rx="1" fill="currentColor" opacity=".4"/></svg>
+                </span>
+              </div>
+              <div class="kit-iphone-island"></div>
+              <div class="kit-iphone-view">
+                <img src="assets/captures/pabakal.png" alt="">
+                <div id="s05-pabakal-ring" class="s05-pabakal-ring"></div>
+              </div>
+              <div class="kit-iphone-safe" style="--safe:#fff"></div>
+              <div class="kit-iphone-hi" style="--hi:#111418"></div>
+            </div>
+          </div>
+        </div></div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- film text (2D, outside the rig) - top band -->
+  <div id="s05-pabakal-text" class="clip" data-start="0" data-duration="9.8182" data-track-index="3" style="position:absolute; inset:0;">
+    <div id="s05-pabakal-eyebrow" class="kit-eyebrow s05-pabakal-txt" style="top:170px">PABAKAL</div>
+    <div id="s05-pabakal-h1a" class="kit-h1 s05-pabakal-txt" style="top:222px">Ipabili, kahit sa</div>
+    <div id="s05-pabakal-h1b" class="kit-h1 s05-pabakal-txt" style="top:310px">iba't ibang tindahan.</div>
+    <div id="s05-pabakal-h2" class="kit-h2 s05-pabakal-txt" style="top:226px">Di mo na kailangang lumabas.</div>
+    <div id="s05-pabakal-chip1" class="kit-chip s05-pabakal-txt" style="top:310px"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/></svg><span>Cash on delivery</span></div>
+    <div id="s05-pabakal-chip2" class="kit-chip brand s05-pabakal-txt" style="top:410px"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Bayad pagdating · may resibo</span></div>
+  </div>
+
+  <!-- seam in: solid white plate -->
+  <div id="s05-pabakal-plate" class="clip" data-start="0" data-duration="9.8182" data-track-index="5" style="position:absolute; inset:0; background:#FFFFFF; opacity:1;"></div>
+  <div id="s05-pabakal-grain" class="clip kit-grain" data-start="0" data-duration="9.8182" data-track-index="9"></div>
+</div>
+<script>
+(function () {
+  var P = 's05-pabakal-';
+  var $ = function (id) { return '#' + P + id; };
+  var D = 9.8182, B = 0.5455;
+  var tl = gsap.timeline({ paused: true });
+  var FRX = 54;   // map floor tilt
+  var CRANE = -2010;
+
+  // ---------- static poses ----------
+  var ctr = { xPercent: -50, yPercent: -50, force3D: true };
+  gsap.set($('phone'), Object.assign({ x: 300, y: 360, z: 0, rotationY: -10 }, ctr));
+  var SRC = { x: 300, y: 200, z: -60, scale: 0.5, rotationY: -10 };
+  var CARDS = [
+    { id: 'card1', x: -200, y: -170, z: -60, ry: 12 },
+    { id: 'card2', x: -165, y: 50, z: 40, ry: 9 },
+    { id: 'card3', x: -130, y: 270, z: 140, ry: 6 }
+  ];
+  CARDS.forEach(function (c) { gsap.set($(c.id), Object.assign({}, SRC, { opacity: 0 }, ctr)); });
+  gsap.set($('floor'), Object.assign({ x: 0, y: 2150, z: -250, rotationX: FRX }, ctr));
+  ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'].forEach(function (r) { gsap.set($(r), { z: 2, force3D: true }); });
+  var mk = function (id, x, y) { gsap.set($(id), { x: x, y: y, z: 4, xPercent: -50, yPercent: -100, rotationX: -FRX, transformOrigin: '50% 100%', force3D: true }); };
+  mk('pin1', 300, 380); mk('pin2', 1060, 700); mk('pin3', 340, 1000); mk('cust', 980, 1300); mk('trike', 380, 380);
+  var CLIP = { r: 'inset(0% 100% 0% 0%)', l: 'inset(0% 0% 0% 100%)', d: 'inset(0% 0% 100% 0%)' };
+  gsap.set([$('r1'), $('r6')], { clipPath: CLIP.r });
+  gsap.set($('r4'), { clipPath: CLIP.l });
+  gsap.set([$('r2'), $('r3'), $('r5')], { clipPath: CLIP.d });
+
+  // ---------- constant drift ----------
+  tl.fromTo($('drift'), { scale: 1, rotationY: -1.2 }, { scale: 1.025, rotationY: 1.2, duration: D, ease: 'sine.inOut', force3D: true }, 0);
+
+  // ---------- 1. seam in: white plate reveals the phone already turning ----------
+  tl.fromTo($('plate'), { opacity: 1 }, { opacity: 0, duration: 0.65, ease: 'power2.out' }, 0.10);
+  tl.fromTo($('cam'), { z: -160 }, { z: 0, duration: 2.4, ease: 'power2.inOut', force3D: true }, 0);
+  tl.fromTo($('phone'), { rotationY: -34 }, { rotationY: -10, duration: 1.9, ease: 'power3.out', force3D: true }, 0);
+
+  // ---------- 2. headline, beats 1-3 ----------
+  var txtIn = function (id, t) { tl.fromTo($(id), { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out', force3D: true }, t); };
+  txtIn('eyebrow', 1 * B); txtIn('h1a', 2 * B); txtIn('h1b', 3 * B);
+
+  // ---------- 3. store lists deal out of the phone, beats 4, 5, 6 ----------
+  tl.fromTo($('ring'), { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.out' }, 4 * B - 0.2);
+  tl.fromTo($('ring'), { opacity: 1 }, { opacity: 0, duration: 0.4, ease: 'power2.in', immediateRender: false }, 6 * B + 0.5);
+  CARDS.forEach(function (c, i) {
+    var t = (4 + i) * B;
+    tl.fromTo($(c.id), { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'power2.out' }, t);
+    tl.fromTo($(c.id), { x: SRC.x, y: SRC.y, z: SRC.z, scale: SRC.scale, rotationY: SRC.rotationY },
+      { x: c.x, y: c.y, z: c.z, scale: 1, rotationY: c.ry, duration: 0.7, ease: 'back.out(1.5)', force3D: true }, t);
+  });
+  tl.fromTo($('cam'), { x: 0 }, { x: -40, duration: 2.6, ease: 'sine.inOut', force3D: true }, 2.0);
+
+  // ---------- 4. crane down to the map floor; routes + trike ----------
+  ['h1a', 'h1b'].forEach(function (id, i) {
+    tl.fromTo($(id), { opacity: 1, y: 0 }, { opacity: 0, y: -18, duration: 0.35, ease: 'power2.in', immediateRender: false }, 4.25 + i * 0.04);
+  });
+  CARDS.forEach(function (c, i) {
+    tl.fromTo($(c.id), { opacity: 1 }, { opacity: 0, duration: 0.4, ease: 'power2.in', immediateRender: false }, 4.4 + i * 0.05);
+  });
+  tl.fromTo($('phone'), { opacity: 1 }, { opacity: 0, duration: 0.5, ease: 'power2.in' }, 4.6);
+  tl.fromTo($('cam'), { y: 0 }, { y: CRANE, duration: 1.5, ease: 'power2.inOut', force3D: true }, 4.45);
+  tl.fromTo($('cam'), { z: 0 }, { z: 60, duration: 3.6, ease: 'sine.inOut', force3D: true, immediateRender: false }, 5.6);
+
+  // each leg: two axis-aligned pieces; durations split by length so the trike keeps its speed through the corner
+  var pos = { x: 380, y: 380 };
+  var piece = function (rid, axis, dir, to, t, d, ease) {
+    tl.fromTo($(rid), { clipPath: CLIP[dir] }, { clipPath: 'inset(0% 0% 0% 0%)', duration: d, ease: ease }, t);
+    var f = {}; f[axis] = pos[axis]; var v = {}; v[axis] = to; pos[axis] = to;
+    tl.fromTo($('trike'), f, Object.assign(v, { duration: d, ease: ease, force3D: true, immediateRender: false }), t);
+  };
+  var leg = function (a, b, t, total, l1, l2) {
+    var d1 = total * l1 / (l1 + l2), d2 = total - d1;
+    piece(a[0], a[1], a[2], a[3], t, d1, 'power1.in');
+    piece(b[0], b[1], b[2], b[3], t + d1, d2, 'power1.out');
+  };
+  leg(['r1', 'x', 'r', 980], ['r2', 'y', 'd', 700], 9 * B, B, 600, 320);
+  leg(['r3', 'y', 'd', 1000], ['r4', 'x', 'l', 420], 10 * B, B, 300, 560);
+  leg(['r5', 'y', 'd', 1300], ['r6', 'x', 'r', 900], 11 * B, 2 * B, 300, 480);
+
+  // store / customer pops when the rider arrives
+  var pop = function (id, t) {
+    tl.fromTo($(id), { scale: 1 }, { scale: 1.2, duration: 0.14, ease: 'power2.out', force3D: true }, t);
+    tl.fromTo($(id), { scale: 1.2 }, { scale: 1, duration: 0.36, ease: 'back.out(1.6)', force3D: true, immediateRender: false }, t + 0.14);
+  };
+  pop('pin1', 9 * B); pop('pin2', 10 * B); pop('pin3', 11 * B); pop('cust', 13 * B);
+
+  txtIn('h2', 10 * B); txtIn('chip1', 12 * B); txtIn('chip2', 13 * B);
+
+  // ---------- 5. text leaves by 8.6; whip pan out to the left ----------
+  ['eyebrow', 'h2', 'chip1', 'chip2'].forEach(function (id, i) {
+    tl.fromTo($(id), { opacity: 1, y: 0 }, { opacity: 0, y: -18, duration: 0.4, ease: 'power2.in', immediateRender: false }, 8.05 + i * 0.025);
+  });
+  tl.fromTo($('cam'), { x: -40 }, { x: -3400, duration: 0.45, ease: 'power2.in', force3D: true, immediateRender: false }, 9.30);
+  tl.set($('cam'), { opacity: 0 }, 9.755);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines['s05-pabakal'] = tl;
+})();
+</script>
+</template>

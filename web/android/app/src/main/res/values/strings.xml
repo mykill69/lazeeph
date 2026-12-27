@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LazeePH</string>
+    <string name="title_activity_main">LazeePH</string>
+    <string name="package_name">ph.klik.app</string>
+    <string name="custom_url_scheme">ph.klik.app</string>
+</resources>

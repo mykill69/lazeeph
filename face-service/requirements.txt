@@ -1,0 +1,7 @@
+opencv-python-headless==5.1.0.95
+onnxruntime==1.32.0
+numpy==2.5.5
+# Document check (documents.py). Install rapidocr with --no-deps: it asks for opencv-python, which would clash
+# with opencv-python-headless above (both are cv2):
+#   pip install --no-deps rapidocr_onnxruntime==1.4.4
+#   pip install pyclipper==1.4.0 shapely==2.2.0 six==1.17.0 PyYAML==6.0.5 pillow==13.0.0 tqdm==4.70.2 colorama==0.4.6

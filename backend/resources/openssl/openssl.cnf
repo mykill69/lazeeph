@@ -1,0 +1,6 @@
+# Minimal OpenSSL config for EC key generation (Web Push).
+# Some PHP builds (e.g. XAMPP on Windows) cannot find a system openssl.cnf.
+[ req ]
+default_bits = 2048
+distinguished_name = dn
+[ dn ]

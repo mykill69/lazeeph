@@ -1,0 +1,69 @@
+# Secrets
+.env
+backend/.env
+*.pem
+# Android signing keys, their passwords and Firebase config
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+# Local test builds point at the laptop: never ship them
+web/.env.*.local
+DEMO-ACCOUNTS.md
+
+# Dependencies
+backend/vendor/
+web/node_modules/
+
+# Build output (rebuild with: cd web && npm run build)
+backend/public/app/
+
+# Laravel runtime
+backend/storage/*.key
+backend/storage/logs/*.log
+backend/storage/app/private/
+backend/storage/framework/cache/data/
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*.php
+backend/.phpunit.result.cache
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Uploaded files: IDs, selfies, receipts, photos (personal data, encrypted or not, never in git)
+backend/storage/app/*
+!backend/storage/app/.gitignore
+backend/storage/framework/testing/
+backend/bootstrap/cache/*.php
+
+# Face service: Python environment and downloaded models (face-service/face_service.py lists where they come from)
+face-service/.venv/
+face-service/models/
+__pycache__/
+
+# Live updates relay dependencies
+realtime/node_modules/
+
+# Phone app builds
+web/dist/
+web/dist-native/
+web/dist-partner/
+web/android*/app/build/
+web/android*/.gradle/
+web/android*/build/
+*.apk
+*.aab
+
+# Promo film work files, renders and voice recordings (big; keep the sources only)
+promo/*/node_modules/
+promo/*/renders/
+promo/*/.hyperframes/
+promo/*/.media/
+promo/voice/
+*.mp4
+*.mov
+promo/*/snapshots/
+*.wav

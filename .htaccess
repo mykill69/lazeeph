@@ -1,0 +1,20 @@
+# Serve the platform by routing everything into backend/public/.
+# The app's address is /klik/ (C:\xampp\htdocs\klik is a folder junction pointing at this folder).
+# Source folders (web/, docs/, backend/app, .env) are never reachable over HTTP.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Old address: send page visits on /tricycle-platform/... to the same page on /klik/...
+    RewriteCond %{REQUEST_METHOD} =GET
+    RewriteCond %{REQUEST_URI} ^/tricycle-platform(/.*)?$
+    RewriteRule ^ /klik%1 [R=301,L]
+    # Live updates: /klik/ws goes to the relay (realtime/server.mjs) on this machine only.
+    <IfModule mod_proxy_wstunnel.c>
+        RewriteCond %{HTTP:Upgrade} =websocket [NC]
+        RewriteRule ^ws$ ws://127.0.0.1:6001/ws [P,L]
+    </IfModule>
+    RewriteRule ^(.*)$ backend/public/$1 [L]
+</IfModule>
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

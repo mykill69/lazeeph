@@ -1,0 +1,112 @@
+<template>
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+@font-face { font-family: 'Instrument Sans'; font-weight: 400 700; src: url('assets/fonts/instrument-sans.woff2') format('woff2'); }
+#root { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; font-family: 'Instrument Sans', sans-serif; }
+.s07-close-layer { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.s07-close-world { position: absolute; left: 50%; top: 50%; will-change: transform; }
+.s07-close-col { width: 900px; margin-left: -450px; text-align: center; }
+.s07-close-markw { width: 200px; height: 200px; margin-left: -100px; margin-top: -100px; }
+.s07-close-mk { width: 200px; height: 200px; border-radius: 48px; }
+.s07-close-line { font: 700 44px/1.2 'Instrument Sans', sans-serif; color: var(--ink); white-space: nowrap; }
+.s07-close-col .kit-chip { font-size: 34px; }
+.s07-close-col .kit-h2 { font-size: 44px; }
+.s07-close-soon { display: inline-block; padding: 7px 16px; border-radius: 999px; background: var(--orange); color: #fff; font: 700 32px/1 'Instrument Sans', sans-serif; letter-spacing: .04em; }
+</style>
+<div id="root" data-composition-id="s07-close" data-width="1080" data-height="1920">
+  <div id="s07-close-ground" class="clip kit-ground" data-start="0" data-duration="6.5455" data-track-index="0"></div>
+  <div id="s07-close-stage" class="clip" data-start="0" data-duration="6.5455" data-track-index="1" style="position:absolute; inset:0; perspective:1866px; perspective-origin:50% 50%;">
+    <div id="s07-close-drift" class="s07-close-layer">
+      <div id="s07-close-cam" class="s07-close-layer">
+
+        <!-- stacked lockup, centered, y 600-1310 -->
+        <div id="s07-close-word" class="s07-close-world s07-close-col kit-word"><span>KLIK</span></div>
+        <div id="s07-close-line" class="s07-close-world s07-close-col s07-close-line"><span>Sakay · Pabakal · Padala</span></div>
+        <svg id="s07-close-under" class="s07-close-world" width="560" height="24" viewBox="0 0 560 24" style="margin-left:-280px; clip-path: inset(0px 560px 0px 0px);">
+          <path class="kit-route" stroke="#1F4FD8" d="M10 12 C 140 6, 280 18, 420 10 S 530 10, 550 12"/>
+        </svg>
+        <div id="s07-close-chip" class="s07-close-world s07-close-col"><div class="kit-chip"><span class="s07-close-soon">SOON</span><span>Kaon · malapit na</span></div></div>
+        <div id="s07-close-h2" class="s07-close-world s07-close-col kit-h2" style="white-space:nowrap"><span>Para sa Kabankalan.</span></div>
+
+        <div id="s07-close-markw" class="s07-close-world s07-close-markw">
+          <div id="s07-close-mark" class="kit-mark s07-close-mk" style="background:url('assets/klik-mark.svg') 0 0 / 200px 200px no-repeat;"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- seam in: solid KLIK blue that shrinks into the mark tile -->
+  <div id="s07-close-plate-in" class="clip" data-start="0" data-duration="6.5455" data-track-index="5" style="position:absolute; inset:0; background:#1F4FD8; opacity:1; clip-path: inset(0px 0px 0px 0px round 0px);">
+    <div id="s07-close-plate-k" style="position:absolute; left:440px; top:860px; width:200px; height:200px; background:url('assets/klik-mark.svg') 0 0 / 200px 200px no-repeat; opacity:0;"></div>
+  </div>
+
+  <!-- seam out: Mark pose (shared with s01's first frame) -->
+  <div id="s07-close-plate-out" class="clip kit-ground" data-start="0" data-duration="6.5455" data-track-index="6" style="opacity:0;">
+    <img class="kit-mark" src="assets/klik-mark.svg" alt="" style="position:absolute; left:440px; top:860px; width:200px; height:200px; border-radius:48px;">
+  </div>
+
+  <div id="s07-close-grain" class="clip kit-grain" data-start="0" data-duration="6.5455" data-track-index="9"></div>
+</div>
+<script>
+(function () {
+  var P = 's07-close-';
+  var $ = function (id) { return '#' + P + id; };
+  var D = 6.5455;
+  var B = 0.5455;
+  var tl = gsap.timeline({ paused: true });
+
+  // stacked lockup layout (world px from frame center 540,960; text y = top edge)
+  var MY = -260;                       // mark center at screen y 700
+  var WY = -120, LY = 60, UY = 123, CY = 183, HY = 200;
+  gsap.set($('cam'), { x: 0, y: 0, z: 0, transformOrigin: '50% 50%', force3D: true });
+  gsap.set($('drift'), { scale: 1, rotationY: 0, transformOrigin: '50% 50%', force3D: true });
+  gsap.set($('markw'), { x: 0, y: 0, z: 0, rotationY: 0, force3D: true });
+  gsap.set($('mark'), { opacity: 0 });
+  gsap.set($('word'), { y: WY, force3D: true });
+  gsap.set($('line'), { y: LY, force3D: true });
+  gsap.set($('under'), { y: UY, force3D: true });
+  gsap.set($('chip'), { y: CY, force3D: true });
+  gsap.set($('h2'), { y: HY, force3D: true });
+  gsap.set($('chip'), { display: 'none' });
+  gsap.set([$('word'), $('line'), $('chip'), $('h2')], { opacity: 0 });
+
+  // 1. hold blue, then the blue frame shrinks into the mark tile (leaf clipPath, inset + round)
+  tl.fromTo($('plate-in'), { clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: 'inset(860px 440px 860px 440px round 48px)', duration: 0.99, ease: 'expo.inOut' }, 0.1);
+  tl.fromTo($('plate-k'), { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 0.7);
+  // in-rig mark fades in under the plate (only its shadow shows around the shrinking tile)
+  tl.fromTo($('mark'), { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power2.out' }, 0.62);
+  // hand off on beat 2
+  tl.set($('plate-in'), { opacity: 0 }, B * 2);
+
+  // drift from the hand-off, home to identity before the end plate
+  tl.fromTo($('drift'), { scale: 1, rotationY: 0 }, { scale: 1.02, rotationY: -1.2, duration: 2.6, ease: 'sine.inOut', force3D: true }, B * 2);
+  tl.fromTo($('drift'), { scale: 1.02, rotationY: -1.2 }, { scale: 1, rotationY: 0, duration: 2.6, ease: 'sine.inOut', force3D: true, immediateRender: false }, B * 2 + 2.6);
+
+  // the mark rises to the top of the stack
+  tl.fromTo($('markw'), { x: 0, y: 0, z: 0, rotationY: 0 }, { x: 0, y: MY, z: 30, rotationY: 10, duration: 0.7, ease: 'expo.out', force3D: true }, B * 2);
+
+  // 2. lockup lands on the beats
+  tl.fromTo($('word'), { y: WY + 24, opacity: 0 }, { y: WY, opacity: 1, duration: 0.8, ease: 'back.out(1.5)', force3D: true }, B * 2);
+  tl.fromTo($('line'), { y: LY + 30, opacity: 0 }, { y: LY, opacity: 1, duration: 0.7, ease: 'expo.out', force3D: true }, B * 3);
+  tl.fromTo($('under'), { clipPath: 'inset(0px 560px 0px 0px)' }, { clipPath: 'inset(0px 0px 0px 0px)', duration: 0.9, ease: 'power2.inOut' }, B * 4);
+  tl.fromTo($('chip'), { y: CY + 30, opacity: 0 }, { y: CY, opacity: 1, duration: 0.7, ease: 'back.out(1.6)', force3D: true }, B * 5);
+  tl.fromTo($('h2'), { y: HY + 30, opacity: 0 }, { y: HY, opacity: 1, duration: 0.7, ease: 'expo.out', force3D: true }, B * 6);
+
+  // 3. hold 3.27-4.7 (drift only)
+
+  // 4. everything but the mark leaves (gone by 5.3)
+  tl.to([$('word'), $('line'), $('chip'), $('h2')], { opacity: 0, y: '+=40', duration: 0.5, ease: 'power2.in' }, 4.8);
+  tl.to($('under'), { clipPath: 'inset(0px 0px 0px 560px)', duration: 0.5, ease: 'power2.in' }, 4.8);
+  // the mark comes home and flattens into the Mark pose by 6.35
+  tl.fromTo($('markw'), { x: 0, y: MY, z: 30, rotationY: 10 }, { x: 0, y: 0, z: 0, rotationY: 0, duration: 1.45, ease: 'power2.inOut', force3D: true, immediateRender: false }, 4.9);
+
+  // seam out: Mark pose plate on at 6.43, rig mark hidden under it
+  tl.set($('plate-out'), { opacity: 1 }, 6.43);
+  tl.set($('mark'), { opacity: 0 }, 6.43);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines['s07-close'] = tl;
+})();
+</script>
+</template>
