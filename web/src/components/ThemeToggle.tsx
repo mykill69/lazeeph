@@ -8,7 +8,7 @@ const Moon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
  * Appearance switch. tone: light (passenger, store), night (partner apps), console (admin).
  * compact: a single round button that steps Automatic -> Light -> Dark (for headers).
  */
-export default function ThemeToggle({ tone = 'light', compact = false, className = '' }: { tone?: 'light' | 'night' | 'console' | 'onBrand'; compact?: boolean; className?: string }) {
+export default function ThemeToggle({ tone = 'light', compact = false, className = '', hideLabel = false }: { tone?: 'light' | 'night' | 'console' | 'onBrand'; compact?: boolean; className?: string; hideLabel?: boolean }) {
   const t = useTheme()
   if (compact) {
     const next: ThemePref = t.pref === 'auto' ? 'light' : t.pref === 'light' ? 'dark' : 'auto'
@@ -26,7 +26,7 @@ export default function ThemeToggle({ tone = 'light', compact = false, className
   const off = tone === 'console' ? 'text-console-mute' : tone === 'night' ? 'text-night-mute' : 'text-ink-3'
   return (
     <div className={className}>
-      <p className={`mb-1.5 text-sm font-medium ${off}`}>Appearance</p>
+      {!hideLabel && <p className={`mb-1.5 text-sm font-medium ${off}`}>Appearance</p>}
       <div role="radiogroup" aria-label="Appearance" className={`grid grid-cols-3 gap-1 rounded-xl border p-1 ${box}`}>
         {OPTIONS.map(([k, label]) => (
           <button key={k} type="button" role="radio" aria-checked={t.pref === k} onClick={() => t.set(k)}

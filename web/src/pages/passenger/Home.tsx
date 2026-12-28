@@ -91,7 +91,7 @@ export default function Home({ me }: { me: Me }) {
 
         {/* Not verified yet: one tap to the Verify card in Account */}
         {!me.email_verified && (
-          <button onClick={() => nav('/ride/account')} className="mx-4 mt-2 flex w-[calc(100%-2rem)] items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-left">
+          <button onClick={() => nav('/ride/account?verify=1')} className="mx-4 mt-2 flex w-[calc(100%-2rem)] items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-left">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-800"><IconShield size={18} /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold text-amber-900">Verify your account</span>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { registerPlugin } from '@capacitor/core'
 import { appVariant, isNative, nativePlatform } from './native'
 
 /**
@@ -11,6 +12,8 @@ import { appVariant, isNative, nativePlatform } from './native'
 export type ThemePref = 'auto' | 'light' | 'dark'
 const KEY = 'lazee.theme'
 const mq = window.matchMedia('(prefers-color-scheme: dark)')
+/** Native (both Android apps): the colour behind the app, seen around it on phones with an older WebView. */
+const WindowColor = registerPlugin<{ set(o: { color: string }): Promise<void> }>('WindowColor')
 
 export function themePref(): ThemePref {
   const v = localStorage.getItem(KEY)
@@ -29,10 +32,12 @@ export function applyTheme() {
   window.dispatchEvent(new CustomEvent('lazee:theme'))
   if (isNative && nativePlatform === 'android') {
     const dark = appVariant === 'partner' ? !r.nightLight : r.lightDark
+    const color = dark ? '#16100C' : '#FBF6EF'
     import('@capacitor/status-bar').then(({ StatusBar, Style }) => {
-      StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => {})
-      StatusBar.setBackgroundColor({ color: dark ? '#16100C' : '#FBF6EF' }).catch(() => {})
+      StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => {})   // Style.Dark = light icons
+      StatusBar.setBackgroundColor({ color }).catch(() => {})
     }).catch(() => {})
+    WindowColor.set({ color }).catch(() => {})   // older app builds don't have it: ignore
   }
 }
 

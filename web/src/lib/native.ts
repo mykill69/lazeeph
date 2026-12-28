@@ -104,11 +104,9 @@ export async function nativePushUnlink(scope: Scope) {
 export async function startNativeShell() {
   if (!isNative) return
   const [{ StatusBar, Style }, { SplashScreen }] = await Promise.all([import('@capacitor/status-bar'), import('@capacitor/splash-screen')])
-  // The system bar stays light on new Android (edge-to-edge), so use dark icons in the passenger app and
-  // light icons in the dark partner app. Style.Light = dark text.
-  const partner = appVariant === 'partner'
-  StatusBar.setStyle({ style: partner ? Style.Dark : Style.Light }).catch(() => {})
-  if (nativePlatform === 'android') StatusBar.setBackgroundColor({ color: partner ? '#16100C' : '#FFFFFF' }).catch(() => {})
+  // Bar colours follow the light/dark choice (lib/theme). iPhone: icons only.
+  if (nativePlatform === 'android') import('./theme').then((t) => t.applyTheme()).catch(() => {})
+  else StatusBar.setStyle({ style: appVariant === 'partner' ? Style.Dark : Style.Light }).catch(() => {})
   SplashScreen.hide().catch(() => {})
 }
 

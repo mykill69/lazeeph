@@ -2,7 +2,7 @@ import ThemeToggle from '../../components/ThemeToggle'
 import QuickLoginToggle from '../../components/QuickLoginToggle'
 import { useEffect, useState } from 'react'
 import { Banner, Modal, PushStatus, Spinner } from '../../components/ui'
-import { IconBack, IconCheck, IconChevronRight, IconGift, IconHistory, IconLogout, IconPhone, IconSettings, IconShield, IconTag, IconUser, IconUsers } from '../../components/icons'
+import { IconBack, IconCheck, IconChevronRight, IconGift, IconHistory, IconLogout, IconMail, IconPhone, IconSettings, IconShield, IconTag, IconUser, IconUsers } from '../../components/icons'
 import type { Promo } from '../../lib/food'
 import { api, auth } from '../../lib/api'
 import { useConfig } from '../../lib/config'
@@ -17,83 +17,120 @@ import { TrustedContactsPanel } from './TrustedContacts'
 
 export type Me = { id: number; name: string | null; first_name?: string | null; middle_initial?: string | null; last_name?: string | null; google_linked?: boolean; email_verified?: boolean; phone: string; email?: string | null; birthdate?: string | null; marketing_opt_in?: boolean; is_guest: boolean; emergency_contact: { name: string; phone: string } | null; profile_complete: boolean }
 
-/** Full-screen account page: profile, safety, trips, notifications, sign out. */
+/** Small status label used across Account and Settings. */
+function Pill({ tone, children }: { tone: 'ok' | 'warn' | 'muted'; children: React.ReactNode }) {
+  const look = tone === 'ok' ? 'bg-brand-50 text-brand-700' : tone === 'warn' ? 'bg-amber-100 text-amber-800' : 'bg-paper text-ink-3'
+  return <span className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${look}`}>{tone === 'ok' && <IconCheck size={12} />}{children}</span>
+}
+
+/** One list row: icon, title, a line under it, and a pill or chevron at the end. Without onClick it is a plain row. */
+function Row({ icon, title, sub, onClick, tone, end }: { icon: React.ReactNode; title: string; sub?: React.ReactNode; onClick?: () => void; tone?: string; end?: React.ReactNode }) {
+  const body = <>
+    <span className={`icon-tile ${tone ?? 'bg-paper text-ink-2'}`}>{icon}</span>
+    <span className="min-w-0 flex-1"><span className="block font-semibold">{title}</span>{sub && <span className="block truncate text-sm text-ink-3">{sub}</span>}</span>
+    {end}
+    {onClick ? <IconChevronRight size={18} className="shrink-0 text-ink-4" /> : end ? <span className="w-[18px] shrink-0" aria-hidden /> : null}
+  </>
+  return onClick ? <button className="row-btn" onClick={onClick}>{body}</button> : <div className="flex w-full items-center gap-3.5 px-4 py-3.5">{body}</div>
+}
+
+const Divider = () => <div className="mx-4 border-t border-line" />
+const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <section className="card overflow-hidden">
+    <h2 className="px-4 pb-1 pt-4 text-xs font-semibold uppercase tracking-eyebrow text-ink-3">{title}</h2>
+    {children}
+  </section>
+)
+
+function ScreenHeader({ title, onBack, backLabel, action }: { title: string; onBack: () => void; backLabel: string; action?: React.ReactNode }) {
+  return (
+    <div className="sticky top-0 z-10 flex items-center gap-2 bg-paper/90 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
+      <button className="grid h-11 w-11 place-items-center rounded-full hover:bg-line" onClick={onBack} aria-label={backLabel}><IconBack size={22} /></button>
+      <h1 className="flex-1 text-lg font-semibold">{title}</h1>
+      {action}
+    </div>
+  )
+}
+
+/** Full-screen account page: profile, safety, activity, sign out. Settings has its own screen (the gear). */
 export function AccountScreen({ me, onChange, onClose, onLogout, push }: { me: Me; onChange: (m: Me) => void; onClose: () => void; onLogout: () => void; push: ReturnType<typeof usePush> }) {
   const { city, platform } = useConfig()
-  // Opened from the Deals tile on Home (?deals=1): show the deals sheet straight away.
-  const [changingEmail, setChangingEmail] = useState(false)
-  const [sheet, setSheet] = useState<null | 'name' | 'contact' | 'trusted' | 'history' | 'hotlines' | 'deals'>(() => new URLSearchParams(window.location.search).has('deals') ? 'deals' : null)
+  // ?deals=1 (the Deals tile) and ?verify=1 (the reminder on Home) open their sheet straight away.
+  const [sheet, setSheet] = useState<null | 'name' | 'email' | 'contact' | 'trusted' | 'history' | 'hotlines' | 'deals' | 'settings'>(() => {
+    const q = new URLSearchParams(window.location.search)
+    return q.has('deals') ? 'deals' : q.has('verify') ? 'email' : null
+  })
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && !sheet && onClose()
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [sheet, onClose])
   const save = async (body: object) => { const m = await api<Me>('/me', { method: 'PATCH', scope: 'passenger', body }); onChange(m); setSheet(null) }
-  const Row = ({ icon, title, sub, onClick, tone }: { icon: React.ReactNode; title: string; sub?: string; onClick: () => void; tone?: string }) => (
-    <button className="row-btn" onClick={onClick}>
-      <span className={`icon-tile ${tone ?? 'bg-paper text-ink-2'}`}>{icon}</span>
-      <span className="min-w-0 flex-1"><span className="block font-semibold">{title}</span>{sub && <span className="block truncate text-sm text-ink-3">{sub}</span>}</span>
-      <IconChevronRight size={18} className="text-ink-4" />
-    </button>
-  )
+  const verified = !!me.email_verified
   return (
     <div className="screen-in fixed inset-0 z-40 overflow-y-auto bg-paper" role="dialog" aria-modal="true" aria-label="Account">
-      <div className="sticky top-0 z-10 flex items-center gap-2 bg-paper/90 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
-        <button className="grid h-11 w-11 place-items-center rounded-full hover:bg-line" onClick={onClose} aria-label="Back to map"><IconBack size={22} /></button>
-        <h1 className="flex-1 text-lg font-semibold">Account</h1>
-        <button className="grid h-11 w-11 place-items-center rounded-full hover:bg-line" aria-label="Settings"
-          onClick={() => document.getElementById('settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><IconSettings size={22} /></button>
-      </div>
+      <ScreenHeader title="Account" onBack={onClose} backLabel="Back to map"
+        action={<button className="grid h-11 w-11 place-items-center rounded-full hover:bg-line" aria-label="Settings" onClick={() => setSheet('settings')}><IconSettings size={22} /></button>} />
       <div className="mx-auto max-w-lg space-y-4 px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <section className="card flex items-center gap-4 p-4">
           <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-brand text-xl font-bold text-white">{initials(me.name)}</span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-xl font-bold tracking-tightish">{me.name}</p>
-            <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-ink-3"><span className="tnum">{me.phone}</span>{me.email_verified
-              ? <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700"><IconCheck size={12} />Verified</span>
-              : <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Not verified</span>}</p>
-            {me.email_verified && me.email && <p className="flex items-center gap-2 text-xs text-ink-3"><span className="truncate">{me.email}</span>
-              <button type="button" className="shrink-0 font-semibold text-brand-700 underline" onClick={() => { setChangingEmail(true); requestAnimationFrame(() => document.getElementById('verify-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' })) }}>Change</button></p>}
+            <div className="mt-1">{verified ? <Pill tone="ok">Verified account</Pill> : <Pill tone="warn">Not verified</Pill>}</div>
           </div>
-          <button className="btn-quiet btn-sm" onClick={() => setSheet('name')}>Edit</button>
         </section>
 
-        {(!me.email_verified || changingEmail) && <VerifyEmail email={me.email ?? null} verified={!!me.email_verified} changing={changingEmail}
-          googleId={platform.google_client_id ?? null} onChange={onChange} onCancel={() => setChangingEmail(false)} />}
+        {!verified && (
+          <button onClick={() => setSheet('email')} className="flex w-full items-center gap-3.5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-left">
+            <span className="icon-tile bg-amber-100 text-amber-800"><IconShield size={20} /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold text-amber-900">Verify your account</span>
+              <span className="block text-sm text-amber-800">{me.email ? `Confirm ${me.email}` : 'Add your email and confirm it'}</span>
+            </span>
+            <IconChevronRight size={18} className="shrink-0 text-amber-700" />
+          </button>
+        )}
 
-        <section className="card overflow-hidden">
-          <h2 className="px-4 pb-1 pt-4 text-xs font-semibold uppercase tracking-eyebrow text-ink-3">Safety</h2>
+        <Section title="Profile">
+          <Row icon={<IconUser size={20} />} title="Name" sub={me.name} onClick={() => setSheet('name')} />
+          <Divider />
+          <Row icon={<IconPhone size={20} />} title="Mobile number" sub={<span className="tnum">{me.phone}</span>} end={<Pill tone="ok">Confirmed</Pill>} />
+          <Divider />
+          <Row icon={<IconMail size={20} />} title="Email" sub={me.email ?? 'Not added yet'} onClick={() => setSheet('email')}
+            end={me.email ? (verified ? <Pill tone="ok">Confirmed</Pill> : <Pill tone="warn">Not confirmed</Pill>) : undefined} />
+        </Section>
+
+        <Section title="Safety">
           <Row icon={<IconUser size={20} />} title="Emergency contact" sub={me.emergency_contact ? `${me.emergency_contact.name} · ${me.emergency_contact.phone}` : 'Not set. Add someone responders can call'}
             onClick={() => setSheet('contact')} tone={me.emergency_contact ? undefined : 'bg-amber-100 text-amber-800'} />
-          <div className="mx-4 border-t border-line" />
+          <Divider />
           <Row icon={<IconUsers size={20} />} title="Trusted contacts" sub="Family or friends who can follow rides you share" onClick={() => setSheet('trusted')} tone="bg-brand-50 text-brand-700" />
-          <div className="mx-4 border-t border-line" />
+          <Divider />
           <Row icon={<IconPhone size={20} />} title="Emergency hotlines" sub={city.emergency_contacts.map((c) => c.label).join(' · ') || 'City numbers'} onClick={() => setSheet('hotlines')} tone="bg-sos-soft text-sos" />
           <p className="flex items-start gap-3 border-t border-line px-4 py-3.5 text-sm text-ink-3"><IconShield size={18} className="mt-0.5 shrink-0 text-brand" />To check a driver, scan the QR code on their {city.office.short_name} ID card with your phone camera.</p>
-        </section>
+        </Section>
+
+        <Section title="Activity">
+          <Row icon={<IconHistory size={20} />} title="Your trips" sub="Past bookings and receipts" onClick={() => setSheet('history')} />
+          <Divider />
+          <Row icon={<IconGift size={20} />} title="Deals and referrals" sub="Your vouchers and your code to share" onClick={() => setSheet('deals')} tone="bg-orange-50 text-orange-700" />
+        </Section>
 
         <section className="card overflow-hidden">
-          <h2 className="px-4 pb-1 pt-4 text-xs font-semibold uppercase tracking-eyebrow text-ink-3">Activity</h2>
-          <Row icon={<IconHistory size={20} />} title="Your trips" sub="Past bookings and receipts" onClick={() => setSheet('history')} />
-          <div className="mx-4 border-t border-line" />
-          <Row icon={<IconGift size={20} />} title="Deals and referrals" sub="Your vouchers and your code to share" onClick={() => setSheet('deals')} tone="bg-orange-50 text-orange-700" />
+          <Row icon={<IconSettings size={20} />} title="Settings" sub="Notifications, fingerprint sign-in, appearance" onClick={() => setSheet('settings')} />
+          <Divider />
+          <button className="row-btn font-semibold text-sos hover:bg-sos-soft" onClick={onLogout}>
+            <span className="icon-tile bg-sos-soft"><IconLogout size={20} /></span><span className="flex-1">Sign out</span>
+          </button>
         </section>
-
-        <section id="settings" className="card scroll-mt-20 space-y-3 p-4">
-          <h2 className="text-xs font-semibold uppercase tracking-eyebrow text-ink-3">Settings</h2>
-          <div className="-mx-2"><PushStatus push={push} /></div>
-          <QuickLoginToggle role="passenger" />
-          <div className="rounded-2xl border border-line p-4"><ThemeToggle /></div>
-        </section>
-
-        <button className="card flex w-full items-center gap-3.5 px-4 py-3.5 text-left font-semibold text-sos hover:bg-sos-soft" onClick={onLogout}>
-          <span className="icon-tile bg-sos-soft"><IconLogout size={20} /></span>Sign out
-        </button>
         <DeleteAccount scope="passenger" onDeleted={() => window.location.reload()} />
         <p className="pt-2 text-center text-xs text-ink-4">{city.app_name} · Rides by {city.office.short_name}-accredited drivers · {city.name}</p>
       </div>
 
       <Modal open={sheet === 'name'} onClose={() => setSheet(null)} title="Your name"><NameForm me={me} onSave={save} /></Modal>
+      <Modal open={sheet === 'email'} onClose={() => setSheet(null)} title={verified ? 'Email' : 'Verify your account'}>
+        <EmailPanel email={me.email ?? null} verified={verified} googleId={platform.google_client_id ?? null} onChange={onChange} />
+      </Modal>
       <Modal open={sheet === 'contact'} onClose={() => setSheet(null)} title="Emergency contact"><ContactForm me={me} onSave={save} /></Modal>
       <Modal open={sheet === 'trusted'} onClose={() => setSheet(null)} title="Trusted contacts"><TrustedContactsPanel /></Modal>
       <Modal open={sheet === 'hotlines'} onClose={() => setSheet(null)} title="Emergency hotlines">
@@ -104,6 +141,23 @@ export function AccountScreen({ me, onChange, onClose, onLogout, push }: { me: M
       </Modal>
       {sheet === 'history' && <History onClose={() => setSheet(null)} />}
       <Modal open={sheet === 'deals'} onClose={() => setSheet(null)} title="Deals and referrals"><Deals /></Modal>
+      {sheet === 'settings' && <SettingsScreen push={push} onClose={() => setSheet(null)} />}
+    </div>
+  )
+}
+
+/** Settings: its own screen, opened from the gear in Account. */
+function SettingsScreen({ push, onClose }: { push: ReturnType<typeof usePush>; onClose: () => void }) {
+  const { city } = useConfig()
+  return (
+    <div className="screen-in fixed inset-0 z-50 overflow-y-auto bg-paper" role="dialog" aria-modal="true" aria-label="Settings">
+      <ScreenHeader title="Settings" onBack={onClose} backLabel="Back to account" />
+      <div className="mx-auto max-w-lg space-y-4 px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
+        <Section title="Notifications"><div className="px-4 pb-4 pt-2"><PushStatus push={push} bare /></div></Section>
+        {isNative && <Section title="Sign-in"><div className="px-4 pb-4 pt-2"><QuickLoginToggle role="passenger" bare /></div></Section>}
+        <Section title="Appearance"><div className="px-4 pb-4 pt-2"><ThemeToggle hideLabel /></div></Section>
+        <p className="pt-2 text-center text-xs text-ink-4">{city.app_name} · {city.name}</p>
+      </div>
     </div>
   )
 }
@@ -167,15 +221,15 @@ function Deals() {
 }
 
 /**
- * The account becomes "Verified" once the passenger confirms their email: by a link we email them, or by signing in
- * with Google (or Apple on iPhone), whose emails are already confirmed.
+ * The email sheet: add, confirm or change the email. The account becomes "Verified" once the email is confirmed,
+ * by a link we email or by signing in with Google (or Apple on iPhone), whose emails are already confirmed.
  */
-function VerifyEmail({ email, verified = false, changing = false, googleId, onChange, onCancel }: { email: string | null; verified?: boolean; changing?: boolean; googleId: string | null; onChange: (m: Me) => void; onCancel?: () => void }) {
+function EmailPanel({ email, verified, googleId, onChange }: { email: string | null; verified: boolean; googleId: string | null; onChange: (m: Me) => void }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
-  const [editing, setEditing] = useState(!email || changing)
-  const [value, setValue] = useState(changing ? '' : email ?? '')
+  const [editing, setEditing] = useState(!email)
+  const [value, setValue] = useState('')
   const [devLink, setDevLink] = useState<string | null>(null)
   const providers = (isNative ? nativeProviders() : []).filter((p) => p !== 'facebook')   // Facebook emails still need our link
   const refresh = () => api<Me>('/me', { scope: 'passenger' }).then(onChange).catch(() => {})
@@ -187,14 +241,13 @@ function VerifyEmail({ email, verified = false, changing = false, googleId, onCh
     document.addEventListener('visibilitychange', v)
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', v) }
   }, [sent])   // eslint-disable-line react-hooks/exhaustive-deps
-  const sendLink = async (e?: React.FormEvent) => {
-    e?.preventDefault()
+  useEffect(() => { if (verified) { setSent(false); setDevLink(null) } }, [verified])
+  const send = async (newEmail?: string) => {
     setBusy(true); setErr(null)
     try {
-      const r = await api<{ sent: boolean; verified?: boolean; dev_link?: string }>('/me/email/verify', { method: 'POST', scope: 'passenger', body: editing ? { email: value.trim() } : {} })
-      setSent(!r.verified); setEditing(false); setDevLink(r.dev_link ?? null)
+      const r = await api<{ sent: boolean; verified?: boolean; dev_link?: string }>('/me/email/verify', { method: 'POST', scope: 'passenger', body: newEmail ? { email: newEmail } : {} })
+      setSent(!r.verified); setEditing(false); setValue(''); setDevLink(r.dev_link ?? null)
       await refresh()
-      onCancel?.()   // a changed email is unverified now, so this card stays until it is confirmed
     } catch (x) { setErr((x as Error).message) }
     finally { setBusy(false) }
   }
@@ -212,47 +265,47 @@ function VerifyEmail({ email, verified = false, changing = false, googleId, onCh
     catch (x) { setErr((x as Error).message) }
     finally { setBusy(false) }
   }
+  const valid = /^\S+@\S+\.\S+$/.test(value.trim()) && value.trim().toLowerCase() !== email
   const webGoogle = !isNative && googleId
+
+  if (busy) return <div className="grid h-32 place-items-center"><Spinner className="h-6 w-6 text-ink-3" /></div>
   return (
-    <section id="verify-card" className="card scroll-mt-20 space-y-3 p-4">
-      <div className="flex items-start gap-3">
-        <span className="icon-tile bg-amber-100 text-amber-800"><IconShield size={20} /></span>
-        <div className="min-w-0 flex-1">
-          <h2 className="font-semibold">{verified ? 'Change your email' : 'Verify your account'}</h2>
-          <p className="text-sm text-ink-3">{verified
-            ? `Enter your new email. You'll confirm it with a link, and we'll let ${email} know it was changed.`
-            : 'Confirm your email with a link we send you. Your mobile number is already confirmed by the code we texted.'}</p>
-        </div>
-      </div>
-      {busy ? <div className="grid h-11 place-items-center"><Spinner className="h-5 w-5 text-ink-3" /></div> : editing ? (
-        <form className="space-y-3" onSubmit={sendLink}>
+    <div className="space-y-4">
+      {editing ? (
+        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (valid) send(value.trim()) }}>
+          <p className="text-sm text-ink-3">{email
+            ? <>We'll send a link to the new email to confirm it{verified ? <>, and let {email} know it was changed</> : null}.</>
+            : 'Add your email and confirm it with the link we send. That makes your account Verified. Your mobile number is already confirmed.'}</p>
           <div>
-            <label htmlFor="verify-email" className="label">{changing ? 'New email' : 'Your email'}</label>
-            <input id="verify-email" className="field" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
-              placeholder="you@example.com" value={value} onChange={(e) => setValue(e.target.value)} required maxLength={120} />
+            <label htmlFor="acc-email" className="label">{email ? 'New email' : 'Your email'}</label>
+            <input id="acc-email" className="field" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
+              placeholder="you@example.com" value={value} onChange={(e) => setValue(e.target.value)} required maxLength={120} autoFocus />
           </div>
-          <button className="btn-brand w-full" disabled={!/^\S+@\S+\.\S+$/.test(value.trim()) || value.trim().toLowerCase() === email}>Send confirmation link</button>
-          {email && <button type="button" className="btn-quiet w-full" onClick={() => { setEditing(false); setValue(email); onCancel?.() }}>Cancel</button>}
+          <button className="btn-brand w-full" disabled={!valid}>Send confirmation link</button>
+          {email && <button type="button" className="btn-quiet w-full" onClick={() => { setEditing(false); setValue(''); setErr(null) }}>Cancel</button>}
         </form>
       ) : <>
-        <div className="flex items-center justify-between gap-3 rounded-xl bg-paper px-3.5 py-2.5">
-          <span className="min-w-0 truncate text-sm font-semibold text-ink-2">{email}</span>
-          <button type="button" className="shrink-0 text-sm font-semibold text-brand-700 underline" onClick={() => { setEditing(true); setSent(false); setDevLink(null) }}>Change</button>
+        <div className="flex items-center gap-3 rounded-2xl border border-line px-4 py-3.5">
+          <IconMail size={20} className="shrink-0 text-ink-3" />
+          <span className="min-w-0 flex-1 truncate font-semibold">{email}</span>
+          {verified ? <Pill tone="ok">Confirmed</Pill> : <Pill tone="warn">Not confirmed</Pill>}
         </div>
-        {sent
-          ? <Banner tone="ok">Link sent to {email}. Open it on any device; it works for 24 hours. Not there? Check spam, or <button type="button" className="font-semibold underline" onClick={() => sendLink()}>send again</button>.</Banner>
-          : <button type="button" className="btn-brand w-full" onClick={() => sendLink()}>Email me a confirmation link</button>}
-        {devLink && (
-          <div className="space-y-2 rounded-xl border border-dashed border-amber-400 bg-amber-50 p-3 text-amber-900">
-            <p className="text-xs"><b>Test mode:</b> email isn't connected yet, so the link is shown here instead of your inbox.</p>
-            <button type="button" className="btn-ink btn-sm w-full" onClick={confirmHere}>Open the confirmation link</button>
+        {!verified && (sent
+          ? <Banner tone="ok">Link sent. Open it from your inbox on any device; it works for 24 hours. Not there? Check your spam folder.</Banner>
+          : <p className="text-sm text-ink-3">Confirm this email with the link we send. That makes your account Verified.</p>)}
+        {devLink && !verified && (
+          <div className="space-y-2.5 rounded-2xl border border-dashed border-amber-400 bg-amber-50 p-4 text-amber-900">
+            <p className="text-sm"><b>Test mode.</b> Email isn't connected yet, so the link is here instead of your inbox.</p>
+            <button type="button" className="btn-ink w-full" onClick={confirmHere}>Open the confirmation link</button>
           </div>
         )}
+        {!verified && <button type="button" className="btn-brand w-full" onClick={() => send()}>{sent ? 'Send the link again' : 'Send confirmation link'}</button>}
+        <button type="button" className="btn-quiet w-full" onClick={() => setEditing(true)}>{verified ? 'Change email' : 'Use a different email'}</button>
       </>}
-      {!busy && (webGoogle ? <GoogleButton clientId={googleId} onCredential={(c) => link('google', c)} />
+      {!verified && (webGoogle ? <GoogleButton clientId={googleId} onCredential={(c) => link('google', c)} />
         : providers.length ? <NativeSocialButtons providers={providers} onToken={link} onError={setErr} /> : null)}
       {err && <Banner tone="error">{err}</Banner>}
-    </section>
+    </div>
   )
 }
 

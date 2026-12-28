@@ -19,6 +19,7 @@ export const IconClock = ({ size, ...p }: P) => <svg {...base(size, p)}><circle 
 export const IconHistory = ({ size, ...p }: P) => <svg {...base(size, p)}><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8" /><path d="M3 3v5h5M12 7v5l4 2" /></svg>
 export const IconUser = ({ size, ...p }: P) => <svg {...base(size, p)}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0116 0" /></svg>
 export const IconLogout = ({ size, ...p }: P) => <svg {...base(size, p)}><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+export const IconMail = ({ size, ...p }: P) => <svg {...base(size, p)}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
 export const IconCrosshair = ({ size, ...p }: P) => <svg {...base(size, p)}><circle cx="12" cy="12" r="8" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /></svg>
 export const IconQr = ({ size, ...p }: P) => <svg {...base(size, p)}><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" /></svg>
 export const IconChevronRight = ({ size, ...p }: P) => <svg {...base(size, p)}><path d="M9 6l6 6-6 6" /></svg>

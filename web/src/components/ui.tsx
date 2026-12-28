@@ -103,7 +103,18 @@ export function PushPrompt({ push, tone = 'light', what }: { push: ReturnType<ty
 }
 
 /** Short line for menus: whether notifications are on, and how to fix it if not. */
-export function PushStatus({ push, dark = false }: { push: ReturnType<typeof usePush>; dark?: boolean }) {
+/** An on/off switch (the one look for every setting in every app). */
+export function Switch({ checked, onChange, disabled = false, label, dark = false }: { checked: boolean; onChange: (on: boolean) => void; disabled?: boolean; label: string; dark?: boolean }) {
+  return (
+    <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
+      className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-45 ${checked ? 'bg-brand-700' : dark ? 'bg-night-3' : 'bg-line-2'}`}>
+      <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-6' : 'translate-x-1'}`} aria-hidden />
+    </button>
+  )
+}
+
+/** bare: a plain row for a settings list (no box of its own). */
+export function PushStatus({ push, dark = false, bare = false }: { push: ReturnType<typeof usePush>; dark?: boolean; bare?: boolean }) {
   const text: Record<string, string> = {
     on: 'On for this device.', off: 'Off.', denied: 'Blocked. Allow notifications for this site in your browser settings.',
     install: 'On iPhone, add this app to your Home Screen first.', unsupported: 'Not supported by this browser.',
@@ -111,8 +122,8 @@ export function PushStatus({ push, dark = false }: { push: ReturnType<typeof use
     local: 'On while the app is open or in the background. Alerts with the app fully closed come with the store release.',
   }
   return (
-    <div className={`flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-sm ${dark ? 'bg-console-panel2' : 'bg-paper'}`}>
-      <div><p className="font-semibold">Notifications</p><p className={dark ? 'text-console-mute' : 'text-ink-3'}>{text[push.state]}</p></div>
+    <div className={`flex items-center justify-between gap-3 text-sm ${bare ? '' : `rounded-xl px-3 py-3 ${dark ? 'bg-console-panel2' : 'bg-paper'}`}`}>
+      <div><p className={bare ? 'text-[15px] font-semibold' : 'font-semibold'}>{bare ? 'Ride and order alerts' : 'Notifications'}</p><p className={dark ? 'text-console-mute' : 'text-ink-3'}>{text[push.state]}</p></div>
       {push.state === 'off' && <button className={`${dark ? 'c-btn-primary' : 'btn-ink btn-sm'}`} onClick={push.enable} disabled={push.busy}>Turn on</button>}
     </div>
   )

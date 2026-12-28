@@ -43,6 +43,39 @@
 .theme-dark :is(.text-green-600,.text-green-700,.text-green-800,.text-green-900):not([class*="bg-"]) { color: #86EFAC; }
 .theme-dark :is(.text-yellow-600,.text-yellow-700,.text-yellow-800,.text-yellow-900):not([class*="bg-"]) { color: #FDE047; }
 .theme-dark :is(.text-slate-600,.text-slate-700,.text-slate-800,.text-slate-900):not([class*="bg-"]) { color: #CBD5E1; }
+.theme-dark .bg-sos-soft { background-color: rgb(252 165 165 / .14); }
+.theme-dark .hover\:bg-sos-soft:hover { background-color: rgb(252 165 165 / .14); }
+/* Tinted cards and pills (bg-*-50/100) become a soft tint of the same colour on dark, with light text. */
+.theme-dark :is(.bg-amber-50,.bg-amber-100) { background-color: rgb(252 211 77 / .13); }
+.theme-dark :is(.bg-amber-50,.bg-amber-100):is(.text-amber-700,.text-amber-800,.text-amber-900,.text-amber-950) { color: #FCD34D; }
+.theme-dark :is(.border-amber-200,.border-amber-300,.border-amber-400) { border-color: rgb(252 211 77 / .35); }
+.theme-dark :is(.bg-orange-50,.bg-orange-100) { background-color: rgb(253 186 116 / .13); }
+.theme-dark :is(.bg-orange-50,.bg-orange-100):is(.text-orange-700,.text-orange-800,.text-orange-900,.text-orange-950) { color: #FDBA74; }
+.theme-dark :is(.border-orange-200,.border-orange-300,.border-orange-400) { border-color: rgb(253 186 116 / .35); }
+.theme-dark :is(.bg-red-50,.bg-red-100) { background-color: rgb(252 165 165 / .13); }
+.theme-dark :is(.bg-red-50,.bg-red-100):is(.text-red-700,.text-red-800,.text-red-900,.text-red-950) { color: #FCA5A5; }
+.theme-dark :is(.border-red-200,.border-red-300,.border-red-400) { border-color: rgb(252 165 165 / .35); }
+.theme-dark :is(.bg-emerald-50,.bg-emerald-100) { background-color: rgb(110 231 183 / .13); }
+.theme-dark :is(.bg-emerald-50,.bg-emerald-100):is(.text-emerald-700,.text-emerald-800,.text-emerald-900,.text-emerald-950) { color: #6EE7B7; }
+.theme-dark :is(.border-emerald-200,.border-emerald-300,.border-emerald-400) { border-color: rgb(110 231 183 / .35); }
+.theme-dark :is(.bg-sky-50,.bg-sky-100) { background-color: rgb(125 211 252 / .13); }
+.theme-dark :is(.bg-sky-50,.bg-sky-100):is(.text-sky-700,.text-sky-800,.text-sky-900,.text-sky-950) { color: #7DD3FC; }
+.theme-dark :is(.border-sky-200,.border-sky-300,.border-sky-400) { border-color: rgb(125 211 252 / .35); }
+.theme-dark :is(.bg-violet-50,.bg-violet-100) { background-color: rgb(196 181 253 / .13); }
+.theme-dark :is(.bg-violet-50,.bg-violet-100):is(.text-violet-700,.text-violet-800,.text-violet-900,.text-violet-950) { color: #C4B5FD; }
+.theme-dark :is(.border-violet-200,.border-violet-300,.border-violet-400) { border-color: rgb(196 181 253 / .35); }
+.theme-dark :is(.bg-yellow-50,.bg-yellow-100) { background-color: rgb(253 224 71 / .13); }
+.theme-dark :is(.bg-yellow-50,.bg-yellow-100):is(.text-yellow-700,.text-yellow-800,.text-yellow-900,.text-yellow-950) { color: #FDE047; }
+.theme-dark :is(.border-yellow-200,.border-yellow-300,.border-yellow-400) { border-color: rgb(253 224 71 / .35); }
+.theme-dark :is(.bg-green-50,.bg-green-100) { background-color: rgb(134 239 172 / .13); }
+.theme-dark :is(.bg-green-50,.bg-green-100):is(.text-green-700,.text-green-800,.text-green-900,.text-green-950) { color: #86EFAC; }
+.theme-dark :is(.border-green-200,.border-green-300,.border-green-400) { border-color: rgb(134 239 172 / .35); }
+.theme-dark :is(.bg-rose-50,.bg-rose-100) { background-color: rgb(253 164 175 / .13); }
+.theme-dark :is(.bg-rose-50,.bg-rose-100):is(.text-rose-700,.text-rose-800,.text-rose-900,.text-rose-950) { color: #FDA4AF; }
+.theme-dark :is(.border-rose-200,.border-rose-300,.border-rose-400) { border-color: rgb(253 164 175 / .35); }
+.theme-dark :is(.bg-blue-50,.bg-blue-100) { background-color: rgb(147 197 253 / .13); }
+.theme-dark :is(.bg-blue-50,.bg-blue-100):is(.text-blue-700,.text-blue-800,.text-blue-900,.text-blue-950) { color: #93C5FD; }
+.theme-dark :is(.border-blue-200,.border-blue-300,.border-blue-400) { border-color: rgb(147 197 253 / .35); }
 /* Light: white text on the (now light) partner/console surfaces turns dark, except on coloured buttons and badges. */
 .theme-light :is([class*="bg-night"],[class*="bg-console"],.c-panel) .text-white:not(:is(.bg-brand,.bg-sos,.bg-ink,[class*="bg-brand-"],[class*="bg-gradient"],[class*="bg-emerald-"],[class*="bg-red-"],[class*="bg-amber-"],[class*="bg-sky-"],[class*="bg-violet-"],[class*="bg-orange-"],[class*="bg-black"],[class*="bg-sos"],.btn-brand,.btn-primary,.btn-danger,.btn-sos,.c-btn-primary,.c-btn-danger)):not(:is(.bg-brand,.bg-sos,.bg-ink,[class*="bg-brand-"],[class*="bg-gradient"],[class*="bg-emerald-"],[class*="bg-red-"],[class*="bg-amber-"],[class*="bg-sky-"],[class*="bg-violet-"],[class*="bg-orange-"],[class*="bg-black"],[class*="bg-sos"],.btn-brand,.btn-primary,.btn-danger,.btn-sos,.c-btn-primary,.c-btn-danger) *) { color: rgb(var(--night-text)); }
 .theme-light :is([class*="bg-night"],[class*="bg-console"],.c-panel) :is([class~="text-white/50"],[class~="text-white/60"],[class~="text-white/70"],[class~="text-white/75"],[class~="text-white/80"],[class~="text-white/85"],[class~="text-white/90"]):not(:is(.bg-brand,.bg-sos,.bg-ink,[class*="bg-brand-"],[class*="bg-gradient"],[class*="bg-emerald-"],[class*="bg-red-"],[class*="bg-amber-"],[class*="bg-sky-"],[class*="bg-violet-"],[class*="bg-orange-"],[class*="bg-black"],[class*="bg-sos"],.btn-brand,.btn-primary,.btn-danger,.btn-sos,.c-btn-primary,.c-btn-danger) *) { color: rgb(var(--night-mute)); }
