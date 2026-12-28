@@ -14,6 +14,7 @@ class Kernel extends HttpKernel
      * @var array<int, class-string|string>
      */
     protected $middleware = [
+        \App\Http\Middleware\FlushRealtime::class,
         \App\Http\Middleware\SecurityHeaders::class,
         // Only APP_URL's host (and subdomains) is answered; off when APP_ENV=local, so phones on the hotspot still work.
         \App\Http\Middleware\TrustHosts::class,
