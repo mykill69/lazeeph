@@ -2,7 +2,7 @@ import ThemeToggle from '../../components/ThemeToggle'
 import QuickLoginToggle from '../../components/QuickLoginToggle'
 import { useEffect, useState } from 'react'
 import { Banner, Modal, PushStatus, Spinner } from '../../components/ui'
-import { IconBack, IconCheck, IconChevronRight, IconGift, IconHistory, IconLogout, IconPhone, IconShield, IconTag, IconUser, IconUsers } from '../../components/icons'
+import { IconBack, IconCheck, IconChevronRight, IconGift, IconHistory, IconLogout, IconPhone, IconSettings, IconShield, IconTag, IconUser, IconUsers } from '../../components/icons'
 import type { Promo } from '../../lib/food'
 import { api, auth } from '../../lib/api'
 import { useConfig } from '../../lib/config'
@@ -39,7 +39,9 @@ export function AccountScreen({ me, onChange, onClose, onLogout, push }: { me: M
     <div className="screen-in fixed inset-0 z-40 overflow-y-auto bg-paper" role="dialog" aria-modal="true" aria-label="Account">
       <div className="sticky top-0 z-10 flex items-center gap-2 bg-paper/90 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
         <button className="grid h-11 w-11 place-items-center rounded-full hover:bg-line" onClick={onClose} aria-label="Back to map"><IconBack size={22} /></button>
-        <h1 className="text-lg font-semibold">Account</h1>
+        <h1 className="flex-1 text-lg font-semibold">Account</h1>
+        <button className="grid h-11 w-11 place-items-center rounded-full hover:bg-line" aria-label="Settings"
+          onClick={() => document.getElementById('settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><IconSettings size={22} /></button>
       </div>
       <div className="mx-auto max-w-lg space-y-4 px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <section className="card flex items-center gap-4 p-4">
@@ -74,9 +76,12 @@ export function AccountScreen({ me, onChange, onClose, onLogout, push }: { me: M
           <Row icon={<IconGift size={20} />} title="Deals and referrals" sub="Your vouchers and your code to share" onClick={() => setSheet('deals')} tone="bg-orange-50 text-orange-700" />
         </section>
 
-        <section className="card p-2"><PushStatus push={push} /></section>
-        <QuickLoginToggle role="passenger" />
-        <section className="card p-4"><ThemeToggle /></section>
+        <section id="settings" className="card scroll-mt-20 space-y-3 p-4">
+          <h2 className="text-xs font-semibold uppercase tracking-eyebrow text-ink-3">Settings</h2>
+          <div className="-mx-2"><PushStatus push={push} /></div>
+          <QuickLoginToggle role="passenger" />
+          <div className="rounded-2xl border border-line p-4"><ThemeToggle /></div>
+        </section>
 
         <button className="card flex w-full items-center gap-3.5 px-4 py-3.5 text-left font-semibold text-sos hover:bg-sos-soft" onClick={onLogout}>
           <span className="icon-tile bg-sos-soft"><IconLogout size={20} /></span>Sign out
@@ -166,11 +171,35 @@ function VerifyEmail({ email, googleId, onChange }: { email: string | null; goog
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
+  const [editing, setEditing] = useState(!email)
+  const [value, setValue] = useState(email ?? '')
+  const [devLink, setDevLink] = useState<string | null>(null)
   const providers = (isNative ? nativeProviders() : []).filter((p) => p !== 'facebook')   // Facebook emails still need our link
-  const sendLink = async () => {
+  const refresh = () => api<Me>('/me', { scope: 'passenger' }).then(onChange).catch(() => {})
+  // While a link is out: notice the confirmation as soon as they come back to the app.
+  useEffect(() => {
+    if (!sent) return
+    const t = setInterval(refresh, 6000)
+    const v = () => document.visibilityState === 'visible' && refresh()
+    document.addEventListener('visibilitychange', v)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', v) }
+  }, [sent])   // eslint-disable-line react-hooks/exhaustive-deps
+  const sendLink = async (e?: React.FormEvent) => {
+    e?.preventDefault()
     setBusy(true); setErr(null)
-    try { await api('/me/email/verify', { method: 'POST', scope: 'passenger' }); setSent(true) }
-    catch (x) { setErr((x as Error).message) }
+    try {
+      const r = await api<{ sent: boolean; verified?: boolean; dev_link?: string }>('/me/email/verify', { method: 'POST', scope: 'passenger', body: editing ? { email: value.trim() } : {} })
+      setSent(!r.verified); setEditing(false); setDevLink(r.dev_link ?? null)
+      await refresh()
+    } catch (x) { setErr((x as Error).message) }
+    finally { setBusy(false) }
+  }
+  // Test mode only: open the link here, as tapping it in the email would.
+  const confirmHere = async () => {
+    if (!devLink) return
+    setBusy(true); setErr(null)
+    try { await fetch(devLink, { mode: 'no-cors' }); await refresh() }
+    catch { setErr('Could not open the link. Check the phone can reach the laptop.') }
     finally { setBusy(false) }
   }
   const link = async (provider: SocialProvider, credential: string) => {
@@ -186,16 +215,36 @@ function VerifyEmail({ email, googleId, onChange }: { email: string | null; goog
         <span className="icon-tile bg-amber-100 text-amber-800"><IconShield size={20} /></span>
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold">Verify your account</h2>
-          <p className="text-sm text-ink-3">{email ? <>Confirm <b className="font-semibold text-ink-2">{email}</b> with the link we email you.</> : 'Add your email in your profile, then confirm it with the link we email you.'} Your mobile number is already confirmed by the code we texted.</p>
+          <p className="text-sm text-ink-3">Confirm your email with a link we send you. Your mobile number is already confirmed by the code we texted.</p>
         </div>
       </div>
-      {busy ? <div className="grid h-11 place-items-center"><Spinner className="h-5 w-5 text-ink-3" /></div> : <>
-        {email && (sent
-          ? <Banner tone="ok">Link sent to {email}. Open it on any device; it works for 24 hours. Not there? Check spam, or <button type="button" className="font-semibold underline" onClick={sendLink}>send again</button>.</Banner>
-          : <button type="button" className="btn-brand w-full" onClick={sendLink}>Email me a confirmation link</button>)}
-        {webGoogle ? <GoogleButton clientId={googleId} onCredential={(c) => link('google', c)} />
-          : providers.length ? <NativeSocialButtons providers={providers} onToken={link} onError={setErr} /> : null}
+      {busy ? <div className="grid h-11 place-items-center"><Spinner className="h-5 w-5 text-ink-3" /></div> : editing ? (
+        <form className="space-y-3" onSubmit={sendLink}>
+          <div>
+            <label htmlFor="verify-email" className="label">Your email</label>
+            <input id="verify-email" className="field" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
+              placeholder="you@example.com" value={value} onChange={(e) => setValue(e.target.value)} required maxLength={120} />
+          </div>
+          <button className="btn-brand w-full" disabled={!/^\S+@\S+\.\S+$/.test(value.trim())}>Send confirmation link</button>
+          {email && <button type="button" className="btn-quiet w-full" onClick={() => { setEditing(false); setValue(email) }}>Cancel</button>}
+        </form>
+      ) : <>
+        <div className="flex items-center justify-between gap-3 rounded-xl bg-paper px-3.5 py-2.5">
+          <span className="min-w-0 truncate text-sm font-semibold text-ink-2">{email}</span>
+          <button type="button" className="shrink-0 text-sm font-semibold text-brand-700 underline" onClick={() => { setEditing(true); setSent(false); setDevLink(null) }}>Change</button>
+        </div>
+        {sent
+          ? <Banner tone="ok">Link sent to {email}. Open it on any device; it works for 24 hours. Not there? Check spam, or <button type="button" className="font-semibold underline" onClick={() => sendLink()}>send again</button>.</Banner>
+          : <button type="button" className="btn-brand w-full" onClick={() => sendLink()}>Email me a confirmation link</button>}
+        {devLink && (
+          <div className="space-y-2 rounded-xl border border-dashed border-amber-400 bg-amber-50 p-3 text-amber-900">
+            <p className="text-xs"><b>Test mode:</b> email isn't connected yet, so the link is shown here instead of your inbox.</p>
+            <button type="button" className="btn-ink btn-sm w-full" onClick={confirmHere}>Open the confirmation link</button>
+          </div>
+        )}
       </>}
+      {!busy && (webGoogle ? <GoogleButton clientId={googleId} onCredential={(c) => link('google', c)} />
+        : providers.length ? <NativeSocialButtons providers={providers} onToken={link} onError={setErr} /> : null)}
       {err && <Banner tone="error">{err}</Banner>}
     </section>
   )

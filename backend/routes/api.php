@@ -50,7 +50,7 @@ Route::prefix('v1')->group(function () {
     Route::post('auth/{provider}', [AuthController::class, 'social'])->whereIn('provider', ['google', 'apple', 'facebook'])->middleware('throttle:otp-verify');
     // The confirm-your-email link (signed, 24 hours). Opened in a browser from the email.
     Route::get('email/verify/{user}/{hash}', [\App\Http\Controllers\Api\EmailVerificationController::class, 'verify'])
-        ->name('email.verify')->whereNumber('user')->middleware(['signed', 'throttle:30,1']);
+        ->name('email.verify')->whereNumber('user')->middleware(['signed:relative', 'throttle:30,1']);
     Route::post('auth/staff/login', [AuthController::class, 'staffLogin'])->middleware('throttle:login');
     Route::post('auth/staff/two-factor', [AuthController::class, 'staffTwoFactor'])->middleware('throttle:login');
 

@@ -176,6 +176,33 @@ class AccountTest extends TestCase
         $this->get($url)->assertStatus(410);
     }
 
+    public function test_a_passenger_adds_an_email_in_the_app_and_confirms_it_from_any_address(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $u = $this->passenger();
+        User::create(['phone' => '09189990077', 'role' => 'passenger', 'name' => 'X Y', 'email' => 'taken@example.com', 'city_id' => $u->city_id]);
+        $this->actingAs($u)->postJson('/api/v1/me/email/verify')->assertStatus(422);   // no email yet
+        $this->actingAs($u)->postJson('/api/v1/me/email/verify', ['email' => 'not-an-email'])->assertStatus(422);
+        $this->actingAs($u)->postJson('/api/v1/me/email/verify', ['email' => 'Taken@example.com'])->assertStatus(422)->assertJsonValidationErrors('email');
+        // Outside test mode the link is never handed to the app: only the mailbox gets it.
+        $this->actingAs($u)->postJson('/api/v1/me/email/verify', ['email' => ' Ana@Example.com '])->assertOk()
+            ->assertJsonPath('sent', true)->assertJsonPath('email', 'ana@example.com')->assertJsonMissingPath('dev_link');
+        $u->refresh();
+        $this->assertSame('ana@example.com', $u->email);
+        $this->assertNull($u->email_verified_at);
+
+        // The signature covers the path, so the link also works on the laptop's Wi-Fi address (and later the live domain).
+        $url = \App\Services\EmailVerification::link($u, 'http://192.168.1.5/klik');
+        $this->assertStringStartsWith('http://192.168.1.5/klik/api/v1/email/verify/', $url);
+        $path = substr($url, strlen('http://192.168.1.5/klik'));
+        $this->get($path.'x')->assertForbidden();
+        $this->get($path)->assertOk()->assertSee('Email confirmed');
+        $this->actingAs($u->fresh())->getJson('/api/v1/me')->assertJsonPath('email_verified', true);
+        // Changing it again drops the verification.
+        $this->actingAs($u->fresh())->postJson('/api/v1/me/email/verify', ['email' => 'ana2@example.com'])->assertOk();
+        $this->assertNull($u->fresh()->email_verified_at);
+    }
+
     public function test_people_can_delete_their_account_and_its_personal_details_are_erased(): void
     {
         $u = $this->passenger();

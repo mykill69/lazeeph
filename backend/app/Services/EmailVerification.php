@@ -17,9 +17,11 @@ class EmailVerification
 {
     public const HOURS = 24;
 
-    public static function link(User $user): string
+    /** The signature covers the path only, so the same link works on the live domain and, in testing, on the laptop's address. */
+    public static function link(User $user, ?string $base = null): string
     {
-        return URL::temporarySignedRoute('email.verify', now()->addHours(self::HOURS), ['user' => $user->id, 'hash' => self::hash($user->email)]);
+        $path = URL::temporarySignedRoute('email.verify', now()->addHours(self::HOURS), ['user' => $user->id, 'hash' => self::hash($user->email)], false);
+        return rtrim($base ?? (string) config('app.url'), '/').preg_replace('#^'.preg_quote((string) parse_url((string) config('app.url'), PHP_URL_PATH), '#').'#', '', $path);
     }
 
     public static function hash(?string $email): string
