@@ -26,8 +26,10 @@ class EmailVerificationController extends Controller
         if (isset($d['email'])) {
             $email = mb_strtolower(trim($d['email']));
             if ($email !== $user->email) {
+                $old = $user->email_verified_at ? $user->email : null;
                 $user->forceFill(['email' => $email, 'email_verified_at' => null])->save();
                 Audit::log('account.email_changed', $user, [], $user);
+                if ($old) EmailVerification::changedNotice($user, $old);   // if it wasn't them, the old address hears about it
             }
         }
         if (! $user->email) return response()->json(['message' => 'Enter your email first.'], 422);

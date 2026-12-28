@@ -21,6 +21,7 @@ export type Me = { id: number; name: string | null; first_name?: string | null; 
 export function AccountScreen({ me, onChange, onClose, onLogout, push }: { me: Me; onChange: (m: Me) => void; onClose: () => void; onLogout: () => void; push: ReturnType<typeof usePush> }) {
   const { city, platform } = useConfig()
   // Opened from the Deals tile on Home (?deals=1): show the deals sheet straight away.
+  const [changingEmail, setChangingEmail] = useState(false)
   const [sheet, setSheet] = useState<null | 'name' | 'contact' | 'trusted' | 'history' | 'hotlines' | 'deals'>(() => new URLSearchParams(window.location.search).has('deals') ? 'deals' : null)
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && !sheet && onClose()
@@ -51,12 +52,14 @@ export function AccountScreen({ me, onChange, onClose, onLogout, push }: { me: M
             <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-ink-3"><span className="tnum">{me.phone}</span>{me.email_verified
               ? <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700"><IconCheck size={12} />Verified</span>
               : <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Not verified</span>}</p>
-            {me.email_verified && me.email && <p className="truncate text-xs text-ink-3">{me.email}</p>}
+            {me.email_verified && me.email && <p className="flex items-center gap-2 text-xs text-ink-3"><span className="truncate">{me.email}</span>
+              <button type="button" className="shrink-0 font-semibold text-brand-700 underline" onClick={() => { setChangingEmail(true); requestAnimationFrame(() => document.getElementById('verify-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' })) }}>Change</button></p>}
           </div>
           <button className="btn-quiet btn-sm" onClick={() => setSheet('name')}>Edit</button>
         </section>
 
-        {!me.email_verified && <VerifyEmail email={me.email ?? null} googleId={platform.google_client_id ?? null} onChange={onChange} />}
+        {(!me.email_verified || changingEmail) && <VerifyEmail email={me.email ?? null} verified={!!me.email_verified} changing={changingEmail}
+          googleId={platform.google_client_id ?? null} onChange={onChange} onCancel={() => setChangingEmail(false)} />}
 
         <section className="card overflow-hidden">
           <h2 className="px-4 pb-1 pt-4 text-xs font-semibold uppercase tracking-eyebrow text-ink-3">Safety</h2>
@@ -167,12 +170,12 @@ function Deals() {
  * The account becomes "Verified" once the passenger confirms their email: by a link we email them, or by signing in
  * with Google (or Apple on iPhone), whose emails are already confirmed.
  */
-function VerifyEmail({ email, googleId, onChange }: { email: string | null; googleId: string | null; onChange: (m: Me) => void }) {
+function VerifyEmail({ email, verified = false, changing = false, googleId, onChange, onCancel }: { email: string | null; verified?: boolean; changing?: boolean; googleId: string | null; onChange: (m: Me) => void; onCancel?: () => void }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
-  const [editing, setEditing] = useState(!email)
-  const [value, setValue] = useState(email ?? '')
+  const [editing, setEditing] = useState(!email || changing)
+  const [value, setValue] = useState(changing ? '' : email ?? '')
   const [devLink, setDevLink] = useState<string | null>(null)
   const providers = (isNative ? nativeProviders() : []).filter((p) => p !== 'facebook')   // Facebook emails still need our link
   const refresh = () => api<Me>('/me', { scope: 'passenger' }).then(onChange).catch(() => {})
@@ -191,6 +194,7 @@ function VerifyEmail({ email, googleId, onChange }: { email: string | null; goog
       const r = await api<{ sent: boolean; verified?: boolean; dev_link?: string }>('/me/email/verify', { method: 'POST', scope: 'passenger', body: editing ? { email: value.trim() } : {} })
       setSent(!r.verified); setEditing(false); setDevLink(r.dev_link ?? null)
       await refresh()
+      onCancel?.()   // a changed email is unverified now, so this card stays until it is confirmed
     } catch (x) { setErr((x as Error).message) }
     finally { setBusy(false) }
   }
@@ -210,23 +214,25 @@ function VerifyEmail({ email, googleId, onChange }: { email: string | null; goog
   }
   const webGoogle = !isNative && googleId
   return (
-    <section className="card space-y-3 p-4">
+    <section id="verify-card" className="card scroll-mt-20 space-y-3 p-4">
       <div className="flex items-start gap-3">
         <span className="icon-tile bg-amber-100 text-amber-800"><IconShield size={20} /></span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-semibold">Verify your account</h2>
-          <p className="text-sm text-ink-3">Confirm your email with a link we send you. Your mobile number is already confirmed by the code we texted.</p>
+          <h2 className="font-semibold">{verified ? 'Change your email' : 'Verify your account'}</h2>
+          <p className="text-sm text-ink-3">{verified
+            ? `Enter your new email. You'll confirm it with a link, and we'll let ${email} know it was changed.`
+            : 'Confirm your email with a link we send you. Your mobile number is already confirmed by the code we texted.'}</p>
         </div>
       </div>
       {busy ? <div className="grid h-11 place-items-center"><Spinner className="h-5 w-5 text-ink-3" /></div> : editing ? (
         <form className="space-y-3" onSubmit={sendLink}>
           <div>
-            <label htmlFor="verify-email" className="label">Your email</label>
+            <label htmlFor="verify-email" className="label">{changing ? 'New email' : 'Your email'}</label>
             <input id="verify-email" className="field" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
               placeholder="you@example.com" value={value} onChange={(e) => setValue(e.target.value)} required maxLength={120} />
           </div>
-          <button className="btn-brand w-full" disabled={!/^\S+@\S+\.\S+$/.test(value.trim())}>Send confirmation link</button>
-          {email && <button type="button" className="btn-quiet w-full" onClick={() => { setEditing(false); setValue(email) }}>Cancel</button>}
+          <button className="btn-brand w-full" disabled={!/^\S+@\S+\.\S+$/.test(value.trim()) || value.trim().toLowerCase() === email}>Send confirmation link</button>
+          {email && <button type="button" className="btn-quiet w-full" onClick={() => { setEditing(false); setValue(email); onCancel?.() }}>Cancel</button>}
         </form>
       ) : <>
         <div className="flex items-center justify-between gap-3 rounded-xl bg-paper px-3.5 py-2.5">

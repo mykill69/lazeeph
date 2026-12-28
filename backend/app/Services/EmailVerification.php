@@ -29,6 +29,22 @@ class EmailVerification
         return hash_hmac('sha256', mb_strtolower((string) $email), (string) config('app.key'));
     }
 
+    /** Tell the previous (confirmed) address that the account's email was changed. Never throws. */
+    public static function changedNotice(User $user, string $oldEmail): void
+    {
+        $app = config('trike.platform_name', 'LazeePH');
+        $first = $user->first_name ?: 'there';
+        try {
+            Mail::raw("Hi {$first},\n\nThe email on your {$app} account was just changed from this address to a new one.\n\n"
+                ."If you did this, nothing else to do. If you didn't, open the {$app} app, go to Account, and change it back, "
+                ."or contact the city office.\n\n{$app}", function ($m) use ($oldEmail, $app) {
+                $m->to($oldEmail)->subject("Your {$app} email was changed");
+            });
+        } catch (\Throwable $e) {
+            Log::warning('Email change notice not sent', ['user_id' => $user->id, 'error' => $e->getMessage()]);
+        }
+    }
+
     /** Send the link. Never throws: a mail problem must not break sign-up. */
     public static function send(User $user): bool
     {
