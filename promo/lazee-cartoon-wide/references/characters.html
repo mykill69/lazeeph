@@ -1,0 +1,138 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: 'Nunito'; font-weight: 200 1000; src: url('../assets/fonts/nunito.woff2') format('woff2'); }
+body { margin: 0; background: #FFF4E2; font-family: 'Nunito', sans-serif; }
+.row { display: flex; gap: 40px; align-items: flex-end; padding: 40px; }
+svg { display: block; overflow: visible; }
+</style></head>
+<body>
+<div class="row">
+
+<!-- ================= LAZEE the sloth (sitting, 400x460 box). Parts: #lz-body #lz-armL #lz-armR #lz-head #lz-eyes-open #lz-eyes-shut #lz-mouth-smile #lz-mouth-open #lz-phone ================= -->
+<svg class="lazee" width="400" height="460" viewBox="0 0 400 460">
+  <g class="lz-all">
+    <!-- legs -->
+    <g class="lz-legs">
+      <path d="M120 400 q-10 45 30 52 q34 4 36 -34 z" fill="#8B4A22" stroke="#4A2511" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M280 400 q10 45 -30 52 q-34 4 -36 -34 z" fill="#8B4A22" stroke="#4A2511" stroke-width="6" stroke-linejoin="round"/>
+    </g>
+    <!-- body -->
+    <g class="lz-body">
+      <ellipse cx="200" cy="340" rx="118" ry="100" fill="#A65F2E" stroke="#4A2511" stroke-width="7"/>
+      <ellipse cx="200" cy="356" rx="70" ry="62" fill="#C98A55"/>
+    </g>
+    <!-- left arm (viewer's left), pivot at shoulder 112,300 -->
+    <g class="lz-armL" style="transform-origin:112px 300px">
+      <path d="M118 286 C 70 300, 58 360, 92 392 C 110 408, 136 396, 132 376 C 126 346, 140 318, 150 304 Z" fill="#A65F2E" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M84 388 l-6 22 M98 396 l-2 22 M112 398 l4 20" stroke="#FFF1DF" stroke-width="7" stroke-linecap="round"/>
+    </g>
+    <!-- right arm holding phone, pivot 288,300 -->
+    <g class="lz-armR" style="transform-origin:288px 300px">
+      <g class="lz-phone">
+        <rect x="282" y="196" width="62" height="104" rx="12" fill="#2B170C" transform="rotate(14 313 248)"/>
+        <rect x="290" y="206" width="46" height="80" rx="6" fill="#EE6A12" transform="rotate(14 313 248)" opacity=".85"/>
+      </g>
+      <path d="M282 288 C 318 280, 340 262, 338 236 C 336 214, 312 214, 306 232 C 300 250, 280 262, 252 270 Z" fill="#A65F2E" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/>
+    </g>
+    <!-- head, pivot at neck 200,250 -->
+    <g class="lz-head" style="transform-origin:200px 250px">
+      <path d="M182 64 q6 -26 24 -30 M206 62 q14 -22 32 -18" stroke="#4A2511" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <ellipse cx="200" cy="160" rx="140" ry="118" fill="#A65F2E" stroke="#4A2511" stroke-width="8"/>
+      <!-- cream face mask -->
+      <path d="M200 92 C 270 80, 322 120, 318 170 C 314 222, 262 250, 200 250 C 138 250, 86 222, 82 170 C 78 120, 130 80, 200 92 Z" fill="#FBE3C4"/>
+      <!-- eye patches -->
+      <path d="M96 150 C 110 124, 160 126, 172 150 C 180 168, 160 180, 134 178 C 110 176, 90 168, 96 150 Z" fill="#6B3516"/>
+      <path d="M304 150 C 290 124, 240 126, 228 150 C 220 168, 240 180, 266 178 C 290 176, 310 168, 304 150 Z" fill="#6B3516"/>
+      <g class="lz-eyes-shut">
+        <path d="M116 158 q20 -16 40 0" stroke="#FBE3C4" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M244 158 q20 -16 40 0" stroke="#FBE3C4" stroke-width="7" fill="none" stroke-linecap="round"/>
+      </g>
+      <g class="lz-eyes-open" style="opacity:0">
+        <circle cx="136" cy="154" r="13" fill="#1E0F07"/><circle cx="140" cy="149" r="4.5" fill="#fff"/>
+        <circle cx="264" cy="154" r="13" fill="#1E0F07"/><circle cx="268" cy="149" r="4.5" fill="#fff"/>
+      </g>
+      <ellipse cx="200" cy="186" rx="20" ry="13" fill="#3A1C0B"/>
+      <g class="lz-mouth-smile"><path d="M170 214 q30 24 60 0" stroke="#3A1C0B" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+      <g class="lz-mouth-open" style="opacity:0"><path d="M172 210 q28 40 56 0 z" fill="#3A1C0B"/><path d="M186 224 q14 10 28 0" fill="#E0673C"/></g>
+      <ellipse cx="108" cy="196" rx="16" ry="9" fill="#F49A6A" opacity=".55"/>
+      <ellipse cx="292" cy="196" rx="16" ry="9" fill="#F49A6A" opacity=".55"/>
+    </g>
+  </g>
+</svg>
+
+<!-- ================= NONOY (standing, 260x560). Parts: .nn-head .nn-armL .nn-armR .nn-legL .nn-legR .nn-mouth-open .nn-brows .nn-phone ================= -->
+<svg class="nonoy" width="260" height="560" viewBox="0 0 260 560">
+  <g class="nn-all">
+    <g class="nn-legL" style="transform-origin:110px 360px"><path d="M96 356 h34 l-4 160 h-30 z" fill="#2E3A59"/><path d="M84 510 h46 q6 18 -8 22 h-42 q-10 -10 4 -22z" fill="#FFF1DF" stroke="#4A2511" stroke-width="4"/></g>
+    <g class="nn-legR" style="transform-origin:150px 360px"><path d="M132 356 h34 l4 160 h-30 z" fill="#2E3A59"/><path d="M138 510 h46 q10 12 4 22 h-42 q-14 -4 -8 -22z" fill="#FFF1DF" stroke="#4A2511" stroke-width="4"/></g>
+    <!-- shirt -->
+    <path d="M78 214 q52 -26 104 0 l10 150 q-62 14 -124 0 z" fill="#FFB627" stroke="#4A2511" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M110 206 q20 18 40 0" stroke="#4A2511" stroke-width="5" fill="none"/>
+    <g class="nn-armL" style="transform-origin:84px 222px"><path d="M84 222 q-30 60 -24 130" stroke="#FFB627" stroke-width="30" fill="none" stroke-linecap="round"/><circle cx="60" cy="356" r="16" fill="#C98552"/></g>
+    <g class="nn-armR" style="transform-origin:176px 222px">
+      <path d="M176 222 q30 60 24 130" stroke="#FFB627" stroke-width="30" fill="none" stroke-linecap="round"/><circle cx="200" cy="356" r="16" fill="#C98552"/>
+      <g class="nn-phone" style="opacity:0"><rect x="186" y="318" width="34" height="58" rx="7" fill="#2B170C"/><rect x="190" y="324" width="26" height="44" rx="4" fill="#EE6A12"/></g>
+    </g>
+    <!-- head -->
+    <g class="nn-head" style="transform-origin:130px 200px">
+      <rect x="118" y="172" width="24" height="30" fill="#B57746"/>
+      <ellipse cx="130" cy="120" rx="62" ry="66" fill="#C98552" stroke="#4A2511" stroke-width="5"/>
+      <path d="M68 116 C 62 60, 110 42, 140 50 C 170 44, 200 70, 192 112 C 180 92, 150 84, 120 90 C 100 94, 80 100, 68 116 Z" fill="#1E0F07"/>
+      <g class="nn-brows"><path d="M98 104 q12 -8 24 -2 M162 104 q-12 -8 -24 -2" stroke="#1E0F07" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+      <circle cx="110" cy="124" r="7" fill="#1E0F07"/><circle cx="150" cy="124" r="7" fill="#1E0F07"/>
+      <g class="nn-mouth-smile"><path d="M114 152 q16 14 32 0" stroke="#4A2511" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+      <g class="nn-mouth-open" style="opacity:0"><ellipse cx="130" cy="156" rx="14" ry="11" fill="#4A2511"/></g>
+    </g>
+  </g>
+</svg>
+
+<!-- ================= TRICYCLE with KUYA RAMON (side view, 560x380). Parts: .tc-wheel (spin) .tc-ramon ================= -->
+<svg class="trike" width="560" height="380" viewBox="0 0 560 380">
+  <g class="tc-all">
+    <!-- sidecar -->
+    <path d="M40 150 q0 -40 40 -40 h190 q30 0 30 30 v150 h-260 z" fill="#EE6A12" stroke="#4A2511" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M40 150 h260" stroke="#4A2511" stroke-width="6"/>
+    <rect x="70" y="130" width="90" height="70" rx="10" fill="#BFE3F2" stroke="#4A2511" stroke-width="5"/>
+    <rect x="180" y="130" width="90" height="70" rx="10" fill="#BFE3F2" stroke="#4A2511" stroke-width="5"/>
+    <path d="M30 100 q130 -50 280 0" stroke="#4A2511" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <rect x="60" y="234" width="210" height="16" rx="8" fill="#FFB627"/>
+    <!-- motorbike -->
+    <path d="M300 250 h150 q30 0 40 30 l10 20 h-200 z" fill="#C24B06" stroke="#4A2511" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M440 250 l30 -90" stroke="#4A2511" stroke-width="10" stroke-linecap="round"/>
+    <path d="M454 160 h40" stroke="#4A2511" stroke-width="10" stroke-linecap="round"/>
+    <!-- Ramon -->
+    <g class="tc-ramon">
+      <path d="M352 250 q10 -80 50 -96 q40 12 44 96 z" fill="#2E8BC0" stroke="#4A2511" stroke-width="5"/>
+      <circle cx="404" cy="122" r="34" fill="#A86A3E" stroke="#4A2511" stroke-width="5"/>
+      <path d="M368 112 q36 -48 74 -4 z" fill="#EE6A12" stroke="#4A2511" stroke-width="5"/>
+      <path d="M440 108 h18" stroke="#4A2511" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="418" cy="124" r="5" fill="#1E0F07"/>
+      <path d="M408 140 q10 8 20 0" stroke="#4A2511" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M430 196 q30 -10 40 -36" stroke="#2E8BC0" stroke-width="22" fill="none" stroke-linecap="round"/>
+    </g>
+    <!-- wheels -->
+    <g class="tc-wheel" style="transform-origin:110px 310px"><circle cx="110" cy="310" r="50" fill="#2B170C"/><circle cx="110" cy="310" r="22" fill="#E8D9C4"/><path d="M110 268 v84 M68 310 h84" stroke="#2B170C" stroke-width="6"/></g>
+    <g class="tc-wheel" style="transform-origin:330px 310px"><circle cx="330" cy="310" r="50" fill="#2B170C"/><circle cx="330" cy="310" r="22" fill="#E8D9C4"/><path d="M330 268 v84 M288 310 h84" stroke="#2B170C" stroke-width="6"/></g>
+    <g class="tc-wheel" style="transform-origin:480px 310px"><circle cx="480" cy="310" r="50" fill="#2B170C"/><circle cx="480" cy="310" r="22" fill="#E8D9C4"/><path d="M480 268 v84 M438 310 h84" stroke="#2B170C" stroke-width="6"/></g>
+  </g>
+</svg>
+
+</div>
+<div class="row">
+  <!-- Lazee mouth-open + eyes-open preview -->
+  <div id="preview2"></div>
+</div>
+<script>
+// preview: clone lazee with eyes open + mouth open
+const s = document.querySelector('.lazee').cloneNode(true);
+s.querySelector('.lz-eyes-open').style.opacity = 1; s.querySelector('.lz-eyes-shut').style.opacity = 0;
+s.querySelector('.lz-mouth-open').style.opacity = 1; s.querySelector('.lz-mouth-smile').style.opacity = 0;
+s.querySelector('.lz-armL').style.transform = 'rotate(60deg)';
+document.getElementById('preview2').appendChild(s);
+const n = document.querySelector('.nonoy').cloneNode(true);
+n.querySelector('.nn-mouth-open').style.opacity = 1; n.querySelector('.nn-mouth-smile').style.opacity = 0;
+n.querySelector('.nn-armR').style.transform = 'rotate(-120deg)'; n.querySelector('.nn-phone').style.opacity = 1;
+document.getElementById('preview2').parentNode.appendChild(n);
+</script>
+</body></html>

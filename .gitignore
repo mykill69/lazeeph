@@ -67,3 +67,8 @@ promo/voice/
 *.mov
 promo/*/snapshots/
 *.wav
+
+# Final videos stay local (too big for the repo)
+promo/LazeePH-videos/*.mp4
+promo/*/voice-tests/
+promo/*/web/*.mp4

@@ -1,0 +1,96 @@
+/* LazeePH film kit. Tokens come from the app's own stylesheet (web/tailwind.config.ts, src/index.css).
+   Base components are product-neutral; LazeePH UI (ported from the app's source) is at the end, prefixed kit-.
+   Scale any UI with a .kit-zoom wrapper (--z), never transform scale. */
+@font-face { font-family: 'Nunito'; font-weight: 200 1000; font-style: normal; font-display: block; src: url('fonts/nunito.woff2') format('woff2'); }
+
+:root {
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* ground: brand-50 / brand-100 wash, same family as the app's .skel-stage (#FFFAF3) */
+  --paper: #FFF4E2; --paper-hi: #FFFAF3; --paper-lo: #FBE2C2; --card: #ffffff; --well: #F3F4F6;
+  --ink: #2B170C; --ink-soft: #5A3A26; --ink-faint: #7D6250; --line: #E6E8EC;
+  --brand: #EE6A12; --brand-deep: #C24B06; --brand-50: #FFF1DF; --brand-700: #EE6A12;
+  --accent: #EE6A12;            /* the ONE accent = LazeePH orange */
+  --orange: #F7931E;            /* the dot in the K mark + "SOON" tag only */
+  --good: #067647; --sos: #D92D20; --sos-dark: #B42318; --route-ink: #4A2511; --route-blue: #EE6A12;
+  --padala: #6D28D9;            /* violet-700, the Padala screen accent */
+  --night: #1A0F09; --night-hi: #3B2415;
+  --float: 0 2px 4px rgba(43,23,12,.06), 0 12px 28px rgba(43,23,12,.12), 0 40px 80px -20px rgba(43,23,12,.28);
+}
+
+.kit-zoom { zoom: var(--z, 2.5); }
+.kit-ground { position: absolute; inset: 0; background: radial-gradient(110% 80% at 50% 30%, var(--paper-hi) 0%, var(--paper) 62%, var(--paper-lo) 100%); }
+.kit-ground-night { position: absolute; inset: 0; background: radial-gradient(110% 80% at 50% 30%, var(--night-hi) 0%, var(--night) 70%, #0D0805 100%); }
+.kit-grain { position: absolute; inset: -50%; pointer-events: none; opacity: .05; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='7'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* film type (outside the phone). Never below 26px for film text. */
+.kit-h1 { font: 700 92px/1.02 'Nunito', sans-serif; letter-spacing: -0.025em; color: var(--ink); white-space: nowrap; }
+.kit-h2 { font: 500 40px/1.25 'Nunito', sans-serif; color: var(--ink-soft); }
+.kit-eyebrow { font: 700 28px/1 'Nunito', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--brand-deep); }
+.kit-night-text .kit-h1 { color: #fff; } .kit-night-text .kit-h2 { color: rgba(255,255,255,.78); }
+
+.kit-chip { display: inline-flex; align-items: center; gap: 12px; padding: 14px 22px; border-radius: 18px; font: 700 28px/1.2 'Nunito', sans-serif; color: var(--ink);
+  background: rgba(255,255,255,.9); box-shadow: var(--float), inset 0 0 0 1.5px rgba(255,255,255,.9); white-space: nowrap; }
+.kit-chip.ok { color: var(--good); }
+.kit-chip.brand { color: var(--brand); }
+.kit-chip svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.kit-ring { border-radius: 50%; border: 3px solid var(--accent); }
+.kit-ck { position: absolute; width: var(--s, 56px); height: var(--s, 56px); border: 0 solid var(--accent); }
+.kit-ck.tl { left: 0; top: 0; border-left-width: var(--w, 6px); border-top-width: var(--w, 6px); border-top-left-radius: 10px; }
+.kit-ck.tr { right: 0; top: 0; border-right-width: var(--w, 6px); border-top-width: var(--w, 6px); border-top-right-radius: 10px; }
+.kit-ck.bl { left: 0; bottom: 0; border-left-width: var(--w, 6px); border-bottom-width: var(--w, 6px); border-bottom-left-radius: 10px; }
+.kit-ck.br { right: 0; bottom: 0; border-right-width: var(--w, 6px); border-bottom-width: var(--w, 6px); border-bottom-right-radius: 10px; }
+.kit-shimmer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.kit-shimmer i { position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); }
+
+/* ---------------- LazeePH mark (assets/lazee-mark.png is the real favicon) ---------------- */
+.kit-mark { width: 160px; height: 160px; display: block; border-radius: 38px; box-shadow: var(--float); }
+.kit-word { font: 700 150px/1 'Nunito', sans-serif; letter-spacing: -0.04em; color: var(--ink); }
+
+/* ---------------- iPhone-style device (1x = 430x884; screen 390x844; no logo) ----------------
+   The frame is a LEAF stack: .kit-iphone-screen has overflow:hidden, so never put 3D children inside it. */
+.kit-iphone { position: relative; width: 430px; height: 884px; border-radius: 74px;
+  background: linear-gradient(140deg, #e4e6ea 0%, #9a9fa8 14%, #f3f4f6 30%, #8a8f98 52%, #d4d7dc 74%, #6f747d 100%);
+  box-shadow: var(--float), inset 0 0 0 1.5px rgba(255,255,255,.65), inset 0 0 0 4px rgba(0,0,0,.08); }
+.kit-iphone::before { content: ''; position: absolute; left: -4px; top: 190px; width: 5px; height: 64px; border-radius: 3px 0 0 3px; background: #8a8f98;
+  box-shadow: 0 84px 0 #8a8f98, 0 -64px 0 -0.5px #8a8f98; }            /* volume up/down + action button */
+.kit-iphone::after { content: ''; position: absolute; right: -4px; top: 250px; width: 5px; height: 104px; border-radius: 0 3px 3px 0; background: #8a8f98; } /* side button */
+.kit-iphone-bezel { position: absolute; inset: 6px; border-radius: 68px; background: #050507; }
+.kit-iphone-screen { position: absolute; left: 20px; top: 20px; width: 390px; height: 844px; border-radius: 55px; overflow: hidden; background: #fff; }
+.kit-iphone-sb { position: absolute; left: 0; top: 0; width: 390px; height: 47px; z-index: 2; display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 30px 0 52px; box-sizing: border-box; font: 600 17px/1 'Nunito', sans-serif; color: var(--sb-ink, #fff); background: var(--sb, var(--brand)); }
+.kit-iphone-sb svg { display: block; }
+.kit-iphone-sb .kit-sb-r { display: flex; gap: 6px; align-items: center; }
+.kit-iphone-island { position: absolute; left: 50%; top: 11px; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; z-index: 3; }
+.kit-iphone-view { position: absolute; left: 0; top: 47px; width: 390px; height: 763px; overflow: hidden; background: #F3F4F6; }
+.kit-iphone-view > img { width: 390px; height: 763px; display: block; }
+.kit-iphone-safe { position: absolute; left: 0; bottom: 0; width: 390px; height: 34px; background: var(--safe, #fff); }
+.kit-iphone-hi { position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: var(--hi, #2B170C); z-index: 3; }
+
+/* ---------------- LazeePH app UI (ported from web/src: tailwind tokens, Map.tsx markers, Sos.tsx) ---------------- */
+.kit-app { font-family: 'Nunito', sans-serif; color: var(--ink); }
+.kit-card { background: #fff; border-radius: 18px; box-shadow: 0 1px 2px rgba(43,23,12,.06), 0 8px 24px rgba(43,23,12,.10); }
+.kit-avatar { width: 48px; height: 48px; border-radius: 50%; background: #E6E8EC; display: grid; place-items: center; font: 700 17px 'Nunito'; color: var(--ink-soft); flex: none; }
+.kit-plate { display: inline-block; font: 600 13px ui-monospace, Consolas, monospace; padding: 2px 7px; border: 1.5px solid var(--line); border-radius: 6px; color: var(--ink); }
+.kit-eyebrow-sm { font: 700 12px/1 'Nunito'; letter-spacing: .1em; text-transform: uppercase; color: var(--brand); }
+.kit-btn-brand { height: 52px; border-radius: 16px; background: var(--brand); color: #fff; font: 700 16px 'Nunito'; display: grid; place-items: center; }
+.kit-btn-sos { position: relative; height: 54px; border-radius: 16px; background: var(--sos); color: #fff; font: 700 17px 'Nunito'; letter-spacing: .02em; display: grid; place-items: center; overflow: hidden; }
+.kit-btn-sos .kit-sos-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: rgba(255,255,255,.25); transform-origin: 0 50%; transform: scaleX(0); }
+.kit-btn-sos b { position: relative; }
+.kit-field { min-height: 52px; border-radius: 16px; border: 1.5px solid #D9DCE1; background: #fff; padding: 12px 16px; box-sizing: border-box; font: 500 15px/1.5 'Nunito'; color: var(--ink); }
+.kit-store-n { width: 26px; height: 26px; border-radius: 50%; background: #0369A1; color: #fff; display: grid; place-items: center; font: 700 13px 'Nunito'; flex: none; }
+
+/* map markers, 1:1 with web/src/components/Map.tsx */
+.kit-trike { width: 46px; height: 46px; border-radius: 50%; background: var(--brand); border: 2px solid #fff; display: grid; place-items: center; box-shadow: 0 2px 10px rgba(0,0,0,.28); box-sizing: border-box; }
+.kit-store-pin { width: 36px; height: 36px; border-radius: 12px; background: #0369A1; border: 3px solid #fff; display: grid; place-items: center; box-shadow: 0 3px 10px rgba(0,0,0,.3); box-sizing: border-box; }
+.kit-customer { width: 34px; height: 34px; border-radius: 50%; background: var(--route-blue); border: 3px solid #fff; display: grid; place-items: center; box-shadow: 0 3px 10px rgba(0,0,0,.35); box-sizing: border-box; }
+.kit-dest { width: 26px; height: 26px; border-radius: 3px; background: #fff; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(74,37,17,.28); }
+.kit-dest i { width: 14px; height: 14px; border-radius: 3px; background: var(--route-ink); }
+.kit-pickup { width: 34px; height: 34px; border-radius: 50%; background: var(--brand); border: 3px solid #fff; display: grid; place-items: center; box-sizing: border-box; box-shadow: 0 3px 8px rgba(43,23,12,.35); }
+.kit-pickup i { width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+.kit-sos-pin { width: 40px; height: 40px; border-radius: 50%; background: #DC2626; border: 3px solid #fff; display: grid; place-items: center; color: #fff; font: 800 10px system-ui; box-sizing: border-box; }
+
+/* stylized map plate (assets/map-town.svg, 2400x1600, fictional streets) */
+.kit-map { width: 2400px; height: 1600px; background: url('map-town.svg') 0 0 / 2400px 1600px no-repeat; border-radius: 40px; box-shadow: var(--float); }
+.kit-route { fill: none; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 2 18; }

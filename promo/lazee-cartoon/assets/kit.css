@@ -1,0 +1,57 @@
+/* LazeePH cartoon kit - flat 2D, vertical 1080x1920. Characters live in references/characters.html (copy the SVG). */
+@font-face { font-family: 'Nunito'; font-weight: 200 1000; font-style: normal; font-display: block; src: url('fonts/nunito.woff2') format('woff2'); }
+
+:root {
+  --orange: #EE6A12; --orange-deep: #C24B06; --brown: #4A2511; --ink: #2B170C; --cream: #FFF4E2; --cream-2: #FBE3C4;
+  --yellow: #FFB627; --sky: #BFE3F2; --sky-2: #8CC8E4; --grass: #9BCB6B; --road: #8A7F78; --road-line: #FFF4E2;
+  --night: #1F1630; --night-2: #2E2148; --sos: #D92D20; --padala: #6D28D9; --white: #FFFFFF;
+  --line: 7px;                                   /* outline weight for props (characters use their own) */
+}
+
+/* grounds */
+.ck-ground { position: absolute; inset: 0; background: var(--cream); }
+.ck-sky { position: absolute; inset: 0; background: linear-gradient(180deg, #FFE1BE 0%, #FFF4E2 70%); }
+.ck-rainsky { position: absolute; inset: 0; background: linear-gradient(180deg, #8E9AAF 0%, #C9CED8 70%); }
+.ck-nightsky { position: absolute; inset: 0; background: linear-gradient(180deg, #120C20 0%, #2E2148 75%); }
+
+/* seam plate: every scene starts and ends on SOLID orange (frame.md seams) */
+.ck-seam { position: absolute; inset: 0; background: var(--orange); }
+
+/* speech bubble: <div class="ck-bubble"><span>Text</span></div>; tail via .ck-tail-l / .ck-tail-r / .ck-tail-d */
+.ck-bubble { position: absolute; padding: 26px 36px; border-radius: 44px; background: #fff; border: 7px solid var(--brown);
+  font: 900 54px/1.12 'Nunito', sans-serif; color: var(--ink); white-space: nowrap; box-shadow: 0 10px 0 rgba(74,37,17,.18); }
+.ck-bubble::after { content: ''; position: absolute; width: 44px; height: 44px; background: #fff; border: 7px solid var(--brown);
+  border-top: 0; border-left: 0; transform: rotate(45deg); }
+.ck-bubble.ck-tail-d::after { left: 60px; bottom: -29px; }
+.ck-bubble.ck-tail-l::after { left: -29px; top: 40px; transform: rotate(135deg); }
+.ck-bubble.ck-tail-r::after { right: -29px; top: 40px; transform: rotate(-45deg); }
+.ck-bubble.ck-orange { background: var(--orange); color: #fff; }
+.ck-bubble.ck-orange::after { background: var(--orange); }
+
+/* big kinetic title (service names etc.) */
+.ck-title { position: absolute; font: 1000 132px/0.95 'Nunito', sans-serif; letter-spacing: -0.02em; color: var(--orange);
+  -webkit-text-stroke: 10px var(--brown); paint-order: stroke fill; text-shadow: 0 12px 0 rgba(74,37,17,.25); white-space: nowrap; }
+.ck-title.ck-cream { color: var(--cream); }
+.ck-sub { position: absolute; font: 800 48px/1.2 'Nunito', sans-serif; color: var(--ink); white-space: nowrap; }
+
+/* chip / sticker label */
+.ck-chip { position: absolute; display: inline-flex; align-items: center; gap: 14px; padding: 16px 28px; border-radius: 999px;
+  background: #fff; border: 6px solid var(--brown); font: 900 40px/1 'Nunito', sans-serif; color: var(--ink); white-space: nowrap; }
+.ck-chip.ck-ok { background: var(--yellow); }
+
+/* flat phone (outer 360x720). Put the app capture <img> inside .ck-phone-screen (fills it). */
+.ck-phone { position: absolute; width: 360px; height: 720px; border-radius: 56px; background: var(--ink); border: 8px solid var(--brown); box-sizing: border-box; }
+.ck-phone-screen { position: absolute; left: 14px; top: 14px; right: 14px; bottom: 14px; border-radius: 42px; overflow: hidden; background: #fff; }
+.ck-phone-screen > img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.ck-phone-notch { position: absolute; left: 50%; top: 24px; width: 100px; height: 26px; margin-left: -50px; border-radius: 14px; background: var(--ink); z-index: 2; }
+
+/* app card (pops out of the phone): white rounded card, brown outline */
+.ck-card { position: absolute; padding: 30px 36px; border-radius: 36px; background: #fff; border: 7px solid var(--brown);
+  font: 800 40px/1.25 'Nunito', sans-serif; color: var(--ink); box-shadow: 0 12px 0 rgba(74,37,17,.18); white-space: nowrap; }
+.ck-card b { font-weight: 1000; }
+.ck-card .ck-eyebrow { display: block; font: 900 26px/1 'Nunito', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--orange-deep); margin-bottom: 12px; }
+
+/* rain streaks: a layer of short lines; move with y */
+.ck-rain { position: absolute; left: -200px; top: -400px; width: 1480px; height: 2800px;
+  background-image: repeating-linear-gradient(105deg, transparent 0 46px, rgba(255,255,255,.55) 46px 49px, transparent 49px 120px);
+  -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 60px, transparent 60px 150px); mask-image: repeating-linear-gradient(180deg, #000 0 60px, transparent 60px 150px); }

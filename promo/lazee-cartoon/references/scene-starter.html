@@ -1,0 +1,43 @@
+<!-- Cartoon scene starter. Copy to compositions/<scene_id>.html, replace every SCENE with the scene id and every DUR
+     with its duration. Keeps: kit link, orange seam ground, the iris wrapper (all content goes inside it),
+     a caption, one paused timeline registered last. -->
+<template>
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+#root { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; font-family: 'Nunito', sans-serif; }
+.SCENE-iris { position: absolute; inset: 0; overflow: hidden; clip-path: circle(0px at 50% 50%); }
+.SCENE-world { position: absolute; inset: 0; will-change: transform; }
+.SCENE-cap { position: absolute; left: 60px; right: 60px; top: 1640px; display: flex; justify-content: center; }
+.SCENE-cap span { display: inline-block; max-width: 960px; padding: 18px 34px; border-radius: 999px; background: #4A2511; color: #FFF4E2;
+  font: 900 50px/1.15 'Nunito', sans-serif; text-align: center; }
+</style>
+<div id="root" data-composition-id="SCENE" data-width="1080" data-height="1920">
+  <div id="SCENE-seam" class="clip ck-seam" data-start="0" data-duration="DUR" data-track-index="0"></div>
+  <div id="SCENE-iris" class="clip SCENE-iris" data-start="0" data-duration="DUR" data-track-index="1">
+    <div class="ck-sky"></div>
+    <!-- the "camera": pan/zoom this group in 2D (x, y, scale <= 1.2) -->
+    <div id="SCENE-world" class="SCENE-world">
+      <div id="SCENE-hello" class="ck-title" style="left:240px; top:860px;">Hello</div>
+    </div>
+    <div id="SCENE-cap1" class="SCENE-cap" style="opacity:0"><span>Caption goes here.</span></div>
+  </div>
+</div>
+<script>
+(function () {
+  var P = 'SCENE-';
+  var $ = function (id) { return '#' + P + id; };
+  var D = DUR;
+  var tl = gsap.timeline({ paused: true });
+
+  // iris in / out (frame.md seams)
+  tl.fromTo($('iris'), { clipPath: 'circle(0px at 50% 50%)' }, { clipPath: 'circle(1300px at 50% 50%)', duration: 0.55, ease: 'power3.out' }, 0.10);
+  tl.fromTo($('iris'), { clipPath: 'circle(1300px at 50% 50%)' }, { clipPath: 'circle(0px at 50% 50%)', duration: 0.54, ease: 'power3.in', immediateRender: false }, D - 0.62);
+
+  tl.fromTo($('hello'), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'back.out(1.7)' }, 0.6);
+  tl.fromTo($('cap1'), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.18, ease: 'back.out(2)' }, 0.6);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines['SCENE'] = tl;
+})();
+</script>
+</template>

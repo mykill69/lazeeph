@@ -1,0 +1,98 @@
+{
+  "_doc": "LazeePH cartoon. Narrated: bpm 60 / 1 beat per bar, so scene lengths are seconds. Voice starts 0.6s into each scene.",
+  "name": "lazee-cartoon",
+  "hyperframes": "0.8.117",
+  "gsap": "3.14.2",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "bpm": 60,
+  "beats_per_bar": 1,
+  "ground": "#EE6A12",
+  "scenes": [
+    [
+      "c01-rain",
+      10.0
+    ],
+    [
+      "c02-sakay",
+      9.5
+    ],
+    [
+      "c03-pabakal",
+      10.2
+    ],
+    [
+      "c04-padala",
+      7.5
+    ],
+    [
+      "c05-night",
+      8.7
+    ],
+    [
+      "c06-end",
+      11.0
+    ]
+  ],
+  "bgm": {
+    "src": "assets/audio/bgm-bed.wav",
+    "volume": 1
+  },
+  "audio": [
+    {
+      "id": "voice",
+      "src": "assets/audio/voice.wav",
+      "volume": 1,
+      "track": 9
+    }
+  ],
+  "sfx": {
+    "whoosh": [
+      "whoosh.wav",
+      0.25
+    ],
+    "pop": [
+      "pop.wav",
+      0.2
+    ]
+  },
+  "cues": [
+    [
+      "c01-rain",
+      0.1,
+      "whoosh",
+      0.25
+    ],
+    [
+      "c02-sakay",
+      0.1,
+      "whoosh",
+      0.25
+    ],
+    [
+      "c03-pabakal",
+      0.1,
+      "whoosh",
+      0.25
+    ],
+    [
+      "c04-padala",
+      0.1,
+      "whoosh",
+      0.25
+    ],
+    [
+      "c05-night",
+      0.1,
+      "whoosh",
+      0.25
+    ],
+    [
+      "c06-end",
+      0.1,
+      "whoosh",
+      0.25
+    ]
+  ]
+}
