@@ -76,9 +76,9 @@ export function Register({ me, onDone, onLogout }: { me: Me; onDone: (m: Me) => 
             <p className="mt-1.5 text-xs text-ink-3">You must be 13 or older. Senior citizens and students can ask for their fare discount on each ride.</p>
           </div>
           <div>
-            <label htmlFor="reg-email" className="label">Email <span className="font-normal text-ink-3">(optional)</span></label>
+            <label htmlFor="reg-email" className="label">Email <span className="font-normal text-ink-3">(to verify your account)</span></label>
             <input id="reg-email" type="email" className="field" autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={120} />
-            <p className="mt-1.5 text-xs text-ink-3">For order receipts. You always sign in with your mobile number.</p>
+            <p className="mt-1.5 text-xs text-ink-3">We'll email you a link to confirm it; that makes your account Verified. Also used for receipts. You can skip it and add it later in Account. You always sign in with your mobile number.</p>
           </div>
 
           <div className="rounded-2xl border border-line">

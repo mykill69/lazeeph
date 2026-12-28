@@ -89,6 +89,18 @@ export default function Home({ me }: { me: Me }) {
           <Service label="Hotlines" onClick={() => setHotlines(true)}><ArtHotline /></Service>
         </nav>
 
+        {/* Not verified yet: one tap to the Verify card in Account */}
+        {!me.email_verified && (
+          <button onClick={() => nav('/ride/account')} className="mx-4 mt-2 flex w-[calc(100%-2rem)] items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-left">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-800"><IconShield size={18} /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold text-amber-900">Verify your account</span>
+              <span className="block text-xs text-amber-800">{me.email ? `Confirm ${me.email} with the link we sent` : 'Add your email and confirm it, in a minute'}</span>
+            </span>
+            <IconChevronRight size={18} className="shrink-0 text-amber-700" />
+          </button>
+        )}
+
         {/* Someone shared their ride with you */}
         <SharedTripsCard onOpen={setFollow} />
 
