@@ -20,11 +20,11 @@
     -->
     <style>
       html, body, #root { height: 100%; margin: 0; }
-      .boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      .boot { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
         background: linear-gradient(#EE6A12, #C24B06); color: #fff; font: 700 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
       .boot-night .boot, .boot-night body { background: #16100C; color: #F6EEE6; }
       .boot-ring { position: relative; width: 112px; height: 112px; display: grid; place-items: center; }
-      .boot-ring svg.orbit { position: absolute; inset: 0; animation: boot-spin 1.1s cubic-bezier(.55,.15,.45,.85) infinite; }
+      .boot-ring svg.orbit { position: absolute; top: 0; left: 0; width: 100%; height: 100%; animation: boot-spin 1.1s cubic-bezier(.55,.15,.45,.85) infinite; }
       .boot-ring .ring-track { stroke: rgba(255,255,255,.22); }
       .boot-night .boot-ring .ring-track { stroke: rgba(255,255,255,.12); }
       .boot-tile { width: 72px; height: 72px; border-radius: 22px; display: block;

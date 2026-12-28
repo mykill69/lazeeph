@@ -28,20 +28,20 @@ function FindLaptop() {
     else { setFailed(true); setBusy(false) }
   }
   return (
-    <div className="keep-white min-h-screen flex items-center justify-center p-6 bg-white text-slate-900">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-paper text-ink">
       <div className="w-full max-w-sm space-y-4">
         <h1 className="text-xl font-semibold">Can't reach the laptop</h1>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-ink-3">
           Test build. Put the phone on the same Wi-Fi as the laptop, or on the laptop's hotspot, and check XAMPP is running.
           Tried: {tried.join(', ')}.
         </p>
         <label className="block text-sm">
           Laptop address (from <code>ipconfig</code>, optional)
           <input value={ip} onChange={(e) => setIp(e.target.value)} inputMode="decimal" placeholder="192.168.1.5"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" />
+            className="field mt-1" />
         </label>
         {failed && <p className="text-sm text-red-600">Still no answer.</p>}
-        <button onClick={retry} disabled={busy} className="w-full rounded-lg bg-slate-900 text-white py-2.5 font-medium disabled:opacity-60">
+        <button onClick={retry} disabled={busy} className="btn-primary w-full">
           {busy ? 'Looking...' : 'Try again'}
         </button>
       </div>

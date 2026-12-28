@@ -35,7 +35,7 @@ export async function findServer(extra?: string): Promise<boolean> {
   if (!LOCAL_SCAN) return true
   const list = extra ? [extra, ...serverCandidates()] : serverCandidates()
   const probe = async (base: string) => {
-    const r = await fetch(`${base}/health`, { signal: AbortSignal.timeout(3000) })
+    const r = await fetch(`${base}/health`, { signal: AbortSignal.timeout(6000) })
     if (!r.ok) throw new Error(String(r.status))
     return base
   }
