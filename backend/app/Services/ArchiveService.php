@@ -41,6 +41,7 @@ class ArchiveService
             'duration_s' => $b->duration_s,
             'trip_seconds' => ($b->started_at && $b->completed_at) ? $b->completed_at->diffInSeconds($b->started_at) : null,
             'fare_estimate' => $b->fare_estimate,
+            'pickup_fee' => $b->pickup_fee,
             'cancelled_by' => $b->cancelled_by,
             'cancel_reason' => $b->cancel_reason,
             'requested_at' => $b->created_at,

@@ -2,11 +2,11 @@
 workflow: general-video
 flow: automation
 storyboard: yes
-message: "KLIK: book a safe tricycle, get things bought, or send anything in Kabankalan, from one app."
+message: "LazeePH: book a safe tricycle, get things bought, send anything, and keep your day in order - one app for Kabankalan."
 destination: social (Facebook / YouTube) + event screens
 aspect: 1920x1080
 language: tl (Taglish on-screen copy)
-length: 57.8s (must not exceed 60s)
+length: 58.9s (must not exceed 60s)
 audience: Kabankalan City residents - students, commuters, families, small shops
 angle: spatial product ad (app walk-through)
 ---
@@ -48,3 +48,11 @@ push-throughs, no hard cuts. Last frame loops into the first.
   No wallet: payment copy is cash only ("Cash on delivery").
 - Mock data is fictional: driver Ramon Villanueva, plate KAB 4821, KAB-D00031; stores Inasal sa Plaza, Tita Mely's
   Bakeshop, Bautista Hardware; code 4827. No real brands (no Grab, Jollibee) and no Apple logo.
+
+## v2 (2027-01-02)
+
+- User: "change again the videos because there is also a changes in the system". Rebuilt on the new captures
+  (assets/captures/*.png; old ones in old-2026-12/), new English narration + ducked bed (voice-promo.wav,
+  bgm-promo.wav, voice-schedule.json), a new iLista scene (s07) and the close renamed s08. LazeePH orange throughout
+  (no violet Padala, no blue UI), freelance riders ("the nearest free rider"), safety copy without CTRAMO / "city
+  emergency team" (verified drivers, SOS watched by a safety monitor, share your ride with family).

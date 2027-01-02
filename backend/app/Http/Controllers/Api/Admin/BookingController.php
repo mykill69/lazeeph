@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Http\Controllers\Api\Concerns\Tabular;
 use App\Http\Controllers\Api\Controller;
 use App\Http\Presenters\BookingView;
 use App\Models\Audit\BookingStatusLog;
@@ -12,9 +13,11 @@ use Illuminate\Http\Request;
 
 class BookingController extends Controller
 {
+    use Tabular;
+
     public function index(Request $request)
     {
-        $q = Booking::visibleTo($request->user(), $request->integer('city_id') ?: null)->with(['passenger', 'driver.user', 'driver.vehicle']);
+        $q = Booking::visibleTo($request->user(), $request->integer('city_id') ?: null)->with(['passenger', 'driver.user', 'driver.vehicle', 'driver.city']);
         if ($s = $request->query('status')) $s === 'active' ? $q->active() : $q->where('status', $s);
         if ($from = $request->query('from')) $q->whereDate('created_at', '>=', $from);
         if ($to = $request->query('to')) $q->whereDate('created_at', '<=', $to);
@@ -24,7 +27,8 @@ class BookingController extends Controller
                 ->orWhereHas('driver', fn ($d) => $d->where('driver_code', 'like', "%{$term}%"))
                 ->orWhereHas('driver.vehicle', fn ($v) => $v->where('plate_no', 'like', "%{$term}%")));
         }
-        return $q->latest()->paginate(25)->through(fn ($b) => BookingView::forAdmin($b));
+        return $this->tablePage($request, $q->latest(), ['reference' => 'reference', 'booked' => 'created_at', 'distance' => 'distance_m', 'status' => 'status'])
+            ->through(fn ($b) => BookingView::forAdmin($b));
     }
 
     public function show(Request $request, Booking $booking)

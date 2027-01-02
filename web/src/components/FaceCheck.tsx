@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, ApiError } from '../lib/api'
-import { useConfig } from '../lib/config'
 import { CONSENT_VERSION, FacePrivacyNotice } from './PrivacyNotice'
+import { IconArrowLeft, IconArrowRight, IconCrosshair } from './icons'
 
 type Step = 'center' | 'left' | 'right'
-const SAY: Record<Step, { text: string; arrow: string }> = {
-  center: { text: 'Look straight at the camera', arrow: '●' },
-  left: { text: 'Turn your head to your LEFT', arrow: '←' },
-  right: { text: 'Turn your head to your RIGHT', arrow: '→' },
+const SAY: Record<Step, { text: string; arrow: React.ReactNode }> = {
+  center: { text: 'Look straight at the camera', arrow: <IconCrosshair size={48} /> },
+  left: { text: 'Turn your head to your LEFT', arrow: <IconArrowLeft size={48} /> },
+  right: { text: 'Turn your head to your RIGHT', arrow: <IconArrowRight size={48} /> },
 }
 const TICKS = 72                      // ticks around the camera circle
 const STEP_MS = 3500                  // time for each move (shown as the ring filling up)
@@ -30,7 +30,6 @@ export default function FaceCheck({ onPassed, move = false }: { onPassed: () => 
   // privacy (notice + consent) -> ready (what to remove, light) -> camera -> moving -> sending; failed goes back to "ready".
   const [phase, setPhase] = useState<'privacy' | 'ready' | 'camera' | 'moving' | 'sending' | 'failed'>('privacy')
   const [agree, setAgree] = useState(false)
-  const { city } = useConfig()
   const [step, setStep] = useState<Step | null>(null)
   const [progress, setProgress] = useState(0)
   const [stepNo, setStepNo] = useState<[number, number]>([0, 0])
@@ -92,17 +91,17 @@ export default function FaceCheck({ onPassed, move = false }: { onPassed: () => 
     return (
       <div className="mx-auto flex h-full max-w-sm flex-col overflow-y-auto px-6 py-8">
         <p className="eyebrow text-amber-300">Privacy notice</p>
-        <h1 className="mt-1 text-2xl font-semibold">{move ? 'Confirm it’s you on this phone' : 'Before we check your face'}</h1>
+        <h1 className="t-title mt-1">{move ? 'Confirm it’s you on this phone' : 'Before we check your face'}</h1>
         <p className="mt-2 text-sm text-night-mute">
           {move ? 'Your rider account is linked to another phone. A quick face check moves it here and signs the old phone out. ' : ''}
           The face check is only for verifying who you are. Please read how LazeePH handles your data.
         </p>
-        <div className="mt-5 rounded-2xl bg-white/5 p-4"><FacePrivacyNotice office={city.office.short_name} /></div>
-        <label className="mt-5 flex items-start gap-3 rounded-2xl border border-white/15 p-3 text-sm">
+        <div className="mt-6 rounded-2xl bg-white/5 p-4"><FacePrivacyNotice /></div>
+        <label className="mt-6 flex items-start gap-3 rounded-2xl border border-white/15 p-3 text-sm">
           <input type="checkbox" className="mt-1 h-4 w-4 shrink-0" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
           <span>I have read this notice. I freely agree that LazeePH collects and processes my face pictures and face data for identity verification, as described above.</span>
         </label>
-        <button className="btn-night mt-5 w-full" disabled={!agree} onClick={() => setPhase('ready')}>I agree, continue</button>
+        <button className="btn-night mt-6 w-full" disabled={!agree} onClick={() => setPhase('ready')}>I agree, continue</button>
         <p className="mt-3 text-center text-xs text-night-mute">If you don’t agree, you can’t become a LazeePH rider. Nothing is collected until you agree.</p>
       </div>
     )
@@ -119,11 +118,11 @@ export default function FaceCheck({ onPassed, move = false }: { onPassed: () => 
           <path d="M33 47c4 4 10 4 14 0" stroke="#FFB27A" strokeWidth="3" strokeLinecap="round" />
           <path d="M14 22V14h8M66 22V14h-8M14 58v8h8M66 58v8h-8" stroke="#fbbf24" strokeWidth="3" strokeLinecap="round" />
         </svg>
-        <h1 className="mt-5 text-center text-2xl font-semibold">{phase === 'failed' ? 'Let’s try that again' : 'Get ready'}</h1>
+        <h1 className="t-title mt-6 text-center">{phase === 'failed' ? 'Let’s try that again' : 'Get ready'}</h1>
         {phase === 'failed'
           ? <ul className="mt-4 space-y-2 rounded-2xl bg-red-500/10 p-4 text-sm text-red-100">{problems.map((p) => <li key={p}>• {p}</li>)}</ul>
           : <p className="mt-2 text-center text-night-mute">Your face must be fully visible. Before you start, please remove:</p>}
-        <ul className="mt-5 grid grid-cols-2 gap-2 text-sm" aria-label="Remove before the face check">
+        <ul className="mt-6 grid grid-cols-2 gap-2 text-sm" aria-label="Remove before the face check">
           {REMOVE.map(([label, icon]) => (
             <li key={label} className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-2.5">
               <span className="relative grid h-8 w-8 shrink-0 place-items-center text-amber-300" aria-hidden="true">{icon}<svg viewBox="0 0 32 32" className="absolute inset-0"><path d="M5 27L27 5" stroke="#f87171" strokeWidth="2.5" strokeLinecap="round" /></svg></span>
@@ -149,7 +148,7 @@ export default function FaceCheck({ onPassed, move = false }: { onPassed: () => 
     <div className="flex h-full flex-col items-center justify-center gap-8 overflow-hidden bg-night px-6 text-center">
       <div className="min-h-[96px]">
         <p className="text-2xl font-semibold text-white">{phase === 'sending' ? 'Checking your face…' : s ? s.text : 'Get ready…'}</p>
-        {s && phase === 'moving' && <p className="mt-1 text-5xl font-bold text-amber-300" aria-hidden="true">{s.arrow}</p>}
+        {s && phase === 'moving' && <p className="mt-2 flex justify-center text-amber-300" aria-hidden="true">{s.arrow}</p>}
       </div>
       {/* A round window on the front camera, ringed by ticks that turn green as the check goes on; all green = done. */}
       <div className="relative aspect-square w-[min(78vw,340px)]">

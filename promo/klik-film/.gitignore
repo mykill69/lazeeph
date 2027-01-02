@@ -1,8 +1,0 @@
-# Renders, harness, caches and re-downloadable sources stay local.
-renders/
-.hyperframes/
-.media/
-snapshots/
-assets/audio/source-*.mp3
-src/captures/.tmp-*
-.thumbnails/

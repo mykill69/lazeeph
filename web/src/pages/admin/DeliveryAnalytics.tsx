@@ -2,54 +2,39 @@ import { useMemo, useState } from 'react'
 import { Modal } from '../../components/ui'
 import { downloadCsv } from '../../lib/api'
 import { ago, dateTime } from '../../lib/format'
-import { ErrorNote, Loading, PageHead, Pager, Pill, useLoad, useStaff } from './aui'
+import { ErrorNote, Loading, PageHead, Pill, useLoad } from './aui'
+import DataTable, { type Col } from './DataTable'
 import { BAR, BarChart, PRESETS, RangeBar, money, type By } from './charts'
 
 type Totals = { jobs: number; cancelled: number; fees: number; goods: number; collected: number; pabakal: number; kaon: number; active_riders: number; avg_fee: number; avg_minutes: number | null; avg_rating: number | null }
 type Point = { key: string; label: string; jobs: number; fees: number; goods: number }
-type GroupRow = Totals & { id: number; name: string; color: string; riders: number }
 type Summary = {
-  scope: { group: { id: number; name: string; color: string } | null; locked: boolean }
   range: { from: string; to: string; by: 'day' | 'week' | 'month' }
-  totals: Totals; previous: Totals; series: Point[]; groups: GroupRow[]; riders_online: number; open_jobs: number
+  totals: Totals; previous: Totals; series: Point[]; riders_online: number; open_jobs: number
 }
-type RiderRow = { id: number; name: string | null; code: string | null; group: string | null; group_color: string | null; status: string; online: boolean; vehicle: string
+type RiderRow = { id: number; name: string | null; code: string | null; status: string; online: boolean; vehicle: string
   jobs: number; fees: number; goods: number; cancelled: number; rating: number | null; last_job_at: string | null; lifetime_jobs: number; rating_avg: number }
 type Txn = { id: number; reference: string; type: 'store' | 'pabakal'; status: string; store: string | null; at: string | null; fee: number; goods: number; distance_m: number | null; minutes: number | null; rating: number | null; cancel_reason: string | null }
 
 
 
-/**
- * Rider income dashboard. The Business admin sees every group (and can filter one);
- * a group in-charge is locked by the server to their own group.
- */
+/** Rider income dashboard for the Business admin. */
 export function DeliveryAnalytics() {
-  const staff = useStaff()
   const [preset, setPreset] = useState('30d')
   const [by, setBy] = useState<By>('auto')
-  const [group, setGroup] = useState('')
   const [open, setOpen] = useState<RiderRow | null>(null)
   const [from, to] = useMemo(() => PRESETS.find((p) => p.k === preset)!.range(), [preset])
-  const qs = `from=${from}&to=${to}${by !== 'auto' ? `&by=${by}` : ''}${group ? `&group=${group}` : ''}`
+  const qs = `from=${from}&to=${to}${by !== 'auto' ? `&by=${by}` : ''}`
   const sum = useLoad<Summary>(`/admin/delivery/summary?${qs}`)
   const riders = useLoad<{ riders: RiderRow[] }>(`/admin/delivery/riders?${qs}`)
   const s = sum.data
-  const locked = s?.scope.locked ?? staff.role === 'group_admin'
-  const title = locked ? `${s?.scope.group?.name ?? 'Your group'} dashboard` : 'Delivery income'
 
   return (
     <>
-      <PageHead title={title} subtitle={locked ? 'Your riders’ jobs and income. Only your group is shown.' : 'Rider jobs and income across all groups (Kaon + Pabakal)'}
+      <PageHead title="Delivery income" subtitle="Rider jobs and income (Kaon + Pabakal)"
         actions={<button className="c-btn-ghost" onClick={() => downloadCsv(`/admin/delivery/riders?${qs}&format=csv`, `rider-income-${from}-to-${to}.csv`)}>Export riders (CSV)</button>} />
 
-      <RangeBar preset={preset} setPreset={setPreset} by={by} setBy={setBy} from={from} to={to}>
-        {!locked && s && (
-          <select aria-label="Rider group" className="c-field w-auto min-w-[200px]" value={group} onChange={(e) => setGroup(e.target.value)}>
-            <option value="">All groups</option>
-            {s.groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
-          </select>
-        )}
-      </RangeBar>
+      <RangeBar preset={preset} setPreset={setPreset} by={by} setBy={setBy} from={from} to={to} />
 
       <ErrorNote error={sum.error ?? riders.error} />
       {!s ? <Loading /> : (
@@ -73,15 +58,14 @@ export function DeliveryAnalytics() {
             <BarChart title={s.range.by === 'day' ? 'daily' : s.range.by === 'week' ? 'weekly' : 'monthly'} series={s.series}
               metrics={[{ k: 'fees', label: 'Rider fees', money: true }, { k: 'jobs', label: 'Deliveries' }, { k: 'goods', label: 'Goods bought', money: true }]}
               extra={(r) => `${r.jobs} jobs · ${money(Number(r.fees))} fees`} />
-            {!locked ? <GroupTable groups={s.groups} onPick={(id) => setGroup(String(id))} /> : <MixCard t={s.totals} />}
+            <MixCard t={s.totals} />
           </div>
         </>
       )}
 
-      <section className="mt-6">
-        <h2 className="mb-2 font-semibold text-white">Riders <span className="text-sm font-normal text-console-mute">· ranked by fees in this period. Click a rider for every job.</span></h2>
-        {!riders.data ? <Loading /> : <RiderTable rows={riders.data.riders} showGroup={!locked} onOpen={setOpen} />}
-      </section>
+      <div className="mt-6">
+        <RiderTable rows={riders.data?.riders ?? null} onOpen={setOpen} />
+      </div>
       {open && <RiderSheet r={open} qs={`from=${from}&to=${to}`} onClose={() => setOpen(null)} />}
     </>
   )
@@ -104,30 +88,6 @@ function Kpi({ label, value, now, before, sub, hero }: { label: string; value: s
 
 const Mini = ({ k, v }: { k: string; v: string }) => <div><dt className="text-xs text-console-mute">{k}</dt><dd className="font-semibold tabular-nums text-white">{v}</dd></div>
 
-function GroupTable({ groups, onPick }: { groups: GroupRow[]; onPick: (id: number) => void }) {
-  const max = Math.max(1, ...groups.map((g) => g.fees))
-  return (
-    <section className="c-panel p-4">
-      <h2 className="font-semibold text-white">By rider group</h2>
-      <ul className="mt-3 space-y-3">
-        {groups.map((g) => (
-          <li key={g.id}>
-            <button className="w-full text-left" onClick={() => onPick(g.id)} title="Show only this group">
-              <div className="flex items-baseline justify-between gap-2 text-sm">
-                <span className="flex min-w-0 items-center gap-2"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: g.color }} aria-hidden /><span className="truncate text-white">{g.name}</span></span>
-                <span className="shrink-0 font-semibold tabular-nums text-white">{money(g.fees)}</span>
-              </div>
-              <div className="mt-1 h-1.5 rounded-full bg-console-panel2"><div className="h-full rounded-full" style={{ width: `${(g.fees / max) * 100}%`, background: BAR }} /></div>
-              <p className="mt-0.5 text-xs text-console-mute tabular-nums">{g.jobs} jobs · {g.riders} riders · {money(g.goods)} goods</p>
-            </button>
-          </li>
-        ))}
-        {!groups.length && <li className="text-sm text-console-mute">No groups yet.</li>}
-      </ul>
-    </section>
-  )
-}
-
 function MixCard({ t }: { t: Totals }) {
   const total = Math.max(1, t.jobs)
   return (
@@ -144,74 +104,61 @@ function MixCard({ t }: { t: Totals }) {
   )
 }
 
-function RiderTable({ rows, showGroup, onOpen }: { rows: RiderRow[]; showGroup: boolean; onOpen: (r: RiderRow) => void }) {
+function RiderTable({ rows, onOpen }: { rows: RiderRow[] | null; onOpen: (r: RiderRow) => void }) {
+  // The rank stays the server's order (most fees first), whatever the table is sorted by.
+  const rank = useMemo(() => new Map((rows ?? []).map((r, i) => [r.id, i + 1])), [rows])
+  const cols: Col<RiderRow>[] = [
+    { key: 'rank', label: '#', className: 'tabular-nums text-console-mute', sort: (r) => rank.get(r.id), text: () => '', render: (r) => rank.get(r.id) },
+    { key: 'name', label: 'Rider', sort: (r) => r.name, text: (r) => `${r.name ?? ''} ${r.code ?? ''} ${r.vehicle} ${r.status}`,
+      render: (r) => <><p className="font-semibold text-white">{r.name}</p><p className="text-xs text-console-mute"><span className="font-mono">{r.code}</span> · {r.vehicle}{r.status !== 'active' ? '' : r.online ? ' · online' : ''}</p>{r.status !== 'active' && <Pill tone="amber">{r.status}</Pill>}</> },
+    { key: 'jobs', label: 'Jobs', align: 'right', className: 'tabular-nums', sort: (r) => r.jobs, text: () => '', render: (r) => r.jobs },
+    { key: 'fees', label: 'Fees earned', align: 'right', className: 'font-semibold tabular-nums text-white', sort: (r) => r.fees, text: () => '', render: (r) => money(r.fees) },
+    { key: 'goods', label: 'Goods bought', align: 'right', className: 'tabular-nums', sort: (r) => r.goods, text: () => '', render: (r) => money(r.goods) },
+    { key: 'cancelled', label: 'Cancelled', align: 'right', className: 'tabular-nums', sort: (r) => r.cancelled, text: () => '', render: (r) => r.cancelled || '—' },
+    { key: 'rating', label: 'Rating', align: 'right', className: 'tabular-nums', sort: (r) => r.rating, text: () => '', render: (r) => (r.rating != null ? `${r.rating.toFixed(1)}★` : '—') },
+    { key: 'last', label: 'Last job', className: 'text-console-mute', sort: (r) => r.last_job_at, text: () => '', render: (r) => (r.last_job_at ? ago(r.last_job_at) : '—') },
+  ]
   return (
-    <div className="c-panel overflow-x-auto">
-      <table className="w-full min-w-[760px] text-sm">
-        <thead><tr className="text-left text-xs text-console-mute">
-          <th className="px-3 py-2.5 font-medium">#</th><th className="px-3 font-medium">Rider</th>{showGroup && <th className="px-3 font-medium">Group</th>}
-          <th className="px-3 text-right font-medium">Jobs</th><th className="px-3 text-right font-medium">Fees earned</th><th className="px-3 text-right font-medium">Goods bought</th>
-          <th className="px-3 text-right font-medium">Cancelled</th><th className="px-3 text-right font-medium">Rating</th><th className="px-3 font-medium">Last job</th>
-        </tr></thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={r.id} className="cursor-pointer hover:bg-console-panel2" onClick={() => onOpen(r)}>
-              <td className="c-td tabular-nums text-console-mute">{i + 1}</td>
-              <td className="c-td"><p className="font-semibold text-white">{r.name}</p><p className="text-xs text-console-mute"><span className="font-mono">{r.code}</span> · {r.vehicle}{r.status !== 'active' ? '' : r.online ? ' · online' : ''}</p>{r.status !== 'active' && <Pill tone="amber">{r.status}</Pill>}</td>
-              {showGroup && <td className="c-td">{r.group ? <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ background: r.group_color ?? '#888' }} />{r.group}</span> : <span className="text-console-mute">Independent</span>}</td>}
-              <td className="c-td text-right tabular-nums">{r.jobs}</td>
-              <td className="c-td text-right font-semibold tabular-nums text-white">{money(r.fees)}</td>
-              <td className="c-td text-right tabular-nums">{money(r.goods)}</td>
-              <td className="c-td text-right tabular-nums">{r.cancelled || '—'}</td>
-              <td className="c-td text-right tabular-nums">{r.rating != null ? `${r.rating.toFixed(1)}★` : '—'}</td>
-              <td className="c-td text-console-mute">{r.last_job_at ? ago(r.last_job_at) : '—'}</td>
-            </tr>
-          ))}
-          {!rows.length && <tr><td colSpan={9} className="c-td py-8 text-center text-console-mute">No approved riders yet.</td></tr>}
-        </tbody>
-      </table>
-    </div>
+    <DataTable<RiderRow> title="Riders" filters={<span className="text-sm text-console-mute">Ranked by fees in this period. Click a rider for every job.</span>}
+      rows={rows} rowKey={(r) => r.id} columns={cols} onRowClick={onOpen} defaultSort={{ k: 'rank', dir: 'asc' }} minWidth={760}
+      searchPlaceholder="Search rider or code" empty="No approved riders yet." />
   )
 }
 
+type Sheet = { rider: { name: string; code: string; vehicle: string; plate_no: string | null; phone: string | null; joined_at: string | null }; totals: Totals }
+
 function RiderSheet({ r, qs, onClose }: { r: RiderRow; qs: string; onClose: () => void }) {
-  const [page, setPage] = useState(1)
-  const { data, error } = useLoad<{ rider: { name: string; code: string; group: string | null; vehicle: string; plate_no: string | null; phone: string | null; joined_at: string | null }; totals: Totals
-    transactions: { data: Txn[]; current_page: number; last_page: number; total: number } }>(`/admin/delivery/riders/${r.id}?${qs}&page=${page}`)
+  const [data, setData] = useState<Sheet | null>(null)
   return (
     <Modal open onClose={onClose} title={r.name ?? 'Rider'} dark>
-      <ErrorNote error={error} />
-      {!data ? <Loading /> : (
-        <div className="space-y-4 text-sm">
-          <p className="text-console-mute"><span className="font-mono">{data.rider.code}</span> · {data.rider.group ?? 'Independent'} · {data.rider.vehicle}{data.rider.plate_no && ` ${data.rider.plate_no}`}{data.rider.phone && <> · <a className="text-console-link" href={`tel:${data.rider.phone}`}>{data.rider.phone}</a></>}</p>
-          <div className="grid grid-cols-3 gap-2">
-            {[['Fees earned', money(data.totals.fees)], ['Jobs', String(data.totals.jobs)], ['Goods bought', money(data.totals.goods)]].map(([k, v]) => (
-              <div key={k} className="rounded-xl border border-console-line p-3"><p className="text-xs text-console-mute">{k}</p><p className="text-lg font-bold tabular-nums text-white">{v}</p></div>
-            ))}
-          </div>
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-console-mute">{data.transactions.total} jobs in this period</p>
-            <button className="c-btn-ghost" onClick={() => downloadCsv(`/admin/delivery/riders/${r.id}?${qs}&format=csv`, `${data.rider.code}-jobs.csv`)}>Export (CSV)</button>
-          </div>
-          <ul className="max-h-[46vh] divide-y divide-console-line overflow-y-auto rounded-xl border border-console-line">
-            {data.transactions.data.map((t) => (
-              <li key={t.id} className="flex items-start justify-between gap-3 px-3 py-2.5">
-                <div className="min-w-0">
-                  <p className="truncate text-white">{t.store ?? '—'} <span className="text-xs text-console-mute">· {t.type === 'pabakal' ? 'Pabakal' : 'Kaon'}</span></p>
-                  <p className="text-xs text-console-mute"><span className="font-mono">{t.reference}</span> · {dateTime(t.at)}{t.minutes != null && ` · ${t.minutes} min`}{t.rating && ` · ${t.rating}★`}</p>
-                  {t.cancel_reason && <p className="text-xs text-red-300">Cancelled: {t.cancel_reason}</p>}
-                </div>
-                <div className="shrink-0 text-right tabular-nums">
-                  <p className={t.status === 'delivered' ? 'font-semibold text-emerald-300' : 'text-console-mute line-through'}>{money(t.fee)}</p>
-                  {t.goods > 0 && <p className="text-xs text-console-mute">+{money(t.goods)} goods</p>}
-                </div>
-              </li>
-            ))}
-            {!data.transactions.data.length && <li className="px-3 py-6 text-center text-console-mute">No jobs in this period.</li>}
-          </ul>
-          <Pager page={data.transactions.current_page} last={data.transactions.last_page} onPage={setPage} />
-        </div>
-      )}
+      <div className="space-y-4 text-sm">
+        {!data ? <Loading /> : (
+          <>
+            <p className="text-console-mute"><span className="font-mono">{data.rider.code}</span> · {data.rider.vehicle}{data.rider.plate_no && ` ${data.rider.plate_no}`}{data.rider.phone && <> · <a className="text-console-link" href={`tel:${data.rider.phone}`}>{data.rider.phone}</a></>}</p>
+            <div className="grid grid-cols-3 gap-2">
+              {[['Fees earned', money(data.totals.fees)], ['Jobs', String(data.totals.jobs)], ['Goods bought', money(data.totals.goods)]].map(([k, v]) => (
+                <div key={k} className="rounded-xl border border-console-line p-3"><p className="text-xs text-console-mute">{k}</p><p className="text-lg font-bold tabular-nums text-white">{v}</p></div>
+              ))}
+            </div>
+          </>
+        )}
+        <DataTable<Txn> title="Jobs in this period" source={`/admin/delivery/riders/${r.id}?${qs}`} pick={(j) => j.transactions} onLoaded={setData}
+          rowKey={(t) => t.id} perPage={10} minWidth={600} defaultSort={{ k: 'at', dir: 'desc' }} searchPlaceholder="Search reference, store"
+          empty="No jobs in this period."
+          actions={<button className="c-btn-ghost" onClick={() => downloadCsv(`/admin/delivery/riders/${r.id}?${qs}&format=csv`, `${data?.rider.code ?? r.code ?? 'rider'}-jobs.csv`)}>Export (CSV)</button>}
+          columns={[
+            { key: 'at', label: 'Date', sort: true, className: 'whitespace-nowrap text-console-mute', render: (t) => dateTime(t.at) },
+            { key: 'reference', label: 'Job', sort: true,
+              render: (t) => <div className="min-w-0">
+                <p className="truncate text-white">{t.store ?? '—'} <span className="text-xs text-console-mute">· {t.type === 'pabakal' ? 'Pabakal' : 'Kaon'}</span></p>
+                <p className="text-xs text-console-mute"><span className="font-mono">{t.reference}</span>{t.minutes != null && ` · ${t.minutes} min`}{t.rating && ` · ${t.rating}★`}</p>
+                {t.cancel_reason && <p className="text-xs text-red-300">Cancelled: {t.cancel_reason}</p>}
+              </div> },
+            { key: 'fee', label: 'Fee', sort: true, align: 'right', className: 'tabular-nums',
+              render: (t) => <><p className={t.status === 'delivered' ? 'font-semibold text-emerald-300' : 'text-console-mute line-through'}>{money(t.fee)}</p>
+                {t.goods > 0 && <p className="text-xs text-console-mute">+{money(t.goods)} goods</p>}</> },
+          ]} />
+      </div>
     </Modal>
   )
 }

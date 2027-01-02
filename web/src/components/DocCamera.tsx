@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { IconCamera } from './icons'
+import { useBackClose } from '../lib/back'
 
 /**
  * Takes a document photo with the phone's back camera, inside the app. There is no gallery or file picker on purpose:
@@ -9,6 +11,7 @@ import { createPortal } from 'react-dom'
 export function DocCamera({ title, hint, shape, onDone, onClose }: {
   title: string; hint: string; shape: 'card' | 'page'; onDone: (f: File) => void; onClose: () => void
 }) {
+  useBackClose(true, onClose)
   const video = useRef<HTMLVideoElement>(null)
   const stream = useRef<MediaStream | null>(null)
   const [shot, setShot] = useState<{ file: File; url: string } | null>(null)
@@ -62,7 +65,7 @@ export function DocCamera({ title, hint, shape, onDone, onClose }: {
       </div>
       <div className="relative flex-1 overflow-hidden">
         {shot
-          ? <img src={shot.url} alt="" className="absolute inset-0 h-full w-full object-contain" />
+          ? <img src={shot.url} alt="" decoding="async" className="absolute inset-0 h-full w-full object-contain" />
           : <video ref={video} playsInline muted className="absolute inset-0 h-full w-full object-cover" />}
         {!shot && (
           <div className="pointer-events-none absolute inset-0 grid place-items-center">
@@ -97,7 +100,7 @@ export function DocPhoto({ label, hint, shape, file, onPick, dark = true }: {
     <div>
       <span className={`mb-1 block text-xs ${dark ? 'text-night-mute' : 'text-ink-3'}`}>{label}</span>
       <button type="button" onClick={() => setOpen(true)} className={`relative grid w-full place-items-center overflow-hidden rounded-xl border border-dashed text-center text-sm ${box} ${shape === 'card' ? 'aspect-[1.586]' : 'aspect-[3/4]'}`}>
-        {url ? <><img src={url} alt="" className="absolute inset-0 h-full w-full object-cover" /><span className="absolute bottom-1.5 right-1.5 rounded-md bg-black/60 px-2 py-0.5 text-xs text-white">Retake</span></> : <span>📷<br />Take photo</span>}
+        {url ? <><img src={url} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" /><span className="absolute bottom-1.5 right-1.5 rounded-md bg-black/60 px-2 py-0.5 text-xs text-white">Retake</span></> : <span className="flex flex-col items-center gap-2"><IconCamera size={24} />Take photo</span>}
       </button>
       {open && <DocCamera title={label} hint={hint} shape={shape} onClose={() => setOpen(false)} onDone={(f) => { onPick(f); setOpen(false) }} />}
     </div>

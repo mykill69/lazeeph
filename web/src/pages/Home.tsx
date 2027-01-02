@@ -8,7 +8,6 @@ import { ArtFood, ArtParcel, ArtShopping, ArtTricycle } from '../components/illu
 /** Public front door: what LazeePH is, the way into each app, and how to check a driver. */
 export default function Home() {
   const { city, platform } = useConfig()
-  const office = city.office.short_name
   const services = [
     { art: <ArtTricycle size={46} />, name: 'Sakay', text: 'Tricycle rides', delay: '0s' },
     { art: <ArtShopping size={46} />, name: 'Pabakal', text: 'A rider buys it for you', delay: '.6s' },
@@ -16,15 +15,15 @@ export default function Home() {
     { art: <ArtFood size={46} />, name: 'Kaon', text: 'Food from local stores', delay: '1.8s', soon: true },
   ]
   const partners = [
-    { to: '/drive', icon: <TrikeIcon size={24} />, title: 'Driver app', text: `For ${office}-accredited tricycle drivers: go online and accept bookings.` },
+    { to: '/drive', icon: <TrikeIcon size={24} />, title: 'Driver app', text: 'For tricycle drivers verified by LazeePH: go online and accept bookings.' },
     { to: '/rider', icon: <IconBike size={22} />, title: 'Rider app', text: 'Become a rider: sign up in the app with your licence and OR/CR, then take Kaon, Pabakal and Padala jobs.' },
     { to: '/store', icon: <IconStore size={22} />, title: 'Store app', text: 'For restaurants and stalls on Kaon: take orders and manage your menu.' },
-    { to: '/apply', icon: <IconFile size={22} />, title: 'Apply as a driver', text: `Send your accreditation application to ${office}.` },
+    { to: '/apply', icon: <IconFile size={22} />, title: 'Apply as a driver', text: 'Send your driver application. LazeePH checks it and contacts you.' },
   ]
   const trust = [
-    { icon: <IconShield size={20} />, title: `${office}-accredited`, text: 'Every tricycle driver is checked by the city.' },
+    { icon: <IconShield size={20} />, title: 'Verified drivers', text: 'Every tricycle driver is checked and approved by LazeePH.' },
     { icon: <IconBike size={20} />, title: 'Vetted riders', text: "Every rider's licence and live face are checked before their first job." },
-    { icon: <IconAlert size={20} />, title: 'Help in one press', text: 'SOS goes straight to responders, with your location.' },
+    { icon: <IconAlert size={20} />, title: 'Help in one press', text: 'SOS alerts the LazeePH safety monitor on duty, with your location.' },
     { icon: <IconQr size={20} />, title: 'Every trip recorded', text: 'Scan a driver’s ID to see their live record.' },
   ]
 
@@ -101,25 +100,22 @@ export default function Home() {
           </nav>
         </section>
 
-        {/* Checking a driver + office */}
-        <section className="mt-12 grid gap-3 sm:grid-cols-2">
+        {/* Checking a driver */}
+        <section className="mt-12 grid gap-3">
           <div className="rounded-2xl bg-ink p-5 text-white">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10"><IconQr size={20} /></span>
             <h2 className="mt-3 text-lg font-semibold">Checking a driver</h2>
-            <p className="mt-1 text-sm text-white/75">Scan the QR code on the driver’s ID card. The result comes live from the {office} records. A screenshot is not proof.</p>
-          </div>
-          <div className="glass rounded-2xl p-5">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent-50 text-accent-700"><IconShield size={20} /></span>
-            <h2 className="mt-3 text-lg font-semibold">{city.office.name}</h2>
-            <p className="mt-1 text-sm text-ink-3">
-              {city.office.address ?? office}
-              {city.office.phone && <><br /><a className="link" href={`tel:${city.office.phone}`}>{city.office.phone}</a></>}
-            </p>
+            <p className="mt-1 text-sm text-white/75">Scan the QR code on the driver’s ID card. The result comes live from the LazeePH records. A screenshot is not proof.</p>
           </div>
         </section>
 
         <footer className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-sm text-ink-3">
           <span className="flex items-center gap-2"><BrandLockup size={28} title={city.app_name} /> · {city.name}</span>
+          <nav className="flex flex-wrap gap-x-4" aria-label="Legal">
+            <Link to="/legal/terms" className="inline-flex min-h-[44px] items-center hover:text-ink">Terms of Service</Link>
+            <Link to="/legal/privacy" className="inline-flex min-h-[44px] items-center hover:text-ink">Privacy Policy</Link>
+            <Link to="/legal/eula" className="inline-flex min-h-[44px] items-center hover:text-ink">EULA</Link>
+          </nav>
           {platform.env !== 'production' && <span className="text-xs text-ink-4">Development build. Demo records are marked “DEMO”.</span>}
         </footer>
       </div>

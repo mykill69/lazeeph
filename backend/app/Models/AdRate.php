@@ -12,7 +12,6 @@ class AdRate extends Model
         'kaon_store' => 'Store on LazeePH',
         'local_business' => 'Local business',
         'brand' => 'National brand or chain',
-        'rider_group' => 'Rider group',
         'government' => 'Government or public service',
     ];
     public const PLACEMENTS = ['all' => 'Home + Kaon', 'home' => 'Home only', 'food' => 'Kaon only'];

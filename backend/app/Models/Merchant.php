@@ -22,6 +22,16 @@ class Merchant extends Model
         static::saved($forget);
         static::deleted($forget);
     }
+    /** The menu customers see (categories, items, photos) is cached for a few seconds under this key. */
+    public static function menuKey(int $id): string { return "store-menu:{$id}"; }
+    /** Now, and again after the commit (when inside a transaction), so a read in between can't keep the old menu. */
+    public static function forgetMenu(?int $id): void
+    {
+        if (! $id) return;
+        \Cache::forget(self::menuKey($id));
+        \DB::afterCommit(fn () => \Cache::forget(self::menuKey($id)));
+    }
+
     public const TYPES = ['food' => 'Food', 'grocery' => 'Grocery', 'pharmacy' => 'Pharmacy'];
 
     use BelongsToCity;

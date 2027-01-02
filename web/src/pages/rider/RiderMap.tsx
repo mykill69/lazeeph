@@ -19,7 +19,7 @@ export type MapJob = {
 
 const ll = (p: { lat: number; lng: number }): [number, number] => [p.lng, p.lat]
 
-export function JobsMap({ fix, jobs, selected, onSelect, tall }: { fix: Fix | null; jobs: MapJob[]; selected: number | null; onSelect: (id: number) => void; tall?: boolean }) {
+export function JobsMap({ fix, jobs, selected, onSelect, tall, vehicle }: { fix: Fix | null; jobs: MapJob[]; selected: number | null; onSelect: (id: number) => void; tall?: boolean; vehicle: 'trike' | 'moto' }) {
   const { city } = useConfig()
   const sel = jobs.find((j) => j.id === selected) ?? null
   // Selected job: rider → store (dashed, the ride there) and store → customer area (the delivery).
@@ -34,9 +34,9 @@ export function JobsMap({ fix, jobs, selected, onSelect, tall }: { fix: Fix | nu
       ;(j.stops ?? []).forEach((x, i) => m.push({ id: `s${j.id}-${i}`, kind: 'store', lat: x.lat, lng: x.lng, label: x.name, onClick: () => onSelect(j.id) }))
       m.push({ id: `c${j.id}`, kind: 'customer-area', lat: j.drop.lat, lng: j.drop.lng, label: `Customer area${j.drop.area ? `: ${j.drop.area}` : ''}`, onClick: () => onSelect(j.id) })
     }
-    if (fix) m.push({ id: 'me', kind: 'me', lat: fix.lat, lng: fix.lng, label: 'You' })
+    if (fix) m.push({ id: 'me', kind: 'trike-self', vehicle, lat: fix.lat, lng: fix.lng, heading: fix.heading, label: 'You' })
     return m
-  }, [jobs, sel, fix?.lat, fix?.lng]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [jobs, sel, fix?.lat, fix?.lng, fix?.heading, vehicle]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const routes: RouteSpec[] = []
   // Dashed lines like Sakay's: you → the store (black), the store → the customer (blue).
@@ -55,15 +55,15 @@ export function JobsMap({ fix, jobs, selected, onSelect, tall }: { fix: Fix | nu
     <div className={`relative overflow-hidden rounded-2xl border border-night-line ${tall ? 'h-[46vh] min-h-[260px]' : 'h-[34vh] min-h-[220px]'}`}>
       <MapView styleUrl={city.map.style_url} center={fix ? ll(fix) : city.map.center} zoom={15} markers={markers} routes={routes} fit={fit}
         fitPadding={{ top: 56, bottom: 48, left: 48, right: 48 }} controls={false} dark className="h-full w-full" />
-      <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-wrap gap-1.5 text-[11px] font-semibold">
-        <span className="rounded-full bg-black/60 px-2 py-1 text-white backdrop-blur">{jobs.length ? `${jobs.length} job${jobs.length > 1 ? 's' : ''} · tap a pin` : 'No jobs yet'}</span>
-        {!!jobs.length && <span className="rounded-full bg-black/60 px-2 py-1 text-sky-200 backdrop-blur">◌ customer area, exact after you take it</span>}
+      <div className="pointer-events-none absolute left-2 top-2 flex flex-wrap gap-2 t-caption font-semibold">
+        <span className="liquid-night rounded-full px-2 py-1 text-white">{jobs.length ? `${jobs.length} job${jobs.length > 1 ? 's' : ''} · tap a pin` : 'No jobs yet'}</span>
+        {!!jobs.length && <span className="liquid-night inline-flex items-center gap-1 rounded-full px-2 py-1 text-sky-200"><span className="h-2.5 w-2.5 rounded-full border border-dashed border-current" aria-hidden />customer area, exact after you take it</span>}
       </div>
     </div>
   )
 }
 
-export function ActiveJobMap({ fix, o, onCustomer }: { fix: Fix | null; o: FoodOrder; onCustomer: () => void }) {
+export function ActiveJobMap({ fix, o, onCustomer, vehicle }: { fix: Fix | null; o: FoodOrder; onCustomer: () => void; vehicle: 'trike' | 'moto' }) {
   const { city } = useConfig()
   const toCustomer = o.status === 'picked_up'
   const target = toCustomer ? o.deliver : { lat: o.merchant.lat, lng: o.merchant.lng }
@@ -76,9 +76,9 @@ export function ActiveJobMap({ fix, o, onCustomer }: { fix: Fix | null; o: FoodO
       ...(o.extra_stores ?? []).map((x, i): MarkerSpec => ({ id: `store${i + 2}`, kind: 'store', lat: x.lat, lng: x.lng, label: x.name })),
       { id: 'customer', kind: 'customer', lat: o.deliver.lat, lng: o.deliver.lng, label: `${o.customer?.name ?? 'Customer'} · tap for details`, onClick: onCustomer },
     ]
-    if (fix) m.push({ id: 'me', kind: 'me', lat: fix.lat, lng: fix.lng, label: 'You' })
+    if (fix) m.push({ id: 'me', kind: 'trike-self', vehicle, lat: fix.lat, lng: fix.lng, heading: fix.heading, label: 'You' })
     return m
-  }, [o, fix?.lat, fix?.lng]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [o, fix?.lat, fix?.lng, fix?.heading, vehicle]) // eslint-disable-line react-hooks/exhaustive-deps
   const routes: RouteSpec[] = []
   if (after) routes.push({ id: 'after', coordinates: after.coordinates, color: '#2563EB', dashed: true, width: 4 })
   if (route) routes.push({ id: 'route', coordinates: route.coordinates, color: toCustomer ? '#2563EB' : '#4A2511', dashed: true, width: 4 })
@@ -93,11 +93,11 @@ export function ActiveJobMap({ fix, o, onCustomer }: { fix: Fix | null; o: FoodO
       <MapView styleUrl={city.map.style_url} center={ll(target)} zoom={15} markers={markers} routes={routes} fit={fit}
         fitPadding={{ top: 48, bottom: 40, left: 48, right: 48 }} controls={false} dark className="h-full w-full" />
       {route && (
-        <div className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-black/65 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
+        <div className="liquid-night pointer-events-none absolute left-2 top-2 rounded-full px-2 py-1 text-xs font-semibold text-white">
           {Math.max(1, Math.round(route.duration_s / 60))} min · {route.distance_m >= 1000 ? `${(route.distance_m / 1000).toFixed(1)} km` : `${Math.round(route.distance_m)} m`} to {toCustomer ? 'the customer' : o.merchant.name}
         </div>
       )}
-      <button className="absolute bottom-2.5 right-2.5 rounded-full bg-black/65 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur hover:bg-black/80" onClick={onCustomer}>Customer details</button>
+      <button className="liquid-night absolute bottom-2 right-2 min-h-[44px] rounded-full px-4 text-xs font-semibold text-white" onClick={onCustomer}>Customer details</button>
     </div>
   )
 }

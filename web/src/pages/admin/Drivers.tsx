@@ -3,44 +3,32 @@ import QRCode from 'qrcode'
 import { Modal, ViewableImage } from '../../components/ui'
 import { API_BASE, auth } from '../../lib/api'
 import { dateTime } from '../../lib/format'
-import { ErrorNote, Loading, PageHead, Pager, Pill, Table, apost, can, statusTone, useLoad, useStaff } from './aui'
+import { ErrorNote, Loading, PageHead, Pill, apost, can, statusTone, useLoad, useStaff, toast } from './aui'
+import DataTable, { type Col } from './DataTable'
 
 // ---------------- Applications ----------------
 export function Applications({ embedded = false }: { embedded?: boolean } = {}) {
   const [status, setStatus] = useState('pending')
-  const [q, setQ] = useState('')
-  const [page, setPage] = useState(1)
   const [open, setOpen] = useState<number | null>(null)
-  const list = useLoad<any>(`/admin/applications?status=${status}&q=${encodeURIComponent(q)}&page=${page}`)
+  const [reloadKey, setReloadKey] = useState(0)
+  const columns: Col<any>[] = [
+    { key: 'reference', label: 'Reference', sort: true, className: 'font-mono text-xs', render: (a) => <button className="underline-offset-2 hover:underline" onClick={() => setOpen(a.id)}>{a.reference}</button> },
+    { key: 'applicant', label: 'Applicant', sort: true, render: (a) => <>{a.full_name}<span className="block text-xs text-console-mute">{a.phone}{a.barangay ? ` · ${a.barangay.name}` : ''}</span></> },
+    { key: 'plate', label: 'Plate', sort: true, className: 'font-mono', render: (a) => a.plate_no },
+    { key: 'franchise', label: 'Franchise', sort: true, render: (a) => a.franchise_no },
+    { key: 'license_expiry', label: 'License expiry', sort: true, render: (a) => a.license_expiry?.slice(0, 10) },
+    { key: 'submitted', label: 'Submitted', sort: true, className: 'text-console-mute', render: (a) => dateTime(a.created_at) },
+    { key: 'status', label: 'Status', sort: true, render: (a) => <Pill tone={statusTone(a.status)}>{a.status.replace('_', ' ')}</Pill> },
+  ]
   return (
     <div>
       {!embedded && <PageHead title="Driver applications" subtitle="Review accreditation requests. A driver can only accept bookings after approval." />}
-      <div className="mb-3 flex flex-wrap gap-2">
-        {['pending', 'needs_documents', 'approved', 'rejected'].map((s) => (
-          <button key={s} onClick={() => { setStatus(s); setPage(1) }} className={`c-tab capitalize ${status === s ? 'c-tab-on' : ''}`}>{s.replace('_', ' ')}</button>
-        ))}
-        <label htmlFor="aq" className="sr-only">Search</label>
-        <input id="aq" className="c-field ml-auto max-w-xs" placeholder="Name, plate, phone, reference" value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} />
-      </div>
-      <section className="c-panel">
-        {!list.data ? <Loading /> : (
-          <>
-            <Table head={['Reference', 'Applicant', 'Plate', 'Franchise', 'License expiry', 'Submitted', 'Status']} empty={!list.data.data.length}>
-              {list.data.data.map((a: any) => (
-                <tr key={a.id} className="cursor-pointer hover:bg-console-panel2" onClick={() => setOpen(a.id)}>
-                  <td className="c-td font-mono text-xs"><button className="underline-offset-2 hover:underline" onClick={() => setOpen(a.id)}>{a.reference}</button></td>
-                  <td className="c-td">{a.full_name}<span className="block text-xs text-console-mute">{a.phone}{a.barangay ? ` · ${a.barangay.name}` : ''}</span></td>
-                  <td className="c-td font-mono">{a.plate_no}</td><td className="c-td">{a.franchise_no}</td>
-                  <td className="c-td">{a.license_expiry?.slice(0, 10)}</td><td className="c-td text-console-mute">{dateTime(a.created_at)}</td>
-                  <td className="c-td"><Pill tone={statusTone(a.status)}>{a.status.replace('_', ' ')}</Pill></td>
-                </tr>
-              ))}
-            </Table>
-            <Pager page={list.data.current_page} last={list.data.last_page} onPage={setPage} />
-          </>
-        )}
-      </section>
-      {open && <ApplicationDetail id={open} onClose={() => setOpen(null)} onDone={() => { setOpen(null); list.reload() }} />}
+      <DataTable<any> title="Applications" source={`/admin/applications?status=${status}`} reloadKey={reloadKey} columns={columns} rowKey={(a) => a.id}
+        defaultSort={{ k: 'submitted', dir: 'desc' }} searchPlaceholder="Name, plate, phone, reference" empty="No applications." onRowClick={(a) => setOpen(a.id)}
+        filters={['pending', 'needs_documents', 'approved', 'rejected'].map((s) => (
+          <button key={s} onClick={() => setStatus(s)} className={`c-tab capitalize ${status === s ? 'c-tab-on' : ''}`}>{s.replace('_', ' ')}</button>
+        ))} />
+      {open && <ApplicationDetail id={open} onClose={() => setOpen(null)} onDone={() => { setOpen(null); setReloadKey((n) => n + 1) }} />}
     </div>
   )
 }
@@ -70,7 +58,7 @@ function ApplicationDetail({ id, onClose, onDone }: { id: number; onClose: () =>
   const [result, setResult] = useState<string | null>(null)
   const decide = async (path: string) => {
     setBusy(true); setErr(null)
-    try { const r = await apost(`/admin/applications/${id}/${path}`, { notes: notes || undefined }); if (r.driver_code) setResult(r.driver_code); else onDone() }
+    try { const r = await apost(`/admin/applications/${id}/${path}`, { notes: notes || undefined }); toast.ok(({ approve: 'Application approved', reject: 'Application rejected', 'request-documents': 'Documents requested from the driver' } as Record<string, string>)[path] ?? 'Saved'); if (r.driver_code) setResult(r.driver_code); else onDone() }
     catch (e: any) { setErr(e.message) } finally { setBusy(false) }
   }
   return (
@@ -108,43 +96,30 @@ function ApplicationDetail({ id, onClose, onDone }: { id: number; onClose: () =>
 // ---------------- Drivers ----------------
 export function Drivers() {
   const [status, setStatus] = useState('')
-  const [q, setQ] = useState('')
   const [expiring, setExpiring] = useState(false)
-  const [page, setPage] = useState(1)
   const [open, setOpen] = useState<number | null>(null)
-  const list = useLoad<any>(`/admin/drivers?status=${status}&q=${encodeURIComponent(q)}&page=${page}${expiring ? '&expiring=1' : ''}`)
+  const [reloadKey, setReloadKey] = useState(0)
+  const columns: Col<any>[] = [
+    { key: 'code', label: 'Driver ID', sort: true, className: 'font-mono text-xs', render: (d) => <button className="hover:underline" onClick={() => setOpen(d.id)}>{d.driver_code}</button> },
+    { key: 'name', label: 'Name', sort: true, render: (d) => <>{d.name}{d.is_online && <span className="ml-2 text-xs text-emerald-300">● online</span>}</> },
+    { key: 'plate', label: 'Plate', sort: true, className: 'font-mono', render: (d) => d.plate_no },
+    { key: 'license_expiry', label: 'License exp.', sort: true, render: (d) => <span className={d.issues.some((i: string) => i.includes('license')) ? 'text-red-300' : ''}>{d.license_expiry}</span> },
+    { key: 'franchise_expiry', label: 'Franchise exp.', sort: true, render: (d) => <span className={d.issues.some((i: string) => i.includes('Franchise')) ? 'text-red-300' : ''}>{d.franchise_expiry ?? '—'}</span> },
+    { key: 'rating', label: 'Rating', sort: true, className: 'tabular-nums', render: (d) => d.rating_count ? `${d.rating_avg.toFixed(2)} (${d.rating_count})` : '—' },
+    { key: 'trips', label: 'Trips', sort: true, className: 'tabular-nums', render: (d) => d.trips_count },
+    { key: 'status', label: 'Status', sort: true, render: (d) => <><Pill tone={statusTone(d.status)}>{d.status}</Pill>{d.issues.length > 0 && d.status === 'active' && <span className="ml-1"><Pill tone="red">{d.issues.length} issue</Pill></span>}</> },
+  ]
   return (
     <div>
       <PageHead title="Accredited drivers" subtitle="Driver identity, permits and authorization status." />
-      <div className="mb-3 flex flex-wrap gap-2">
-        <label htmlFor="dq" className="sr-only">Search</label>
-        <input id="dq" className="c-field max-w-xs" placeholder="Driver ID, name or plate" value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} />
-        <label htmlFor="ds" className="sr-only">Status</label>
-        <select id="ds" className="c-field max-w-[180px]" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }}><option value="">All statuses</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="revoked">Revoked</option></select>
-        <label className="flex items-center gap-2 text-sm text-console-mute"><input type="checkbox" checked={expiring} onChange={(e) => setExpiring(e.target.checked)} /> Permits expiring ≤ 30 days</label>
-      </div>
-      <section className="c-panel">
-        {!list.data ? <Loading /> : (
-          <>
-            <Table head={['Driver ID', 'Name', 'Plate', 'License exp.', 'Franchise exp.', 'Rating', 'Trips', 'Status']} empty={!list.data.data.length}>
-              {list.data.data.map((d: any) => (
-                <tr key={d.id} className="cursor-pointer hover:bg-console-panel2" onClick={() => setOpen(d.id)}>
-                  <td className="c-td font-mono text-xs"><button className="hover:underline" onClick={() => setOpen(d.id)}>{d.driver_code}</button></td>
-                  <td className="c-td">{d.name}{d.is_online && <span className="ml-2 text-xs text-emerald-300">● online</span>}</td>
-                  <td className="c-td font-mono">{d.plate_no}</td>
-                  <td className={`c-td ${d.issues.some((i: string) => i.includes('license')) ? 'text-red-300' : ''}`}>{d.license_expiry}</td>
-                  <td className={`c-td ${d.issues.some((i: string) => i.includes('Franchise')) ? 'text-red-300' : ''}`}>{d.franchise_expiry ?? '—'}</td>
-                  <td className="c-td tabular-nums">{d.rating_count ? `${d.rating_avg.toFixed(2)} (${d.rating_count})` : '—'}</td>
-                  <td className="c-td tabular-nums">{d.trips_count}</td>
-                  <td className="c-td"><Pill tone={statusTone(d.status)}>{d.status}</Pill>{d.issues.length > 0 && d.status === 'active' && <span className="ml-1"><Pill tone="red">{d.issues.length} issue</Pill></span>}</td>
-                </tr>
-              ))}
-            </Table>
-            <Pager page={list.data.current_page} last={list.data.last_page} onPage={setPage} />
-          </>
-        )}
-      </section>
-      {open && <DriverDetail id={open} onClose={() => { setOpen(null); list.reload() }} />}
+      <DataTable<any> title="Drivers" source={`/admin/drivers?status=${status}${expiring ? '&expiring=1' : ''}`} reloadKey={reloadKey} columns={columns} rowKey={(d) => d.id}
+        defaultSort={{ k: 'code', dir: 'asc' }} searchPlaceholder="Driver ID, name or plate" empty="No drivers." onRowClick={(d) => setOpen(d.id)}
+        filters={<>
+          <label htmlFor="ds" className="sr-only">Status</label>
+          <select id="ds" className="c-field w-auto" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All statuses</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="revoked">Revoked</option></select>
+          <label className="flex items-center gap-2 text-sm text-console-mute"><input type="checkbox" checked={expiring} onChange={(e) => setExpiring(e.target.checked)} /> Permits expiring ≤ 30 days</label>
+        </>} />
+      {open && <DriverDetail id={open} onClose={() => { setOpen(null); setReloadKey((n) => n + 1) }} />}
     </div>
   )
 }
@@ -159,19 +134,19 @@ function DriverDetail({ id, onClose }: { id: number; onClose: () => void }) {
   useEffect(() => { if (data?.verify_url) QRCode.toDataURL(data.verify_url, { width: 180, margin: 1 }).then(setQr) }, [data?.verify_url])
   const setStatus = async (status: string) => {
     setErr(null)
-    try { await apost(`/admin/drivers/${id}/status`, { status, reason }); setReason(''); reload() } catch (e: any) { setErr(e.message) }
+    try { await apost(`/admin/drivers/${id}/status`, { status, reason }); toast.ok(`Driver ${status === 'active' ? 'reactivated' : status}`); setReason(''); reload() } catch (e: any) { setErr(e.message) }
   }
   const saveCreds = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); setErr(null)
     const body = Object.fromEntries([...new FormData(e.currentTarget).entries()].filter(([, v]) => v !== ''))
-    try { await apost(`/admin/drivers/${id}`, body, 'PATCH'); setEdit(false); reload() } catch (e: any) { setErr(e.message) }
+    try { await apost(`/admin/drivers/${id}`, body, 'PATCH'); toast.ok('Driver details saved'); setEdit(false); reload() } catch (e: any) { setErr(e.message) }
   }
   return (
     <Modal open onClose={onClose} title={data ? `${data.driver_code} · ${data.name}` : 'Driver'} dark>
       {!data ? <Loading /> : (
         <div className="space-y-4 text-sm">
           <div className="flex gap-4">
-            {qr && <img src={qr} alt="Verification QR" className="keep-white h-28 w-28 rounded-lg bg-white p-1" />}
+            {qr && <img src={qr} alt="Verification QR" width={112} height={112} loading="lazy" decoding="async" className="keep-white h-28 w-28 rounded-lg bg-white p-1" />}
             <dl className="grid flex-1 grid-cols-2 gap-2">
               {[['Status', <Pill key="s" tone={statusTone(data.status)}>{data.status}</Pill>], ['Plate', data.plate_no], ['Phone', data.phone], ['License', `${data.license_no} · exp ${data.license_expiry}`], ['Franchise', `${data.franchise_no} · exp ${data.franchise_expiry ?? '—'}`], ['Accredited', `${data.accredited_at} · renew ${data.renewal_due ?? '—'}`]]
                 .map(([k, v]) => <div key={String(k)}><dt className="text-console-mute">{k}</dt><dd className="text-white">{v}</dd></div>)}

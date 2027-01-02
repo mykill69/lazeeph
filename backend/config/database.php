@@ -37,7 +37,7 @@ return [
     | One database per service, all reached through the main connection (same MySQL server by default):
     |   main   (DB_DATABASE)        users, sign-in, cities, notices, ads, LazeePH billing
     |   rides  (DB_RIDES_DATABASE)  tricycle drivers, vehicles, bookings, trip chat, ratings, SOS
-    |   pasugo (DB_PASUGO_DATABASE) rider groups, riders, Pabakal and Padala orders, delivery chat
+    |   pasugo (DB_PASUGO_DATABASE) riders, Pabakal and Padala orders, delivery chat
     |   food   (DB_FOOD_DATABASE)   stores, menus, food orders, promos
     | Models name their table as database.table (App\Models\InDomain), so work that touches two services
     | still commits or rolls back as one transaction. Moving a service to its own server: docs/SCALING.md.
@@ -46,6 +46,7 @@ return [
         'rides' => env('DB_RIDES_DATABASE', 'trike_rides'),
         'pasugo' => env('DB_PASUGO_DATABASE', 'trike_pasugo'),
         'food' => env('DB_FOOD_DATABASE', 'trike_food'),
+        'ilista' => env('DB_ILISTA_DATABASE', 'trike_ilista'), // iLista personal organizer: tasks, lists, notes, money
     ],
 
     'connections' => [

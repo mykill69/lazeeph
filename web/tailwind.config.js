@@ -31,7 +31,7 @@ export default {
       borderRadius: { xl: '14px', '2xl': '18px', '3xl': '28px' },
       boxShadow: {
         sheet: '0 -1px 0 rgba(43,23,12,0.04), 0 -16px 40px rgba(43,23,12,0.12)',
-        card: '0 1px 2px rgba(43,23,12,0.05), 0 4px 14px rgba(43,23,12,0.06)',
+        card: 'inset 0 0 0 1px rgb(var(--line))', // a hairline, not a drop shadow: content cards sit flat (the Liquid Glass rule)
         float: '0 2px 6px rgba(43,23,12,0.10), 0 12px 32px rgba(43,23,12,0.14)',
       },
       letterSpacing: { tightish: '-0.012em', eyebrow: '0.08em' },

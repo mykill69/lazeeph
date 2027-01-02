@@ -17,6 +17,8 @@ const AdminApp = lazy(() => import('./pages/admin/AdminApp'))
 const StoreApp = lazy(() => import('./pages/store/StoreApp'))
 const RiderApp = lazy(() => import('./pages/rider/RiderApp'))
 const Partner = lazy(() => import('./pages/Partner'))
+// Terms, Privacy Policy and EULA: public on the website and inside both apps (Google Play needs the privacy URL).
+const Legal = lazy(() => import('./pages/Legal'))
 
 
 /** Notification taps in the store apps arrive as a 'klik:navigate' event with the in-app path. */
@@ -50,6 +52,7 @@ export default function App() {
               <Route path="/rider/*" element={isNative ? <RiderApp /> : <GetTheApp partner rider />} />
             </>}
             <Route path="/verify/:token" element={<Verify />} />
+            <Route path="/legal/:doc" element={<Legal />} />
             {!isNative && <Route path="/admin/*" element={<AdminApp />} />}
             <Route path="*" element={start} />
           </Routes>

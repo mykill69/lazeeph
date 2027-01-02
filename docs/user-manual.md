@@ -7,9 +7,9 @@
 3. **Check the estimate:** the fare shown is an **estimate** based on the city's fare guide. You pay the driver directly; the app takes no payment.
 4. **Request a ride:** the nearest accredited driver gets about 45 seconds to accept. If nobody accepts, try again.
    You can have only **one active booking** at a time.
-5. **During the trip:** you see the driver's name, photo, plate and CTRAMO code, and their live position.
+5. **During the trip:** you see the driver's name, photo, plate and driver code, and their live position.
    - **Message** or **Call** the driver; the number is shown only during the trip.
-   - Tap the **Accredited** badge to check the driver live with CTRAMO.
+   - Tap the **Verified** badge to check the driver's status live with LazeePH.
 6. **SOS:** **press and hold** the red SOS button (or tap and then confirm). The city emergency team gets your trip and location.
    - Keep the app open: your location keeps updating.
    - If you are offline, the alert is queued and sent as soon as you reconnect.
@@ -18,9 +18,9 @@
 
 ## Drivers (`/drive`)
 
-You need CTRAMO accreditation first. Apply at **`/apply`** and check your status with your reference number.
+You need to be verified by LazeePH first. Apply at **`/apply`** and check your status with your reference number.
 
-1. Log in with the mobile number registered with CTRAMO.
+1. Log in with the mobile number you registered with LazeePH.
 2. Tap **Go online**. The app needs GPS, and your licence and franchise must be valid.
    If something blocks you, the app tells you what to renew.
 3. **A request appears** with a countdown, the pickup-to-drop distance and time, and the estimated fare. Tap **Accept** or **Decline**.
@@ -28,7 +28,7 @@ You need CTRAMO accreditation first. Apply at **`/apply`** and check your status
    - Cancelling after you accept requires a reason, and the cancellation is recorded.
 5. Rate your passenger. **My ID** shows your QR code; passengers and enforcers scan it to verify you.
 
-## CTRAMO console (`/admin`)
+## Admin console (`/admin`)
 
 Log in with your staff email and password. You only see your own city.
 
@@ -48,5 +48,5 @@ The red bar at the top appears whenever an SOS is open. Do not ignore it.
 
 ## Public verification (`/verify/...`)
 
-Scan the QR code on a driver's ID. The page shows the driver's **current** status from the CTRAMO database.
+Scan the QR code on a driver's ID. The page shows the driver's **current** status from LazeePH's records.
 A screenshot of this page is not proof, so always scan the code yourself.

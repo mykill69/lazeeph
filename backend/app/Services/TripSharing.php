@@ -119,7 +119,7 @@ class TripSharing
         foreach ($ids as $cid) TripShare::firstOrCreate(['booking_id' => $b->id, 'contact_id' => $cid], ['owner_id' => $b->passenger_id]);
         foreach ($ids as $cid) {
             $this->notifier->notify($cid, 'trip.sos', 'SOS from '.($owner?->name ?? 'your contact'),
-                'They pressed SOS during a ride. City responders were alerted. Open LazeePH to see where they are.', ['booking_id' => $b->id]);
+                'They pressed SOS during a ride. The LazeePH safety monitor on duty was alerted. Open LazeePH to see where they are.', ['booking_id' => $b->id]);
         }
     }
 

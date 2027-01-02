@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { dateTime } from '../../lib/format'
-import { ErrorNote, Loading, PageHead, Pager, Pill, Table, apost, statusTone, useLoad } from './aui'
+import { act, apost, change, ErrorNote, Loading, PageHead, Pill, statusTone, useLoad, usePatch, toast } from './aui'
+import DataTable, { type Col } from './DataTable'
 
 // ---------------- City settings ----------------
 export function Settings() {
@@ -27,7 +28,7 @@ export function Settings() {
           share_phone_during_trip: f.get('share_phone_during_trip') === 'on',
           fare: { base: num('fare_base'), base_km: num('fare_base_km'), per_km: num('fare_per_km'), discount_pct: num('fare_discount_pct'), max_passengers: num('fare_max_passengers') } },
       }, 'PATCH')
-      setMsg('Saved. Apps pick up changes on next load.'); reload()
+      setMsg('Saved. Apps pick up changes on next load.'); toast.ok('City settings saved'); reload()
     } catch (e: any) { setErr(e.message) }
   }
   const F = (n: string, l: string, v: any, t = 'text') => <div key={n}><label htmlFor={`c-${n}`} className="mb-1 block text-xs text-console-mute">{l}</label><input id={`c-${n}`} name={n} type={t} defaultValue={v ?? ''} className="c-field" /></div>
@@ -70,70 +71,76 @@ export function Settings() {
 }
 
 // ---------------- Moderation ----------------
+const RATING_COLS = (moderate: (r: any, status: string) => void): Col<any>[] => [
+  { key: 'trip', label: 'Trip', render: (r) => r.booking?.reference, className: 'font-mono text-xs' },
+  { key: 'from', label: 'From', render: (r) => <>{r.rater?.name ?? 'Guest'} <span className="text-xs text-console-mute">({r.rater_role})</span></> },
+  { key: 'about', label: 'About', render: (r) => r.ratee?.name },
+  { key: 'stars', label: 'Stars', render: (r) => `${r.stars}★`, sort: true },
+  { key: 'comment', label: 'Comment', render: (r) => r.comment ?? '—', className: 'max-w-[280px] truncate' },
+  { key: 'status', label: 'Status', render: (r) => <Pill tone={statusTone(r.moderation_status)}>{r.moderation_status}</Pill>, sort: true },
+  { key: 'date', label: 'Date', render: (r) => dateTime(r.created_at), sort: true, className: 'whitespace-nowrap text-console-mute' },
+  { key: 'act', label: '', align: 'right', render: (r) => <button className="c-btn-ghost" onClick={() => moderate(r, r.moderation_status === 'visible' ? 'hidden' : 'visible')}>{r.moderation_status === 'visible' ? 'Hide' : 'Restore'}</button> },
+]
+const REPORT_COLS = (setReport: (r: any, status: string) => void): Col<any>[] => [
+  { key: 'date', label: 'Date', render: (r) => dateTime(r.created_at), sort: true, className: 'text-console-mute' },
+  { key: 'reporter', label: 'Reporter', render: (r) => r.reporter?.role, className: 'capitalize' },
+  { key: 'category', label: 'Category', render: (r) => r.category.replace('_', ' '), sort: true, className: 'capitalize' },
+  { key: 'trip', label: 'Trip', render: (r) => r.booking?.reference ?? '—', className: 'font-mono text-xs' },
+  { key: 'details', label: 'Details', render: (r) => r.details, className: 'max-w-[300px] truncate' },
+  { key: 'status', label: 'Status', sort: true, render: (r) => <select aria-label="Report status" className="c-field" value={r.status} onChange={(e) => setReport(r, e.target.value)}>{['open', 'reviewing', 'actioned', 'dismissed'].map((s) => <option key={s}>{s}</option>)}</select> },
+]
+
 export function Moderation() {
   const [tab, setTab] = useState<'ratings' | 'reports'>('ratings')
   const [filter, setFilter] = useState('low')
-  const [page, setPage] = useState(1)
-  const ratings = useLoad<any>(tab === 'ratings' ? `/admin/ratings?filter=${filter}&page=${page}` : null)
-  const reports = useLoad<any>(tab === 'reports' ? `/admin/safety-reports?page=${page}` : null)
-  const [err, setErr] = useState<string | null>(null)
+  const [n, setN] = useState(0)
+  const rows = usePatch<any>((r) => `${'reason' in r ? 'rep' : 'rat'}${r.id}`)
   const moderate = async (r: any, status: string) => {
     const note = prompt(status === 'hidden' ? 'Reason for hiding this rating:' : 'Reason for restoring:')
     if (!note) return
-    try { await apost(`/admin/ratings/${r.id}`, { moderation_status: status, note }, 'PATCH'); ratings.reload() } catch (e: any) { setErr(e.message) }
+    void act(() => apost(`/admin/ratings/${r.id}`, { moderation_status: status, note }, 'PATCH'), { done: status === 'hidden' ? 'Rating hidden' : 'Rating restored',
+      apply: () => rows.set(r, { moderation_status: status }), after: () => setN((x) => x + 1) })
   }
-  const setReport = async (r: any, status: string) => { try { await apost(`/admin/safety-reports/${r.id}`, { status }, 'PATCH'); reports.reload() } catch (e: any) { setErr(e.message) } }
+  const setReport = (r: any, status: string) => void act(() => apost(`/admin/safety-reports/${r.id}`, { status }, 'PATCH'), { done: `Report marked ${status}`,
+    apply: () => rows.set(r, { status }), after: () => setN((x) => x + 1) })
+  const tabs = (['ratings', 'reports'] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`c-tab ${tab === t ? 'c-tab-on' : ''}`}>{t === 'ratings' ? 'Ratings' : 'Safety reports'}</button>)
   return (
     <div>
       <PageHead title="Ratings & safety reports" subtitle="Review abusive feedback and complaints. Every moderation action is recorded." />
-      <div className="mb-3 flex flex-wrap gap-2">
-        {(['ratings', 'reports'] as const).map((t) => <button key={t} onClick={() => { setTab(t); setPage(1) }} className={`c-tab ${tab === t ? 'c-tab-on' : ''}`}>{t === 'ratings' ? 'Ratings' : 'Safety reports'}</button>)}
-        {tab === 'ratings' && <select aria-label="Filter" className="c-field ml-auto max-w-[200px]" value={filter} onChange={(e) => { setFilter(e.target.value); setPage(1) }}><option value="low">Low ratings (≤2★)</option><option value="hidden">Hidden</option><option value="">All</option></select>}
+      <div className="mt-2">
+        {tab === 'ratings' ? (
+          <DataTable key="ratings" source={`/admin/ratings?filter=${filter}`} reloadKey={n} patch={rows.view} columns={RATING_COLS(moderate)} rowKey={(r) => r.id}
+            searchPlaceholder="Search trip, name or comment"
+            filters={<>{tabs}<select aria-label="Filter" className="c-field w-auto max-w-[200px]" value={filter} onChange={(e) => setFilter(e.target.value)}><option value="low">Low ratings (≤2★)</option><option value="hidden">Hidden</option><option value="">All</option></select></>} />
+        ) : (
+          <DataTable key="reports" source="/admin/safety-reports" reloadKey={n} patch={rows.view} columns={REPORT_COLS(setReport)} rowKey={(r) => r.id}
+            searchPlaceholder="Search trip, category or details" filters={tabs} />
+        )}
       </div>
-      <ErrorNote error={err} />
-      <section className="c-panel mt-2">
-        {tab === 'ratings' ? (!ratings.data ? <Loading /> : <>
-          <Table head={['Trip', 'From', 'About', 'Stars', 'Comment', 'Status', '']} empty={!ratings.data.data.length}>
-            {ratings.data.data.map((r: any) => (
-              <tr key={r.id}><td className="c-td font-mono text-xs">{r.booking?.reference}</td><td className="c-td">{r.rater?.name ?? 'Guest'} <span className="text-xs text-console-mute">({r.rater_role})</span></td><td className="c-td">{r.ratee?.name}</td>
-                <td className="c-td">{r.stars}★</td><td className="c-td max-w-[280px] truncate">{r.comment ?? '—'}</td><td className="c-td"><Pill tone={statusTone(r.moderation_status)}>{r.moderation_status}</Pill></td>
-                <td className="c-td text-right"><button className="c-btn-ghost" onClick={() => moderate(r, r.moderation_status === 'visible' ? 'hidden' : 'visible')}>{r.moderation_status === 'visible' ? 'Hide' : 'Restore'}</button></td></tr>
-            ))}
-          </Table><Pager page={ratings.data.current_page} last={ratings.data.last_page} onPage={setPage} /></>)
-          : (!reports.data ? <Loading /> : <>
-            <Table head={['Date', 'Reporter', 'Category', 'Trip', 'Details', 'Status']} empty={!reports.data.data.length}>
-              {reports.data.data.map((r: any) => (
-                <tr key={r.id}><td className="c-td text-console-mute">{dateTime(r.created_at)}</td><td className="c-td capitalize">{r.reporter?.role}</td><td className="c-td capitalize">{r.category.replace('_', ' ')}</td>
-                  <td className="c-td font-mono text-xs">{r.booking?.reference ?? '—'}</td><td className="c-td max-w-[300px] truncate">{r.details}</td>
-                  <td className="c-td"><select aria-label="Report status" className="c-field" value={r.status} onChange={(e) => setReport(r, e.target.value)}>{['open', 'reviewing', 'actioned', 'dismissed'].map((s) => <option key={s}>{s}</option>)}</select></td></tr>
-              ))}
-            </Table><Pager page={reports.data.current_page} last={reports.data.last_page} onPage={setPage} /></>)}
-      </section>
     </div>
   )
 }
 
 // ---------------- Audit ----------------
+const AUDIT_COLS: Col<any>[] = [
+  { key: 'date', label: 'Time', render: (l) => dateTime(l.created_at), sort: true, className: 'whitespace-nowrap text-console-mute' },
+  { key: 'actor', label: 'Actor', render: (l) => <>#{l.actor_id ?? '—'} <span className="text-xs text-console-mute">{l.actor_role}</span></>, sort: true },
+  { key: 'action', label: 'Action', render: (l) => l.action, sort: true, className: 'font-mono text-xs' },
+  { key: 'subject', label: 'Subject', render: (l) => (l.subject_type ? `${l.subject_type} #${l.subject_id}` : '—'), className: 'text-xs' },
+  { key: 'meta', label: 'Details', render: (l) => (l.meta ? JSON.stringify(l.meta) : ''), className: 'max-w-[320px] truncate font-mono text-xs text-console-mute' },
+  { key: 'ip', label: 'IP', render: (l) => l.ip, sort: true, className: 'text-xs text-console-mute' },
+]
+
 export function Audit() {
   const [action, setAction] = useState('')
-  const [page, setPage] = useState(1)
-  const { data } = useLoad<any>(`/admin/audit?action=${action}&page=${page}`)
   return (
     <div>
       <PageHead title="Audit trail" subtitle="Administrative and user activity from the separate audit database. Read-only." />
-      <select aria-label="Filter actions" className="c-field mb-3 max-w-[240px]" value={action} onChange={(e) => { setAction(e.target.value); setPage(1) }}>
-        <option value="">All actions</option>{['application', 'driver', 'booking', 'staff', 'city', 'rating', 'report', 'profile'].map((a) => <option key={a} value={a}>{a}.*</option>)}
-      </select>
-      <section className="c-panel">
-        {!data ? <Loading /> : <>
-          <Table head={['Time', 'Actor', 'Action', 'Subject', 'Details', 'IP']} empty={!data.data.length}>
-            {data.data.map((l: any) => (
-              <tr key={l.id}><td className="c-td whitespace-nowrap text-console-mute">{dateTime(l.created_at)}</td><td className="c-td">#{l.actor_id ?? '—'} <span className="text-xs text-console-mute">{l.actor_role}</span></td>
-                <td className="c-td font-mono text-xs">{l.action}</td><td className="c-td text-xs">{l.subject_type ? `${l.subject_type} #${l.subject_id}` : '—'}</td>
-                <td className="c-td max-w-[320px] truncate font-mono text-xs text-console-mute">{l.meta ? JSON.stringify(l.meta) : ''}</td><td className="c-td text-xs text-console-mute">{l.ip}</td></tr>
-            ))}
-          </Table><Pager page={data.current_page} last={data.last_page} onPage={setPage} /></>}
-      </section>
+      <DataTable source={`/admin/audit?action=${action}`} columns={AUDIT_COLS} rowKey={(l) => l.id} defaultSort={{ k: 'date', dir: 'desc' }}
+        searchPlaceholder="Search: Rider #5, #44, action, IP or details"
+        filters={<select aria-label="Filter actions" className="c-field w-auto max-w-[240px]" value={action} onChange={(e) => setAction(e.target.value)}>
+          <option value="">All actions</option>{['application', 'driver', 'booking', 'staff', 'city', 'rating', 'report', 'profile'].map((a) => <option key={a} value={a}>{a}.*</option>)}
+        </select>} />
     </div>
   )
 }
@@ -141,37 +148,37 @@ export function Audit() {
 /** Fake-booking protection: passengers paused for cancelling or not showing up, and those red-flagged for review. */
 export function PassengerReviews() {
   const list = useLoad<any[]>('/admin/passenger-reviews')
-  const [err, setErr] = useState<string | null>(null)
   const decide = async (p: any, decision: 'clear' | 'suspend') => {
     if (decision === 'suspend' && !confirm(`Suspend ${p.name ?? 'this passenger'}? They will be signed out and cannot book.`)) return
     const note = prompt(decision === 'clear' ? 'Note (why you are clearing this passenger):' : 'Reason for suspending:')
     if (note === null) return
-    try { await apost(`/admin/passenger-reviews/${p.id}`, { decision, note }); list.reload() } catch (e: any) { setErr(e.message) }
+    void act(() => apost(`/admin/passenger-reviews/${p.id}`, { decision, note }), { done: decision === 'clear' ? `${p.name ?? 'Passenger'} cleared` : `${p.name ?? 'Passenger'} suspended`,
+      apply: () => change(list.setData, (d) => decision === 'clear' ? d.filter((x) => x.id !== p.id) : d.map((x) => x.id === p.id ? { ...x, status: 'suspended' } : x)), after: list.reload })
   }
+  const cols: Col<any>[] = [
+    { key: 'name', label: 'Passenger', render: (p) => <>{p.name ?? 'No name'} <span className="text-xs text-console-mute">{p.phone}</span></>, sort: (p) => p.name, text: (p) => `${p.name ?? ''} ${p.phone ?? ''}` },
+    { key: 'joined', label: 'Joined', render: (p) => p.joined, sort: (p) => p.joined, className: 'text-console-mute' },
+    { key: 'week', label: 'Strikes (7 days)', render: (p) => p.strikes_week, sort: (p) => p.strikes_week, className: 'tnum' },
+    { key: 'month', label: 'Strikes (30 days)', render: (p) => p.strikes_month, sort: (p) => p.strikes_month, className: 'tnum' },
+    { key: 'done', label: 'Completed trips', render: (p) => p.completed, sort: (p) => p.completed, className: 'tnum' },
+    { key: 'status', label: 'Status', sort: (p) => (p.status === 'suspended' ? 'suspended' : p.red_flag_at ? 'under review' : 'paused'),
+      text: (p) => (p.status === 'suspended' ? 'suspended' : p.red_flag_at ? `under review ${p.red_flag_reason ?? ''}` : 'paused'),
+      render: (p) => (p.status === 'suspended' ? <Pill tone="red">Suspended</Pill>
+        : p.red_flag_at ? <Pill tone="red">Under review · {p.red_flag_reason}</Pill>
+        : <Pill tone="amber">Paused until {dateTime(p.paused_until)}</Pill>) },
+    { key: 'act', label: '', align: 'right', className: 'whitespace-nowrap', render: (p) => <>
+      <button className="c-btn-ghost" onClick={() => decide(p, 'clear')}>Clear</button>
+      {p.status !== 'suspended' && <button className="c-btn-ghost text-red-300" onClick={() => decide(p, 'suspend')}>Suspend</button>}
+    </> },
+  ]
   return (
     <div>
       <PageHead title="Flagged passengers" subtitle="Passengers who cancel after a driver accepts, or don't show up, are paused automatically. Repeated cases are flagged here and cannot book until you clear them. Drivers never see these flags." />
-      <ErrorNote error={err} />
-      <section className="c-panel mt-2">
-        {!list.data ? <Loading /> : (
-          <Table head={['Passenger', 'Joined', 'Strikes (7 days)', 'Strikes (30 days)', 'Completed trips', 'Status', '']} empty={!list.data.length}>
-            {list.data.map((p: any) => (
-              <tr key={p.id}>
-                <td className="c-td">{p.name ?? 'No name'} <span className="text-xs text-console-mute">{p.phone}</span></td>
-                <td className="c-td text-console-mute">{p.joined}</td>
-                <td className="c-td tnum">{p.strikes_week}</td><td className="c-td tnum">{p.strikes_month}</td><td className="c-td tnum">{p.completed}</td>
-                <td className="c-td">{p.status === 'suspended' ? <Pill tone="red">Suspended</Pill>
-                  : p.red_flag_at ? <Pill tone="red">Under review · {p.red_flag_reason}</Pill>
-                  : <Pill tone="amber">Paused until {dateTime(p.paused_until)}</Pill>}</td>
-                <td className="c-td whitespace-nowrap text-right">
-                  <button className="c-btn-ghost" onClick={() => decide(p, 'clear')}>Clear</button>
-                  {p.status !== 'suspended' && <button className="c-btn-ghost text-red-300" onClick={() => decide(p, 'suspend')}>Suspend</button>}
-                </td>
-              </tr>
-            ))}
-          </Table>
-        )}
-      </section>
+      
+      <div className="mt-2">
+        {list.error && !list.data ? <ErrorNote error={list.error} />
+          : <DataTable rows={list.data} columns={cols} rowKey={(p) => p.id} searchPlaceholder="Search name, phone or status" />}
+      </div>
     </div>
   )
 }

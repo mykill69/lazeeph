@@ -84,7 +84,7 @@ class DashboardController extends Controller
         $stale = $city->setting('location_stale_seconds');
         $sensitive = $request->user()->hasPermission('sos.view_sensitive');
 
-        $active = Booking::with(['driver.user', 'driver.vehicle', 'passenger'])->where('city_id', $city->id)->active()->get();
+        $active = Booking::with(['driver.user', 'driver.vehicle', 'driver.city', 'passenger'])->where('city_id', $city->id)->active()->get();
         $busy = $active->pluck('status', 'driver_id');
 
         $drivers = Driver::with(['user', 'vehicle'])->where('city_id', $city->id)->where('is_online', true)
@@ -96,6 +96,17 @@ class DashboardController extends Controller
                 'state' => $d->location_at->lt(now()->subSeconds($stale)) ? 'stale' : (isset($busy[$d->id]) ? 'on_trip' : 'available'),
                 'booking_status' => $busy[$d->id] ?? null,
             ]);
+
+        // Riders (Kaon, Pabakal, Padala couriers) online: shown as motorcycles beside the tricycles.
+        $onJob = \App\Models\FoodOrder::where('city_id', $city->id)->whereNotNull('active_rider_id')->pluck('active_rider_id')
+            ->merge(\App\Models\PasugoOrder::where('city_id', $city->id)->whereNotNull('active_rider_id')->pluck('active_rider_id'))->flip();
+        $riders = \App\Models\Rider::with('user')->where('city_id', $city->id)->where('status', 'active')->where('is_online', true)
+            ->whereNotNull('lat')->where('location_at', '>=', now()->subMinutes(30))->get()
+            ->map(fn ($r) => [
+                'id' => $r->id, 'rider_code' => $r->rider_code, 'name' => $r->user?->name, 'vehicle_type' => $r->vehicle_type,
+                'lat' => $r->lat, 'lng' => $r->lng, 'heading' => $r->heading,
+                'state' => $r->location_at->lt(now()->subSeconds($stale)) ? 'stale' : (isset($onJob[$r->id]) ? 'on_job' : 'available'),
+            ])->values();
 
         $sos = SosIncident::with('locations')->where('city_id', $city->id)->whereIn('status', SosIncident::OPEN)->latest()->get()
             ->map(function ($s) use ($sensitive) {
@@ -115,6 +126,7 @@ class DashboardController extends Controller
         return [
             'city' => ['id' => $city->id, 'name' => $city->name, 'center' => [$city->map_center_lng, $city->map_center_lat], 'zoom' => $city->map_zoom],
             'drivers' => $drivers,
+            'riders' => $riders,
             'bookings' => $active->map(fn ($b) => BookingView::forAdmin($b))->values(),
             'sos' => $sos,
             'stale_after_seconds' => $stale,

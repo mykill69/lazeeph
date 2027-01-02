@@ -1,6 +1,7 @@
 import ThemeToggle from '../../components/ThemeToggle'
 import { ActionButtons, tripAction } from '../../components/ActionButtons'
 import ShoppingList from '../../components/ShoppingList'
+import { BulletLines } from '../../components/ItemRows'
 import { useNativeBanners } from '../../lib/banners'
 import { useKeepAlive } from '../../lib/keepAlive'
 import LogoLoader from '../../components/LogoLoader'
@@ -14,14 +15,17 @@ import OtpLogin from '../../components/OtpLogin'
 import Splash from '../../components/Splash'
 import Chat from '../../components/Chat'
 import LedgerView from '../../components/LedgerView'
+import { php } from '../../lib/billing'
+import WalletView from '../../components/WalletView'
 import { Banner, DemoBadge, Modal, PrivateImage, PushPrompt, PushStatus, Spinner, Toast } from '../../components/ui'
-import { IconBowl, IconFile, IconParcel, IconReceipt, IconStore } from '../../components/icons'
+import { IconBowl, IconCheck, IconFile, IconParcel, IconReceipt, IconStar, IconStore, vehicleOf } from '../../components/icons'
 import { locationSignals } from '../../lib/native'
 import { api, ApiError, auth } from '../../lib/api'
 import { useConfig } from '../../lib/config'
 import { useGeolocation, usePoll, type Fix } from '../../lib/hooks'
 import { useUnreadMessages } from '../../lib/inbox'
 import { DeleteAccount } from '../passenger/Account'
+import { LegalLink } from '../../components/LegalSheet'
 import { ago, dateTime, km, peso } from '../../lib/format'
 import { unlinkPush, useAppManifest, usePush, useServiceWorkerMessages } from '../../lib/push'
 import type { FoodOrder } from '../../lib/food'
@@ -29,9 +33,9 @@ import { useSearchParams } from 'react-router-dom'
 import { ActiveJobMap, JobsMap } from './RiderMap'
 
 type RiderCard = {
-  name: string | null; code: string | null; group: string | null; group_color: string | null; vehicle: string; plate_no: string | null
+  name: string | null; code: string | null; vehicle: string; plate_no: string | null
   rating_avg: number; rating_count: number; jobs_count: number
-  status: 'pending' | 'active' | 'rejected' | 'suspended'; review_note: string | null; face_status?: 'needed' | 'passed' | 'failed' | null; vehicle_type: string; group_id: number | null; is_online: boolean; billing_hold?: boolean; probation_max?: number | null
+  status: 'pending' | 'active' | 'rejected' | 'suspended'; review_note: string | null; face_status?: 'needed' | 'passed' | 'failed' | null; vehicle_type: string; is_online: boolean; billing_hold?: boolean; probation_max?: number | null
   verified?: boolean; device_ok?: boolean; verified_at?: string | null; licence_class?: string | null; licence_expires_on?: string | null; licence_last4?: string | null
   registration_expires_on?: string | null; has_orcr?: boolean; approve_at?: string | null
 }
@@ -46,11 +50,11 @@ type Me = {
 }
 type Job = {
   id: number; reference: string; type: 'store' | 'pabakal' | 'padala'; status: string
-  parcel: { size: string; fee_payer: 'sender' | 'receiver'; declared_value: number | null } | null; discount: number
+  parcel: { size: string; kg?: number | null; fee_payer: 'sender' | 'receiver'; declared_value: number | null } | null; discount: number
   pickup: { name: string; address: string | null; lat: number; lng: number }
   drop: { area: string | null; lat: number; lng: number }
-  to_pickup_m: number; distance_m: number | null; delivery_fee: number
-  request_text: string | null; budget: number | null; items_count: number; subtotal: number; total: number; for_my_group: boolean
+  to_pickup_m: number; distance_m: number | null; delivery_fee: number; lazeeph_fee?: number | null
+  request_text: string | null; budget: number | null; items_count: number; subtotal: number; total: number
   /** Pabakal at more than one store: the other stores' names and places. */ extra_stores?: string[]; stops?: { name: string; lat: number; lng: number; items?: string | null }[]
   ready_in_min: number | null; posted_at: string
 }
@@ -65,7 +69,7 @@ function beep() {
   navigator.vibrate?.([250, 120, 250])
 }
 
-/** Rider app: delivery riders from the local groups take Kaon deliveries and Pabakal ("buy it for me") jobs. */
+/** Rider app: freelance delivery riders take Kaon deliveries and Pabakal ("buy it for me") jobs. */
 export default function RiderApp() {
   const [authed, setAuthed] = useState(!!auth.get('rider'))
   const [me, setMe] = useState<Me | null>(null)
@@ -137,7 +141,7 @@ function ApplyForm({ me, onDone, onLogout }: { me: Me; onDone: () => void; onLog
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-md px-5 pb-10 pt-[max(1.5rem,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between"><p className="eyebrow text-amber-300">Rider application</p><button className="text-sm font-semibold text-night-mute hover:underline" onClick={onLogout}>Sign out</button></div>
-        <h1 className="mt-2 text-[26px] font-semibold leading-tight">Tell us who you are</h1>
+        <h1 className="t-title mt-2">Tell us who you are</h1>
         <p className="mt-1 text-night-mute">After a short live face check that matches you with your ID, you can start taking jobs. Customers only see your first name and plate.</p>
         {me.rider?.status === 'rejected' && <div className="mt-4"><Banner tone="error" dark>Your last application was not approved{me.rider.review_note ? `: ${me.rider.review_note}` : '.'} You can fix it and apply again.</Banner></div>}
 
@@ -155,7 +159,7 @@ function ApplyForm({ me, onDone, onLogout }: { me: Me; onDone: () => void; onLog
           </fieldset>
           {needsPlate && <div><label className="label text-night-mute" htmlFor="pl">Plate number</label><input id="pl" className={`${field} uppercase`} value={plate} onChange={(e) => setPlate(e.target.value)} required maxLength={20} placeholder="e.g. 123 ABC" /></div>}
           {needsPlate ? <>
-            <h2 className="pt-2 text-lg font-semibold">Driver's licence</h2>
+            <h2 className="t-headline pt-2">Driver's licence</h2>
             {reads && <p className="text-sm text-night-mute">Take clear photos of your licence, OR and CR. We read the licence number and dates from them and check that they are not expired.</p>}
             {!reads && <div><label className="label text-night-mute" htmlFor="ln">Licence number</label><input id="ln" className={`${field} uppercase font-mono`} value={idNo} onChange={(e) => setIdNo(e.target.value)} required pattern="[A-Za-z]\d{2}[\s\-]?\d{2}[\s\-]?\d{6}" title="As printed on the licence, e.g. N01-23-456789" placeholder="N01-23-456789" /></div>}
             <div className="grid grid-cols-[1fr_1fr] gap-2">
@@ -163,7 +167,7 @@ function ApplyForm({ me, onDone, onLogout }: { me: Me; onDone: () => void; onLog
               {!reads && <div><label className="label text-night-mute" htmlFor="le">Expiry date</label><input id="le" type="date" className={field} value={licExp} min={today} onChange={(e) => setLicExp(e.target.value)} required /></div>}
             </div>
             <DocPhoto label="Front of your driver's licence" hint="Fit the whole card in the frame, no glare on your face" shape="card" file={idPhoto} onPick={setIdPhoto} />
-            <h2 className="pt-2 text-lg font-semibold">OR/CR of your {vehicle}</h2>
+            <h2 className="t-headline pt-2">OR/CR of your {vehicle}</h2>
             <p className="-mt-2 text-xs text-night-mute">It can be registered to a family member or friend. Only your driver's licence must be yours.</p>
             <div className="grid grid-cols-2 gap-2">
               <DocPhoto label="OR (Official Receipt)" hint="Lay it flat; the whole page and the &quot;valid until&quot; date must show" shape="page" file={orPhoto} onPick={setOrPhoto} />
@@ -183,7 +187,7 @@ function ApplyForm({ me, onDone, onLogout }: { me: Me; onDone: () => void; onLog
             <span>I will buy only what the customer asked for, give them the real receipt amount, and keep their address and number private.</span>
           </label>
           <div className="rounded-2xl bg-night-2 p-3">
-            <p className="mb-1.5 text-sm font-semibold">Your personal data</p>
+            <p className="mb-2 text-sm font-semibold">Your personal data</p>
             <DocumentsPrivacyNotice />
             <label className="mt-3 flex items-start gap-3 text-sm">
               <input type="checkbox" className="mt-1 h-4 w-4 shrink-0" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} required />
@@ -236,11 +240,11 @@ function RiderAccount({ me, busy, onClose, onSaved }: { me: Me; busy: boolean; o
 
   return (
     <Modal open onClose={onClose} title="My account">
-      <div className="space-y-5 text-sm">
+      <div className="space-y-6 text-sm">
         <section className="rounded-xl border border-line p-3">
           <div className="flex items-center gap-2">
             <p className="text-base font-semibold">{r.name ?? me.user.name}</p>
-            {r.verified && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">✓ Verified</span>}
+            {r.verified && <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800"><IconCheck size={12} strokeWidth={2} />Verified</span>}
           </div>
           <dl className="mt-1 divide-y divide-line">
             {row('Rider code', <span className="font-mono">{r.code ?? '—'}</span>)}
@@ -249,7 +253,7 @@ function RiderAccount({ me, busy, onClose, onSaved }: { me: Me; busy: boolean; o
             {r.licence_last4 && row("Driver's licence", `••••${r.licence_last4}${r.licence_class ? ` · ${r.licence_class === 'professional' ? 'Professional' : 'Non-professional'}` : ''}`)}
             {r.licence_expires_on && row('Licence expires', date(r.licence_expires_on))}
           </dl>
-          <p className="mt-2 text-xs text-ink-3">Your name comes from your verified licence. To change it, contact the city business office.</p>
+          <p className="mt-2 text-xs text-ink-3">Your name comes from your verified licence. To change it, contact LazeePH support.</p>
         </section>
 
         <QuickLoginToggle role="rider" />
@@ -303,7 +307,7 @@ function MoveDevice({ onMoved, onLogout }: { onMoved: () => void; onLogout: () =
     <div className="flex h-full flex-col">
       <div className="min-h-0 flex-1"><FaceCheck move onPassed={onMoved} /></div>
       <div className="px-6 pb-6 text-center">
-        <p className="text-xs text-night-mute">Face check not working? Contact the city business office.</p>
+        <p className="text-xs text-night-mute">Face check not working? Contact LazeePH support.</p>
         <button className="mt-2 py-2 text-sm font-semibold text-night-mute hover:underline" onClick={onLogout}>Sign out</button>
       </div>
     </div>
@@ -318,13 +322,13 @@ function Waiting({ me, onRefresh, onLogout }: { me: Me; onRefresh: () => void; o
   if (verifying) return (
     <div className="mx-auto flex h-full max-w-sm flex-col justify-center overflow-y-auto px-6 py-8 text-center">
       <WaitingRide />
-      <h1 className="mt-5 text-2xl font-semibold">Verifying your application</h1>
+      <h1 className="t-title mt-6">Verifying your application</h1>
       <p className="mt-2 text-night-mute">This takes about a minute. You can close the app; we will notify you once you are approved.</p>
       <ol className="mx-auto mt-6 w-full space-y-3 text-left text-sm" aria-label="Verification steps">
         {[['Application received', true], ['Face matched your licence', true], ['Licence, OR and CR read', true], ['Final verification', false]].map(([label, done]) => (
           <li key={label as string} className="flex items-center gap-3">
             {done
-              ? <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-amber-300 text-xs font-bold text-night" aria-hidden="true">✓</span>
+              ? <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-amber-300 text-night" aria-hidden="true"><IconCheck size={14} strokeWidth={2} /></span>
               : <span className="h-6 w-6 shrink-0 animate-pulse rounded-full border-2 border-amber-300" aria-hidden="true" />}
             <span className={done ? '' : 'font-semibold'}>{label}{done ? '' : '…'}</span>
           </li>
@@ -338,8 +342,8 @@ function Waiting({ me, onRefresh, onLogout }: { me: Me; onRefresh: () => void; o
       {suspended
         ? <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-red-500/15 text-red-300"><IconReceipt size={30} /></span>
         : <WaitingRide />}
-      <h1 className="mt-5 text-2xl font-semibold">{suspended ? 'Account suspended' : 'Application received'}</h1>
-      <p className="mt-2 text-night-mute">{suspended ? (r.review_note ?? 'Contact the city business office.') : 'LazeePH staff are checking your documents. We will notify you here once you are approved.'}</p>
+      <h1 className="t-title mt-6">{suspended ? 'Account suspended' : 'Application received'}</h1>
+      <p className="mt-2 text-night-mute">{suspended ? (r.review_note ?? 'Contact LazeePH support.') : 'LazeePH staff are checking your documents. We will notify you here once you are approved.'}</p>
       <button className="btn-night mt-8 w-full" onClick={onRefresh}>Check again</button>
       <button className="mt-3 py-2 text-sm font-semibold text-night-mute hover:underline" onClick={onLogout}>Sign out</button>
       <DeleteAccount scope="rider" dark onDeleted={() => window.location.reload()} />
@@ -361,7 +365,7 @@ function Work({ me, reload, onLogout }: { me: Me; reload: () => void; onLogout: 
   const [toggling, setToggling] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [toast, setToast] = useState<{ text: React.ReactNode; action?: { label: string; onClick: () => void } } | null>(null)
-  const [panel, setPanel] = useState<null | 'menu' | 'history' | 'earnings' | 'alerts' | 'account'>(null)
+  const [panel, setPanel] = useState<null | 'menu' | 'history' | 'earnings' | 'alerts' | 'account' | 'wallet'>(null)
   const setupLeft = [!me.user.emergency_contact?.name, !r.has_orcr].filter(Boolean).length   // "finish setting up" items
   const [chatOpen, setChatOpen] = useState(false)
   const [details, setDetails] = useState(false)          // the current job's full order
@@ -432,7 +436,7 @@ function Work({ me, reload, onLogout }: { me: Me; reload: () => void; onLogout: 
   return (
     <div className="flex h-full flex-col">
       <header className="flex items-center gap-3 px-4 pb-3 pt-[max(0.9rem,env(safe-area-inset-top))]">
-        <button onClick={() => setPanel('menu')} aria-label="Menu and profile" className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-night-2 text-[15px] font-bold ring-2" style={{ ['--tw-ring-color' as any]: r.group_color ?? '#3A2D24' }}>
+        <button onClick={() => setPanel('menu')} aria-label="Menu and profile" className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-night-2 t-body font-bold ring-2" style={{ ['--tw-ring-color' as any]: 'rgb(var(--night-line))' }}>
           {(r.name ?? 'R').split(/\s+/).filter((w) => !/^demo$/i.test(w)).map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
         </button>
         <div className="min-w-0 flex-1">
@@ -454,20 +458,20 @@ function Work({ me, reload, onLogout }: { me: Me; reload: () => void; onLogout: 
             </Banner>
           )}
           {err && <Banner tone="error" dark>{err}</Banner>}
-          {r.billing_hold && !current && <Banner tone="error" dark>{r.group ? `${r.group} has an unpaid LazeePH bill, so you can't take new jobs. Ask your group owner to settle it.` : "You have an unpaid LazeePH bill, so you can't take new jobs."} <button className="font-semibold underline" onClick={() => setPanel('earnings')}>Details</button></Banner>}
-          {current && <ActiveJobMap fix={fix} o={current} onCustomer={() => setDetails(true)} />}
-          {online && !current && <JobsMap fix={fix} jobs={jobs} selected={selected} onSelect={pick} tall={!jobs.length} />}
+          {r.billing_hold && !current && <Banner tone="error" dark>You have an unpaid LazeePH bill, so you can't take new jobs. <button className="font-semibold underline" onClick={() => setPanel('earnings')}>Details</button></Banner>}
+          {current && <ActiveJobMap fix={fix} o={current} vehicle={vehicleOf({ kind: 'rider', vehicle_type: r.vehicle_type })} onCustomer={() => setDetails(true)} />}
+          {online && !current && <JobsMap fix={fix} jobs={jobs} selected={selected} onSelect={pick} tall={!jobs.length} vehicle={vehicleOf({ kind: 'rider', vehicle_type: r.vehicle_type })} />}
           {current
             ? <ActiveJob o={current} unread={unread} onChat={openChat} details={details} setDetails={setDetails} onChanged={(msg) => { if (msg) setToast({ text: msg }); setErr(null); board.reload(); reload() }} onError={setErr} />
             : <>
               {/* Today, at a glance */}
-              <div className="flex items-end justify-between rounded-2xl bg-night-1 px-4 py-3.5">
+              <div className="flex items-end justify-between rounded-2xl bg-night-1 px-4 py-4">
                 <div><p className="text-xs text-night-mute">Earned today</p><p className="text-[28px] font-semibold leading-none tnum text-emerald-300">{peso(me.today?.earned ?? 0)}</p></div>
-                <p className="text-right text-sm text-night-mute tnum">{me.today?.jobs ?? 0} job{me.today?.jobs === 1 ? '' : 's'}{r.rating_count ? ` · ${r.rating_avg.toFixed(1)}★` : ''}</p>
+                <p className="text-right text-sm text-night-mute tnum">{me.today?.jobs ?? 0} job{me.today?.jobs === 1 ? '' : 's'}{r.rating_count ? <> · <span className="inline-flex items-center gap-1 align-middle">{r.rating_avg.toFixed(1)}<IconStar filled size={12} className="text-amber-300" /></span></> : null}</p>
               </div>
               {setupLeft > 0 && (
                 <button onClick={() => setPanel('account')} className="flex w-full items-center gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-left text-sm">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-400 text-xs font-bold text-night" aria-hidden>✓</span>
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-400 text-night" aria-hidden><IconCheck size={14} strokeWidth={2} /></span>
                   <span className="flex-1">{r.verified ? 'Your account is verified.' : 'Your account is approved.'} <span className="text-night-mute">Finish setting up: {setupLeft} thing{setupLeft === 1 ? '' : 's'} left.</span></span>
                   <span className="font-semibold text-emerald-200">Open</span>
                 </button>
@@ -505,7 +509,7 @@ function Work({ me, reload, onLogout }: { me: Me; reload: () => void; onLogout: 
       {!current && (
         <div className="border-t border-night-line bg-night px-4 pb-[max(0.9rem,env(safe-area-inset-bottom))] pt-3">
           <button onClick={toggle} disabled={toggling} role="switch" aria-checked={online}
-            className={`mx-auto flex min-h-[56px] w-full max-w-lg items-center justify-center gap-2.5 rounded-2xl text-base font-semibold transition-colors ${online ? 'bg-night-2 text-night-text hover:bg-night-3' : 'bg-emerald-500 text-white hover:bg-emerald-600'}`}>
+            className={`mx-auto flex min-h-[56px] w-full max-w-lg items-center justify-center gap-2 rounded-2xl text-base font-semibold transition-colors ${online ? 'bg-night-2 text-night-text hover:bg-night-3' : 'bg-emerald-500 text-white hover:bg-emerald-600'}`}>
             {toggling ? <Spinner /> : online ? <><span className="h-2.5 w-2.5 rounded-full bg-emerald-400" aria-hidden />Online · tap to go offline</> : 'Go online'}
           </button>
         </div>
@@ -526,28 +530,30 @@ function Work({ me, reload, onLogout }: { me: Me; reload: () => void; onLogout: 
           <p className="text-ink-3">{r.vehicle}{r.plate_no && ` · ${r.plate_no}`} · {r.jobs_count} jobs done</p>
         </div>
         <nav className="divide-y divide-line overflow-hidden rounded-xl border border-line">
-          <button className="flex w-full justify-between px-4 py-3.5 text-left font-medium hover:bg-paper" onClick={() => setPanel('account')}>My account {setupLeft > 0 ? <span className="text-sm text-amber-700">{setupLeft} to finish ›</span> : <span className="text-ink-4" aria-hidden>›</span>}</button>
-          <button className="flex w-full justify-between px-4 py-3.5 text-left font-medium hover:bg-paper" onClick={() => setPanel('history')}>Job history <span className="text-ink-4" aria-hidden>›</span></button>
-          <button className="flex w-full justify-between px-4 py-3.5 text-left font-medium hover:bg-paper" onClick={() => setPanel('earnings')}>My earnings and LazeePH fees <span className="text-ink-4" aria-hidden>›</span></button>
-          <button className="block w-full px-4 py-3.5 text-left font-medium text-sos hover:bg-paper disabled:text-ink-4" onClick={onLogout} disabled={!!current}>Sign out{current ? ' (finish the job first)' : ''}</button>
+          <button className="flex w-full justify-between px-4 py-4 text-left font-medium hover:bg-paper" onClick={() => setPanel('account')}>My account {setupLeft > 0 ? <span className="text-sm text-amber-700">{setupLeft} to finish ›</span> : <span className="text-ink-4" aria-hidden>›</span>}</button>
+          <button className="flex w-full justify-between px-4 py-4 text-left font-medium hover:bg-paper" onClick={() => setPanel('history')}>Job history <span className="text-ink-4" aria-hidden>›</span></button>
+          <button className="flex w-full justify-between px-4 py-4 text-left font-medium hover:bg-paper" onClick={() => setPanel('earnings')}>My earnings and LazeePH fees <span className="text-ink-4" aria-hidden>›</span></button>
+          <button className="flex w-full justify-between px-4 py-4 text-left font-medium hover:bg-paper" onClick={() => setPanel('wallet')}>Wallet <span className="text-sm text-ink-3">Coming soon ›</span></button>
+          <button className="block w-full px-4 py-4 text-left font-medium text-sos hover:bg-paper disabled:text-ink-4" onClick={onLogout} disabled={!!current}>Sign out{current ? ' (finish the job first)' : ''}</button>
         </nav>
         {!current && <DeleteAccount scope="rider" onDeleted={() => window.location.reload()} />}
         <div className="mt-3"><PushStatus push={push} /></div>
-        {city.office.phone && <a href={`tel:${city.office.phone}`} className="btn-ghost mt-3 w-full">Call the city office</a>}
+        <p className="flex flex-wrap justify-center gap-x-4 gap-y-2 py-2 text-xs text-ink-3"><LegalLink doc="terms" className="py-2 underline-offset-2 hover:underline" /><LegalLink doc="privacy" className="py-2 underline-offset-2 hover:underline" /><LegalLink doc="eula" className="py-2 underline-offset-2 hover:underline">EULA</LegalLink></p>
       </Modal>
       {panel === 'history' && <History onClose={() => setPanel(null)} />}
       {panel === 'account' && <RiderAccount me={me} busy={!!current} onClose={() => setPanel(null)} onSaved={reload} />}
       {panel === 'earnings' && <Modal open onClose={() => setPanel(null)} title="My earnings"><LedgerView path="/rider/earnings" scope="rider" who="rider" /></Modal>}
+      {panel === 'wallet' && <Modal open onClose={() => setPanel(null)} title="Wallet"><WalletView path="/rider/wallet" scope="rider" who="rider" /></Modal>}
       <Toast message={toast?.text ?? null} action={toast?.action} onDone={useCallback(() => setToast(null), [])} />
     </div>
   )
 }
 
 function TypeBadge({ type }: { type: 'store' | 'pabakal' | 'padala' }) {
-  if (type === 'padala') return <span className="inline-flex items-center gap-1 rounded-full bg-violet-400/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-violet-300"><IconParcel size={12} />Padala</span>
+  if (type === 'padala') return <span className="inline-flex items-center gap-1 rounded-full bg-violet-400/15 px-2 py-0.5 t-caption font-semibold uppercase tracking-wide text-violet-300"><IconParcel size={12} />Padala</span>
   return type === 'pabakal'
-    ? <span className="inline-flex items-center gap-1 rounded-full bg-sky-400/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-sky-300"><IconReceipt size={12} />Pabakal</span>
-    : <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-300"><IconBowl size={12} />Kaon</span>
+    ? <span className="inline-flex items-center gap-1 rounded-full bg-sky-400/15 px-2 py-0.5 t-caption font-semibold uppercase tracking-wide text-sky-300"><IconReceipt size={12} />Pabakal</span>
+    : <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 t-caption font-semibold uppercase tracking-wide text-amber-300"><IconBowl size={12} />Kaon</span>
 }
 
 function JobBoard({ jobs, loading, selected, sheet, onOpen, onCloseSheet, onTaken, onError }: {
@@ -564,7 +570,7 @@ function JobBoard({ jobs, loading, selected, sheet, onOpen, onCloseSheet, onTake
   if (loading) return <div className="grid place-items-center py-10"><Spinner className="h-5 w-5 text-night-mute" /></div>
   return (
     <section>
-      {!!jobs.length && <h3 className="mb-2 text-sm font-semibold">{jobs.length} job{jobs.length > 1 ? 's' : ''} near you <span className="font-normal text-night-mute">· first to take it gets it</span></h3>}
+      {!!jobs.length && <h3 className="mb-2 t-body font-semibold">{jobs.length} job{jobs.length > 1 ? 's' : ''} near you <span className="font-normal text-night-mute">· first to take it gets it</span></h3>}
       {!jobs.length && (
         <div className="px-6 pt-8 text-center">
           <span className="relative mx-auto flex h-20 w-20 items-center justify-center" aria-hidden>
@@ -572,28 +578,28 @@ function JobBoard({ jobs, loading, selected, sheet, onOpen, onCloseSheet, onTake
             <span className="sos-ping absolute inset-0 rounded-full bg-emerald-400/20 [animation-delay:.7s]" />
             <span className="relative h-5 w-5 rounded-full bg-emerald-400" />
           </span>
-          <p className="mt-5 text-lg font-semibold">Looking for jobs</p>
+          <p className="mt-6 text-lg font-semibold">Looking for jobs</p>
           <p className="mt-1 text-sm text-night-mute">You'll hear a chime when an order comes in nearby. New jobs appear on the map above.</p>
         </div>
       )}
-      <ul className="space-y-2.5">
+      <ul className="space-y-2">
         {jobs.map((j) => (
           <li key={j.id} className={`rounded-2xl border bg-night-1 p-4 ${selected === j.id ? 'border-brand-400' : 'border-night-line'}`}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="flex items-center gap-2"><TypeBadge type={j.type} />{j.for_my_group && <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">For your group</span>}<span className="text-xs text-night-mute">{ago(j.posted_at)}</span></div>
-                <p className="mt-1.5 truncate text-[17px] font-semibold">{j.pickup.name}</p>
+                <div className="flex items-center gap-2"><TypeBadge type={j.type} /><span className="text-xs text-night-mute">{ago(j.posted_at)}</span></div>
+                <p className="mt-2 truncate t-headline font-semibold">{j.pickup.name}</p>
                 <p className="truncate text-xs text-night-mute">{km(j.to_pickup_m)} from you · {j.distance_m ? km(j.distance_m) : '—'} to {j.drop.area || 'customer'}</p>
               </div>
-              <div className="shrink-0 text-right"><p className="text-xl font-semibold text-emerald-300 tnum">{peso(j.delivery_fee)}</p><p className="text-[11px] text-night-mute">your fee</p></div>
+              <div className="shrink-0 text-right"><p className="text-xl font-semibold text-emerald-300 tnum">{peso(j.delivery_fee)}</p><p className="t-caption text-night-mute">your fee</p></div>
             </div>
             {j.type === 'padala'
-              ? <div className="mt-3 rounded-xl bg-night-2 px-3 py-2.5 text-sm"><p className="line-clamp-2">{j.request_text}</p><p className="mt-1.5 text-xs text-night-mute"><span className="capitalize">{j.parcel?.size}</span> parcel{j.parcel?.declared_value ? ` · worth ${peso(j.parcel.declared_value)}` : ''} · fee paid by the {j.parcel?.fee_payer === 'receiver' ? 'receiver on delivery' : 'sender at pickup'}</p></div>
+              ? <div className="mt-3 rounded-xl bg-night-2 px-3 py-2.5 text-sm"><p className="line-clamp-2">{j.request_text}</p><p className="mt-2 text-xs text-night-mute"><span className="capitalize">{j.parcel?.size}</span> parcel{j.parcel?.declared_value ? ` · worth ${peso(j.parcel.declared_value)}` : ''} · fee paid by the {j.parcel?.fee_payer === 'receiver' ? 'receiver on delivery' : 'sender at pickup'}</p></div>
               : j.type === 'pabakal'
               ? <div className="mt-3 rounded-xl bg-night-2 px-3 py-2.5 text-sm">{j.stops?.length
-                ? <><p className="mb-1.5 text-xs font-semibold text-amber-300">{j.stops.length + 1} stores</p>
+                ? <><p className="mb-2 text-xs font-semibold text-amber-300">{j.stops.length + 1} stores</p>
                   {[{ name: j.pickup.name, items: j.request_text }, ...j.stops].map((x, k) => <p key={k} className="line-clamp-3 whitespace-pre-line"><b className="font-semibold">{x.name}:</b> {x.items || '—'}</p>)}</>
-                : <p className="line-clamp-4 whitespace-pre-line">{j.request_text}</p>}<p className="mt-1.5 text-xs text-night-mute">{j.budget != null ? <>You pay up to <b className="font-semibold text-night-text">{peso(j.budget)}</b> first</> : 'You pay for the items first'}; the customer pays you back the receipt amount on delivery.</p></div>
+                : <p className="line-clamp-4 whitespace-pre-line">{j.request_text}</p>}<p className="mt-2 text-xs text-night-mute">{j.budget != null ? <>You pay up to <b className="font-semibold text-night-text">{peso(j.budget)}</b> first</> : 'You pay for the items first'}; the customer pays you back the receipt amount on delivery.</p></div>
               : <p className="mt-2 text-xs text-night-mute">{j.items_count} item{j.items_count > 1 ? 's' : ''} · pay store {peso(j.subtotal)} · {j.ready_in_min === 0 ? <span className="font-semibold text-emerald-300">ready now</span> : `ready in ~${j.ready_in_min} min`}</p>}
             <div className="mt-3 grid grid-cols-[auto_1fr] gap-2">
               <button className="min-h-[46px] rounded-xl border border-night-line px-4 text-sm font-semibold text-night-text hover:bg-night-2" onClick={() => onOpen(j.id)}>Details</button>
@@ -614,17 +620,17 @@ function JobSheet({ j, busy, disabled, onTake, onClose }: { j: Job; busy: boolea
   )
   return (
     <Modal open onClose={onClose} title={j.type === 'padala' ? 'Padala request' : j.type === 'pabakal' ? 'Pabakal request' : 'Kaon delivery'} dark>
-      <div className="flex items-center gap-2"><TypeBadge type={j.type} />{j.for_my_group && <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">For your group</span>}<span className="text-xs text-night-mute">{ago(j.posted_at)} · {j.reference.split('-').pop()}</span>
-        <span className="ml-auto text-right"><span className="block text-xl font-semibold leading-none text-emerald-300 tnum">{peso(j.delivery_fee)}</span><span className="text-[11px] text-night-mute">your fee</span></span></div>
+      <div className="flex items-center gap-2"><TypeBadge type={j.type} /><span className="text-xs text-night-mute">{ago(j.posted_at)} · {j.reference.split('-').pop()}</span>
+        <span className="ml-auto text-right"><span className="block text-xl font-semibold leading-none text-emerald-300 tnum">{peso(j.delivery_fee)}</span><span className="t-caption text-night-mute">your fee{j.lazeeph_fee ? ` · LazeePH ${php(j.lazeeph_fee)}` : ''}</span></span></div>
       <dl className="mt-2">
         <Row k={j.type === 'padala' ? 'Pick up at' : j.stops?.length ? 'Store 1' : 'Store'}>{j.pickup.name}{j.pickup.address && <span className="block text-sm text-night-mute">{j.pickup.address}</span>}<span className="block text-sm text-night-mute">{km(j.to_pickup_m)} from you</span></Row>
-        {(j.stops ?? []).map((x, i) => <Row key={i} k={`Store ${i + 2}`}>{x.name}{x.items && <span className="mt-1 block whitespace-pre-line text-sm">{x.items}</span>}</Row>)}
+        {(j.stops ?? []).map((x, i) => <Row key={i} k={`Store ${i + 2}`}>{x.name}{x.items && <BulletLines text={x.items} dark className="mt-1" />}</Row>)}
         <Row k="Deliver to">{j.drop.area || 'Customer'}<span className="block text-sm text-night-mute">{j.distance_m ? `${km(j.distance_m)} from the store · ` : ''}exact spot shown after you take it</span></Row>
         {j.type === 'pabakal' && <>
-          <Row k={j.stops?.length ? `Buy at ${j.pickup.name}` : 'What to buy'}><span className="whitespace-pre-line">{j.request_text}</span></Row>
+          <Row k={j.stops?.length ? `Buy at ${j.pickup.name}` : 'What to buy'}><BulletLines text={j.request_text} dark /></Row>
           <Row k="Budget">{j.budget != null ? `Up to ${peso(j.budget)}` : 'Not set'}<span className="block text-sm text-night-mute">You pay first; the customer pays you back the receipt amount.</span></Row>
         </>}
-        {j.type === 'padala' && <Row k="Parcel">{j.request_text}<span className="block text-sm capitalize text-night-mute">{j.parcel?.size}{j.parcel?.declared_value ? ` · worth ${peso(j.parcel.declared_value)}` : ''} · fee paid by the {j.parcel?.fee_payer === 'receiver' ? 'receiver' : 'sender'}</span></Row>}
+        {j.type === 'padala' && <Row k="Parcel">{j.request_text}<span className="block text-sm capitalize text-night-mute">{j.parcel?.size}{j.parcel?.kg ? ` · ${j.parcel.kg} kg` : ''}{j.parcel?.declared_value ? ` · worth ${peso(j.parcel.declared_value)}` : ''} · fee paid by the {j.parcel?.fee_payer === 'receiver' ? 'receiver' : 'sender'}</span></Row>}
         {j.type === 'store' && <Row k="Order">{j.items_count} item{j.items_count > 1 ? 's' : ''} · pay the store {peso(j.subtotal)}<span className="block text-sm text-night-mute">{j.ready_in_min === 0 ? 'Ready now' : `Ready in ~${j.ready_in_min} min`}</span></Row>}
         {j.discount > 0 && <Row k="Promo">−{peso(j.discount)}</Row>}
       </dl>
@@ -658,9 +664,9 @@ function ActiveJob({ o, unread, onChat, onChanged, onError, details, setDetails 
     <section className="space-y-3 rounded-2xl border border-night-line bg-night-1 p-4">
       <div>
         <div className="flex items-center gap-2"><TypeBadge type={o.type} /><span className="font-mono text-xs text-night-mute">{o.reference.split('-').pop()}</span>
-          <button className="ml-auto inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-night-line px-3 text-[13px] font-semibold text-night-text hover:bg-night-3" onClick={() => setDetails(true)}><IconFile size={15} />Order details</button>
+          <button className="ml-auto inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-night-line px-3 t-caption font-semibold text-night-text hover:bg-night-3" onClick={() => setDetails(true)}><IconFile size={15} />Order details</button>
         </div>
-        <h2 className="mt-1.5 text-xl font-semibold leading-snug">{toCustomer ? 'Deliver to ' : pab ? 'Buy at ' : pad ? 'Pick up the parcel at ' : 'Pick up at '}{target.name}</h2>
+        <h2 className="t-headline mt-2">{toCustomer ? 'Deliver to ' : pab ? 'Buy at ' : pad ? 'Pick up the parcel at ' : 'Pick up at '}{target.name}</h2>
         <p className="text-sm text-night-mute">{target.addr ?? 'See the pin in Navigate'}</p>
         {o.deliver.note && <p className="mt-2 rounded-lg bg-amber-300/10 px-2.5 py-1.5 text-sm text-amber-100"><b className="font-semibold text-amber-300">Customer's note:</b> {o.deliver.note}</p>}
       </div>
@@ -670,9 +676,9 @@ function ActiveJob({ o, unread, onChat, onChanged, onError, details, setDetails 
         <div className="rounded-xl bg-night-2 p-3 text-sm">
           <p className="text-xs font-semibold uppercase tracking-wide text-night-mute">Parcel</p>
           <p className="mt-1">{o.parcel?.description}</p>
-          <p className="mt-1 text-xs text-night-mute"><span className="capitalize">{o.parcel?.size}</span>{o.parcel?.declared_value ? ` · worth ${peso(o.parcel.declared_value)}` : ''} · for {o.parcel?.receiver_name}</p>
+          <p className="mt-1 text-xs text-night-mute"><span className="capitalize">{o.parcel?.size}</span>{o.parcel?.kg ? ` · ${o.parcel.kg} kg` : ''}{o.parcel?.declared_value ? ` · worth ${peso(o.parcel.declared_value)}` : ''} · for {o.parcel?.receiver_name}</p>
           <dl className="mt-2 space-y-0.5 border-t border-night-line pt-2 tnum">
-            <div className="flex justify-between"><dt className="text-night-mute">Your fee</dt><dd className="font-semibold text-emerald-300">{peso(o.total)}{o.discount > 0 && <span className="ml-1 text-xs font-normal text-night-mute">(after {peso(o.discount)} group promo)</span>}</dd></div>
+            <div className="flex justify-between"><dt className="text-night-mute">Your fee</dt><dd className="font-semibold text-emerald-300">{peso(o.total)}{o.discount > 0 && <span className="ml-1 text-xs font-normal text-night-mute">{o.promo?.funded_by === 'lazee' ? `(+ ${peso(o.discount)} LazeePH pays you back)` : `(after ${peso(o.discount)} promo)`}</span>}</dd></div>
             <div className="flex justify-between text-base"><dt>{senderPays ? 'Collect from the sender at pickup' : 'Collect from the receiver'}</dt><dd className="font-semibold">{peso(o.total)}</dd></div>
           </dl>
           <p className="mt-2 text-xs text-night-mute">Check the parcel when you collect it. You may refuse anything that looks unsafe or prohibited.</p>
@@ -682,7 +688,7 @@ function ActiveJob({ o, unread, onChat, onChanged, onError, details, setDetails 
         {pab
           ? <>
             {o.extra_stores.length > 0 && (
-              <div className="mb-2.5 rounded-lg border border-night-line p-2.5">
+              <div className="mb-2 rounded-lg border border-night-line p-2.5">
                 <p className="text-xs font-semibold uppercase tracking-wide text-night-mute">{o.extra_stores.length + 1} stores on this trip</p>
                 <ol className="mt-1 space-y-0.5">{[o.merchant.name, ...o.extra_stores.map((x) => x.name)].map((n, i) => <li key={i}><span className="mr-1.5 text-night-mute tnum">{i + 1}.</span>{n}</li>)}</ol>
               </div>
@@ -694,7 +700,8 @@ function ActiveJob({ o, unread, onChat, onChanged, onError, details, setDetails 
           {pab && o.budget != null && <div className="flex justify-between"><dt className="text-night-mute">Customer's budget</dt><dd className="font-semibold">{peso(o.budget)}</dd></div>}
           <div className="flex justify-between"><dt className="text-night-mute">{pab ? 'You paid the store' : 'Pay the store'}</dt><dd className="font-semibold">{goods == null ? '—' : peso(goods)}</dd></div>
           <div className="flex justify-between"><dt className="text-night-mute">Your fee</dt><dd className="font-semibold text-emerald-300">{peso(o.delivery_fee)}</dd></div>
-          {o.discount > 0 && <div className="flex justify-between"><dt className="text-night-mute">Promo{o.promo?.funded_by === 'store' ? ' (store pays it)' : ' (your group pays it)'}</dt><dd className="font-semibold">−{peso(o.discount)}</dd></div>}
+          {!!o.lazeeph_fee && <div className="flex justify-between"><dt className="text-night-mute">LazeePH fee (weekly bill)</dt><dd className="font-semibold">{php(o.lazeeph_fee)}</dd></div>}
+          {o.discount > 0 && <div className="flex justify-between"><dt className="text-night-mute">Promo{o.promo?.funded_by === 'store' ? ' (store pays it)' : o.promo?.funded_by === 'lazee' ? ' (LazeePH pays you back)' : ''}</dt><dd className="font-semibold">−{peso(o.discount)}</dd></div>}
           <div className="flex justify-between text-base"><dt>Collect from customer</dt><dd className="font-semibold">{pab && o.items_total == null ? `${peso(o.delivery_fee)} + goods` : peso(o.total)}</dd></div>
         </dl>
         {o.has_receipt && <div className="mt-2"><PrivateImage path={`/rider/jobs/${o.id}/receipt`} scope="rider" alt="Receipt" className="h-24 w-full rounded-lg" /></div>}
@@ -716,7 +723,7 @@ function ActiveJob({ o, unread, onChat, onChanged, onError, details, setDetails 
 
       <Modal open={confirmRelease} onClose={() => setConfirmRelease(false)} title="Hand back this job?">
         <p className="text-ink-2">It goes back on the board for other riders. {pab ? 'Tell the customer in chat first.' : ''} Only do this if you really can't make it.</p>
-        <div className="mt-5 grid grid-cols-2 gap-2"><button className="btn-quiet" onClick={() => setConfirmRelease(false)}>Keep it</button><button className="btn-sos" onClick={() => { setConfirmRelease(false); act('release') }}>Hand back</button></div>
+        <div className="mt-6 grid grid-cols-2 gap-2"><button className="btn-quiet" onClick={() => setConfirmRelease(false)}>Keep it</button><button className="btn-sos" onClick={() => { setConfirmRelease(false); act('release') }}>Hand back</button></div>
       </Modal>
       {parcelStep && <ParcelModal o={o} step={parcelStep} collect={collectNow} onClose={() => setParcelStep(null)}
         onDone={(msg) => { setParcelStep(null); onChanged(msg) }} />}
@@ -731,7 +738,7 @@ function OrderDetails({ o, onClose }: { o: FoodOrder; onClose: () => void }) {
   const pab = o.type === 'pabakal'
   const pad = o.type === 'padala'
   const Row = ({ k, children }: { k: string; children: React.ReactNode }) => (
-    <div className="flex gap-3 border-b border-line py-2.5 last:border-0"><dt className="w-[104px] shrink-0 text-sm text-ink-3">{k}</dt><dd className="min-w-0 flex-1 break-words text-[15px]">{children}</dd></div>
+    <div className="flex gap-3 border-b border-line py-2.5 last:border-0"><dt className="w-[104px] shrink-0 text-sm text-ink-3">{k}</dt><dd className="min-w-0 flex-1 break-words t-body">{children}</dd></div>
   )
   return (
     <Modal open onClose={onClose} title="Order details">
@@ -740,9 +747,9 @@ function OrderDetails({ o, onClose }: { o: FoodOrder; onClose: () => void }) {
         <Row k="Customer">{o.customer?.name ?? '—'}{o.customer?.phone && <span className="block text-sm text-ink-3">{o.customer.phone}</span>}</Row>
         {pab && <>
           <Row k={o.extra_stores.length ? `Store 1` : 'Store'}>{o.merchant.name}{o.merchant.address && <span className="block text-sm text-ink-3">{o.merchant.address}</span>}</Row>
-          <Row k="What to buy"><span className="whitespace-pre-wrap">{o.request_text || '—'}</span></Row>
+          <Row k="What to buy"><BulletLines text={o.request_text} empty="—" /></Row>
           {o.extra_stores.map((x, i) => (
-            <Row key={x.key} k={`Store ${i + 2}`}>{x.name}{x.status === 'pending' && <span className="ml-1.5 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">waiting for OK</span>}
+            <Row key={x.key} k={`Store ${i + 2}`}>{x.name}{x.status === 'pending' && <span className="ml-1.5 rounded-full bg-amber-100 px-2 py-0.5 t-caption font-semibold text-amber-800">waiting for OK</span>}
               {x.address && <span className="block text-sm text-ink-3">{x.address}</span>}
               <span className="mt-1 block whitespace-pre-wrap">{x.items || 'No items yet'}</span></Row>
           ))}
@@ -750,7 +757,7 @@ function OrderDetails({ o, onClose }: { o: FoodOrder; onClose: () => void }) {
         </>}
         {pad && o.parcel && <>
           <Row k="Pick up at">{o.merchant.name}{o.merchant.address && <span className="block text-sm text-ink-3">{o.merchant.address}</span>}</Row>
-          <Row k="Parcel">{o.parcel.description ?? '—'}<span className="block text-sm capitalize text-ink-3">{o.parcel.size}{o.parcel.declared_value ? ` · worth ${peso(o.parcel.declared_value)}` : ''}</span></Row>
+          <Row k="Parcel">{o.parcel.description ?? '—'}<span className="block text-sm capitalize text-ink-3">{o.parcel.size}{o.parcel.kg ? ` · ${o.parcel.kg} kg` : ''}{o.parcel.declared_value ? ` · worth ${peso(o.parcel.declared_value)}` : ''}</span></Row>
           <Row k="Receiver">{o.parcel.receiver_name}{o.parcel.receiver_phone && <span className="block text-sm text-ink-3">{o.parcel.receiver_phone}</span>}</Row>
         </>}
         {!pab && !pad && <Row k="Items"><ul>{o.items.map((i, k) => <li key={k}>{i.qty}× {i.name}{i.note && <span className="block text-sm text-amber-700">“{i.note}”</span>}</li>)}</ul></Row>}
@@ -794,14 +801,14 @@ function ParcelModal({ o, step, collect, onClose, onDone }: { o: FoodOrder; step
           <>
             <p className="text-ink-2">{o.parcel?.description} <span className="text-ink-3">· {o.parcel?.size}</span></p>
             <PhotoPickLight file={photo} onPick={setPhoto} label="Photo of the parcel" hint="Tap to photograph the parcel" />
-            <p className="text-xs text-ink-3">The photo protects you if the contents are questioned later. Only the sender and the city office can see it.</p>
+            <p className="text-xs text-ink-3">The photo protects you if the contents are questioned later. Only the sender and LazeePH staff can see it.</p>
           </>
         ) : (
           <div>
             <label className="label" htmlFor="handover">Code from {o.parcel?.receiver_name}</label>
             <input id="handover" className="field text-center font-mono text-2xl tracking-[0.4em] tnum" inputMode="numeric" autoComplete="one-time-code" maxLength={4} autoFocus required
               value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="••••" />
-            <p className="mt-1.5 text-xs text-ink-3">Ask the receiver for the 4-digit code the sender gave them. No code, no hand-over.</p>
+            <p className="mt-2 text-xs text-ink-3">Ask the receiver for the 4-digit code the sender gave them. No code, no hand-over.</p>
           </div>
         )}
         {collect > 0 && <p className="rounded-xl bg-paper px-3 py-2 text-sm">Collect <b className="tnum">{peso(collect)}</b> from the {step === 'pickup' ? 'sender' : 'receiver'}.</p>}
@@ -833,7 +840,7 @@ function PurchaseModal({ o, onClose, onDone }: { o: FoodOrder; onClose: () => vo
           <label className="label" htmlFor="amt">Amount on the receipt</label>
           <div className="relative"><span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 font-semibold">₱</span>
             <input id="amt" className="field pl-9 text-lg tnum" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} required autoFocus placeholder="0" /></div>
-          {over && <p className="mt-1.5 text-sm text-amber-700">This is over the customer's budget of {peso(o.budget)}. Make sure they agreed in chat.</p>}
+          {over && <p className="mt-2 text-sm text-amber-700">This is over the customer's budget of {peso(o.budget)}. Make sure they agreed in chat.</p>}
         </div>
         <PhotoPickLight file={receipt} onPick={setReceipt} />
         {n > 0 && <p className="rounded-xl bg-paper px-3 py-2 text-sm">Customer pays you <b className="tnum">{peso(n + o.delivery_fee)}</b> ({peso(n)} goods + {peso(o.delivery_fee)} fee).</p>}
@@ -851,7 +858,7 @@ function PhotoPickLight({ file, onPick, label = 'Receipt photo', hint = 'Tap to 
     <label className="block cursor-pointer">
       <span className="label">{label} <span className="font-normal text-ink-3">(recommended)</span></span>
       <span className="relative grid h-32 place-items-center overflow-hidden rounded-xl border border-dashed border-line-2 bg-paper text-sm text-ink-3">
-        {url ? <img src={url} alt="" className="absolute inset-0 h-full w-full object-cover" /> : hint}
+        {url ? <img src={url} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : hint}
       </span>
       <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="sr-only" onChange={(e) => onPick(e.target.files?.[0] ?? null)} />
     </label>

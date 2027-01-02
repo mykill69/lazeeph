@@ -20,7 +20,7 @@ Date: 2026-12-13 · Location: `C:\xampp\htdocs\tricycle-platform` · Local URL: 
   - a passenger app (green, modelled on the passenger screenshot)
   - a driver app (dark bottom sheet with a countdown ring, modelled on the driver screenshot)
   - a public driver application form and QR verification page
-  - a CTRAMO console (dark violet, modelled on the live-dashboard screenshot), with dashboard, live map, SOS console, applications, drivers, bookings, reports, users, settings, moderation and audit
+  - an admin console (dark violet, modelled on the live-dashboard screenshot), with dashboard, live map, SOS console, applications, drivers, bookings, reports, users, settings, moderation and audit
 - **Demo data.** Seeded only outside production and marked **DEMO** throughout:
   - 1 city with 32 barangays
   - 14 drivers and 3 pending applications

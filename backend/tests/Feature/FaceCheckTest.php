@@ -104,7 +104,6 @@ class FaceCheckTest extends TestCase
             ->assertJsonFragment(['messages' => ['This looks like a photo or a screen, not a live face. Use your own face in front of the camera.', 'Your face does not match the photo on your licence.']]);
         $this->assertSame('failed', $r->fresh()->face_status);
 
-        $r->update(['rider_group_id' => \App\Models\RiderGroup::create(['city_id' => $r->city_id, 'name' => 'G'])->id]);
         $owner = $this->staff('super_admin');
         $this->actingAs($owner)->postJson("/api/v1/admin/riders/{$r->id}/decide", ['decision' => 'approve'])->assertStatus(409)->assertJsonPath('code', 'face_check_needed');
     }

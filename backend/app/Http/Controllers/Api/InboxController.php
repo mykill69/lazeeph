@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Cache;
 /**
  * The passenger Inbox, in three parts:
  *   updates  personal messages (ride and order updates, vouchers earned, SOS updates, welcome); the app_notifications rows
- *   deals    store and rider-group promo codes in the user's city: live now, and starting within 30 days
+ *   deals    store and LazeePH promos in the user's city: live now, and starting within 30 days
  *   news     announcements from the city or business admins
  * Chat messages are not repeated here; they live in each trip or order.
  * Unread: personal rows without read_at, plus deals and news newer than users.inbox_seen_at.
@@ -84,13 +84,13 @@ class InboxController extends Controller
         return Cache::remember('inbox:city:'.($cityId ?? 'all'), self::CACHE_SECONDS, function () use ($cityId) {
             $news = Announcement::liveFor($cityId)->latest('id')->limit(30)->get()
                 ->sortByDesc(fn ($a) => $a->at())->map->view()->values()->all();
-            $promos = Promo::with(['merchant', 'riderGroup'])->where('city_id', $cityId)->where('kind', 'code')->where('active', true)
+            $promos = Promo::with('merchant')->where('city_id', $cityId)->whereIn('kind', ['code', 'platform'])->where('active', true)
                 ->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>', now()))
                 ->where(fn ($q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()->addDays(30)))
                 ->latest('id')->limit(60)->get();
             $deal = fn (Promo $p) => $p->view() + [
                 'at' => $p->created_at->toIso8601String(),
-                'link' => $p->merchant_id ? '/ride/food/m/'.$p->merchant_id : '/ride/food/pabakal',
+                'link' => $p->merchant_id ? '/ride/food/m/'.$p->merchant_id : '/ride/food',
                 'store_type' => $p->merchant?->store_type,
             ];
             return [
@@ -108,6 +108,7 @@ class InboxController extends Controller
             str_starts_with($type, 'food.') => 'order',
             str_starts_with($type, 'promo.') => 'deal',
             str_starts_with($type, 'sos.') => 'safety',
+            str_starts_with($type, 'ilista.') => 'ilista',
             default => 'system',
         };
     }
@@ -116,6 +117,9 @@ class InboxController extends Controller
     {
         $d = $n->data ?? [];
         if (isset($d['food_order_id'])) return '/ride/food/orders/'.(int) $d['food_order_id'];
+        if (isset($d['ilista_task_id'])) return '/ride/ilista/tasks/'.(int) $d['ilista_task_id'];
+        if (isset($d['ilista_list_id'])) return '/ride/food/pabakal?list='.(int) $d['ilista_list_id'];
+        if (str_starts_with($n->type, 'ilista.')) return '/ride/ilista'.(isset($d['ilista_page']) ? '/'.preg_replace('/[^a-z]/', '', (string) $d['ilista_page']) : '');
         if (isset($d['booking_id'])) return '/ride/book';
         if (str_starts_with($n->type, 'promo.')) return '/ride/account?deals=1';
         return null;

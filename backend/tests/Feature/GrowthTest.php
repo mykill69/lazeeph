@@ -7,7 +7,6 @@ use App\Models\FoodOrder;
 use App\Models\Merchant;
 use App\Models\Promo;
 use App\Models\Rider;
-use App\Models\RiderGroup;
 use App\Models\User;
 use App\Services\BookingService;
 use Illuminate\Http\UploadedFile;
@@ -18,20 +17,15 @@ use Tests\TestCase;
 /** Padala, promos and referrals, pharmacy prescriptions, booked rides, extra stops and Sabay. */
 class GrowthTest extends TestCase
 {
-    private function rider(?RiderGroup $group = null): Rider
+    private function rider(): Rider
     {
         $c = $this->city();
         $u = User::create(['phone' => '0921'.random_int(1000000, 9999999), 'name' => 'Rider '.Str::random(4), 'role' => 'rider', 'city_id' => $c->id]);
-        $r = Rider::create(['city_id' => $c->id, 'user_id' => $u->id, 'rider_group_id' => $group?->id, 'status' => 'active',
+        $r = Rider::create(['city_id' => $c->id, 'user_id' => $u->id, 'status' => 'active',
             'rider_code' => 'T-R'.random_int(10000, 99999), 'vehicle_type' => 'motorcycle', 'plate_no' => 'ABC 123',
             'id_type' => 'Postal ID', 'id_number' => 'X'])->load('user');
         $this->actingAs($r->user)->postJson('/api/v1/rider/availability', ['online' => true, 'lat' => $c->map_center_lat, 'lng' => $c->map_center_lng])->assertOk();
         return $r;
-    }
-
-    private function group(string $name = 'Pasugo'): RiderGroup
-    {
-        return RiderGroup::create(['city_id' => $this->city()->id, 'name' => $name]);
     }
 
     private function store(array $over = []): Merchant
@@ -58,22 +52,34 @@ class GrowthTest extends TestCase
         $c = $this->city();
         return $this->actingAs($p)->withHeader('Idempotency-Key', Str::uuid()->toString())->postJson('/api/v1/passenger/food/padala', array_merge([
             'pickup_name' => 'My house', 'pickup_lat' => $c->map_center_lat + 0.002, 'pickup_lng' => $c->map_center_lng,
-            'description' => 'Documents in a brown envelope', 'parcel_size' => 'small', 'fee_payer' => 'sender',
+            'description' => 'Documents in a brown envelope', 'parcel_size' => 'small', 'weight_kg' => 0.5, 'fee_payer' => 'sender',
             'receiver_name' => 'Ana Cruz', 'receiver_phone' => '09171234567',
             'lat' => $c->map_center_lat + 0.012, 'lng' => $c->map_center_lng + 0.004, 'address' => 'Brgy. Tampalon', 'no_prohibited_items' => true,
         ], $extra));
     }
 
-    public function test_padala_goes_to_the_group_and_only_completes_with_the_receivers_code(): void
+    public function test_padala_refuses_gas_tanks_and_parcels_over_ten_kilos_and_prices_by_distance(): void
+    {
+        $p = $this->passenger();
+        $this->padala($p, ['description' => '1 Gasul tank 11 kg'])->assertStatus(422)->assertJsonPath('code', 'parcel_not_allowed');
+        $this->padala($p, ['description' => 'Rice sack', 'parcel_size' => 'large', 'weight_kg' => 11.5])->assertStatus(422)->assertJsonPath('code', 'parcel_too_heavy');
+        $this->padala($p, ['description' => 'Rice', 'parcel_size' => 'small', 'weight_kg' => 5])->assertStatus(422)->assertJsonPath('code', 'parcel_too_heavy');
+        $this->padala($p, ['description' => 'Rice', 'parcel_size' => 'medium', 'weight_kg' => 5])->assertCreated();
+        $this->padala($p, ['weight_kg' => null])->assertStatus(422)->assertJsonValidationErrors('weight_kg');
+        // The fare: ₱45 for the first 3 km by road, then ₱10 a km (CPSU Main in Camingawan, ~19 km: ₱205).
+        $fare = ['base' => 45, 'base_km' => 3, 'per_km' => 10];
+        $this->assertSame([45.0, 45.0, 55.0, 205.0], array_map(fn ($m) => \App\Services\FoodService::riderFare($fare, $m), [800, 3000, 3100, 19000]));
+    }
+
+    public function test_padala_goes_to_nearby_riders_and_only_completes_with_the_receivers_code(): void
     {
         Storage::fake('local');
         $p = $this->passenger();
-        $pasugo = $this->group();
-        $mine = $this->rider($pasugo);
-        $outsider = $this->rider();
+        $mine = $this->rider();
+        $other = $this->rider();
 
         $this->padala($p, ['no_prohibited_items' => false])->assertStatus(422);
-        $res = $this->padala($p, ['rider_group_id' => $pasugo->id, 'parcel_size' => 'medium'])->assertCreated()
+        $res = $this->padala($p, ['parcel_size' => 'medium'])->assertCreated()
             ->assertJsonPath('order.type', 'padala')->assertJsonPath('order.status_label', 'Finding a rider');
         $id = $res->json('order.id');
         $code = $res->json('order.parcel.handover_code');
@@ -81,13 +87,13 @@ class GrowthTest extends TestCase
         // Size surcharge on top of the distance fee.
         $this->assertEquals(FoodOrder::locate($id)->delivery_fee, $res->json('order.delivery_fee'));
 
-        // Only the chosen group's riders see and take it.
-        $this->actingAs($outsider->user)->getJson('/api/v1/rider/jobs')->assertJsonCount(0, 'jobs');
-        $this->actingAs($outsider->user)->postJson("/api/v1/rider/jobs/{$id}/claim")->assertStatus(403);
+        // Every nearby free rider sees it; the first to take it wins.
+        $this->actingAs($other->user)->getJson('/api/v1/rider/jobs')->assertJsonCount(1, 'jobs')->assertJsonMissingPath('jobs.0.for_my_group');
         $this->actingAs($mine->user)->getJson('/api/v1/rider/jobs')->assertJsonPath('jobs.0.parcel.size', 'medium');
         $this->actingAs($mine->user)->postJson("/api/v1/rider/jobs/{$id}/claim")->assertOk()
             ->assertJsonPath('order.parcel.handover_code', null)        // the rider never sees the code
             ->assertJsonPath('order.parcel.receiver_phone', '09171234567');
+        $this->actingAs($other->user)->postJson("/api/v1/rider/jobs/{$id}/claim")->assertStatus(409);
 
         $this->actingAs($mine->user)->post("/api/v1/rider/jobs/{$id}/pickup", ['photo' => UploadedFile::fake()->image('parcel.jpg')])
             ->assertOk()->assertJsonPath('order.status', 'picked_up')->assertJsonPath('order.parcel.has_pickup_photo', true);
@@ -126,7 +132,7 @@ class GrowthTest extends TestCase
         $promo = Promo::where('code', 'KAON20')->first();
         $this->actingAs($biz)->postJson("/api/v1/admin/promos/{$promo->id}/suspend", ['suspend' => true, 'note' => 'Misleading'])->assertOk();
         $this->actingAs($m->owner)->patchJson("/api/v1/merchant/promos/{$promo->id}", ['active' => true])->assertForbidden();
-        // ...and sees it in the city-wide promo list (not the rider-group owner's list).
+        // ...and sees it in the city-wide promo list.
         $this->actingAs($biz)->getJson('/api/v1/admin/promos')->assertOk()->assertJsonPath('promos.0.code', 'KAON20')->assertJsonPath('promos.0.owner_type', 'store');
     }
 
@@ -168,24 +174,6 @@ class GrowthTest extends TestCase
         $this->order($friend, $m, ['promo_code' => $voucher->code])->assertCreated()->assertJsonPath('order.discount', 40);
     }
 
-    public function test_group_promo_lowers_the_delivery_fee_only_for_requests_sent_to_that_group(): void
-    {
-        $g = $this->group();
-        $owner = User::create(['email' => 'o@test.local', 'name' => 'Owner', 'role' => 'group_admin', 'password' => bcrypt('Secret!Pass123'),
-            'city_id' => $this->city()->id, 'rider_group_id' => $g->id]);
-        $this->actingAs($owner)->postJson('/api/v1/admin/my-group/promos', ['title' => 'Free delivery Friday', 'code' => 'PASUGO',
-            'discount_type' => 'fixed', 'value' => 600])->assertStatus(422);   // above the ₱500 cap
-        $this->actingAs($owner)->postJson('/api/v1/admin/my-group/promos', ['title' => '₱20 off', 'code' => 'PASUGO',
-            'discount_type' => 'fixed', 'value' => 20])->assertCreated();
-
-        $p = $this->passenger();
-        $this->padala($p, ['promo_code' => 'PASUGO'])->assertStatus(422)->assertJsonPath('code', 'promo_not_here');
-        $o = $this->padala($p, ['promo_code' => 'PASUGO', 'rider_group_id' => $g->id])->assertCreated()->json('order');
-        $this->assertEquals(20, $o['discount']);
-        $this->assertEquals($o['delivery_fee'] - 20, $o['total']);
-        $this->actingAs($p)->postJson("/api/v1/passenger/food/orders/{$o['id']}/open-to-all")->assertStatus(409);
-    }
-
     public function test_prescription_items_need_a_photo_that_only_the_customer_and_pharmacy_can_open(): void
     {
         Storage::fake('local');
@@ -214,8 +202,10 @@ class GrowthTest extends TestCase
         $at = now()->addHour()->startOfMinute();
 
         $this->book($p, null, ['scheduled_at' => now()->addMinutes(5)->toIso8601String()])->assertStatus(422)->assertJsonPath('code', 'schedule_too_soon');
-        $id = $this->book($p, null, ['scheduled_at' => $at->toIso8601String()])->assertCreated()
+        // Sent the way the app sends it: UTC ("...Z", from toISOString()). It must be saved as the same moment in Manila.
+        $id = $this->book($p, null, ['scheduled_at' => $at->copy()->utc()->toISOString()])->assertCreated()
             ->assertJsonPath('booking.status', 'scheduled')->json('booking.id');
+        $this->assertSame($at->format('Y-m-d H:i'), Booking::find($id)->scheduled_at->format('Y-m-d H:i'), 'not 8 hours early');
         $this->actingAs($p)->getJson('/api/v1/passenger/bookings/active')->assertJsonPath('booking', null)->assertJsonPath('upcoming.0.id', $id);
 
         $svc = app(BookingService::class);

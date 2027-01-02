@@ -8,7 +8,6 @@ use App\Models\City;
 use App\Models\LedgerEntry;
 use App\Models\Merchant;
 use App\Models\Rider;
-use App\Models\RiderGroup;
 use App\Models\Statement;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonPeriod;
@@ -83,11 +82,9 @@ class IncomeController extends Controller
         $q = trim($d['q'] ?? '');
 
         $merchants = Merchant::domainTable('merchants');
-        $groups = RiderGroup::domainTable('rider_groups');
         $riders = Rider::domainTable('riders');
         $ledger = DB::table('ledger_entries as l')
             ->leftJoin("{$merchants} as m", 'm.id', '=', 'l.merchant_id')
-            ->leftJoin("{$groups} as g", 'g.id', '=', 'l.rider_group_id')
             ->leftJoin("{$riders} as r", 'r.id', '=', 'l.rider_id')
             ->leftJoin('users as ru', 'ru.id', '=', 'r.user_id')
             ->when($cid, fn ($w) => $w->where('l.city_id', $cid))
@@ -95,7 +92,7 @@ class IncomeController extends Controller
             ->when($service !== 'all' && $service !== 'ads', fn ($w) => $w->where('l.order_type', $service === 'kaon' ? 'store' : $service))
             ->selectRaw("l.id, l.earned_at at, CASE l.order_type WHEN 'store' THEN 'kaon' ELSE l.order_type END service,
                 l.reference, CASE WHEN l.kind = 'store_commission' THEN 'Store commission' ELSE 'Job fee' END what,
-                COALESCE(m.name, g.name, ru.name, 'Rider') payer, l.amount amount");
+                COALESCE(m.name, ru.name, 'Rider') payer, l.amount amount");
         $ads = DB::table('ads as a')
             ->when($cid, fn ($w) => $w->where('a.city_id', $cid))
             ->where('a.paid', true)->whereBetween('a.paid_at', [$from, $to])

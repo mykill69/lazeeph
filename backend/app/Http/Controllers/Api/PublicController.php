@@ -43,7 +43,8 @@ class PublicController extends Controller
 
     public function cities()
     {
-        return City::where('active', true)->orderBy('name')->get(['id', 'slug', 'name', 'province']);
+        // Changes only when a city is added or switched on/off (ManagementController clears it).
+        return \Cache::remember('public-cities', 300, fn () => City::where('active', true)->orderBy('name')->get(['id', 'slug', 'name', 'province'])->toArray());
     }
 
     public function config(Request $request)
@@ -55,7 +56,8 @@ class PublicController extends Controller
             $city = City::with('barangays')->where('slug', $slug)->where('active', true)->firstOrFail();
             return [
                 // google_client_id is public by design (Google shows it in the browser); null hides the Google button.
-                'platform' => ['name' => config('trike.platform_name'), 'env' => app()->environment(), 'google_client_id' => \App\Services\SocialIdToken::googleWebClientId(), 'apple_enabled' => (bool) \App\Services\SocialIdToken::audiences('apple')],
+                'platform' => ['name' => config('trike.platform_name'), 'env' => app()->environment(), 'google_client_id' => \App\Services\SocialIdToken::googleWebClientId(), 'apple_enabled' => (bool) \App\Services\SocialIdToken::audiences('apple'),
+                    'support' => config('trike.support', [])],
                 'city' => $city->publicConfig(),
             ];
         });

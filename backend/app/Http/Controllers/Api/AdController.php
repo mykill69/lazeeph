@@ -16,8 +16,9 @@ class AdController extends Controller
         $d = $request->validate(['city' => 'nullable|string|max:60', 'placement' => 'required|in:home,food']);
         $city = City::where('slug', $d['city'] ?? config('trike.default_city'))->where('active', true)->first();
         if (! $city || ! $city->setting('ads_enabled')) return ['ads' => []];
-        $ads = Ad::live($city->id, $d['placement'])->orderByDesc('weight')->orderByDesc('id')->limit(6)->get();
-        return ['ads' => $ads->map->publicView()->values()];
+        // Every home and food screen asks for these: one read per city and placement a minute (Ad clears it on a change).
+        return ['ads' => \Illuminate\Support\Facades\Cache::remember(Ad::liveKey($city->id, $d['placement']), 60,
+            fn () => Ad::live($city->id, $d['placement'])->orderByDesc('weight')->orderByDesc('id')->limit(6)->get()->map->publicView()->values()->all())];
     }
 
     /** One row per ad per day; impressions are counted once per app session by the client. */

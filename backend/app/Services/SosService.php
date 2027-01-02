@@ -39,6 +39,22 @@ class SosService
             throw new DomainException('SOS is available during an active booking. For emergencies call the numbers shown.', 'sos_no_active_booking', 422);
         }
 
+        // One open alarm per trip: pressing SOS again returns it (responders get one alert, not many).
+        // Pressing again is a signal too: it undoes an earlier "I'm safe", adds the position, and re-alerts responders
+        // (at most once a minute).
+        if ($open = SosIncident::where('booking_id', $booking->id)->whereIn('status', SosIncident::OPEN)->first()) {
+            $open->forceFill(['passenger_cancelled_at' => null, 'passenger_cancel_reason' => null])->save();
+            if (isset($data['lat'], $data['lng'])) {
+                $open->locations()->create(['source' => 'passenger', 'lat' => $data['lat'], 'lng' => $data['lng'], 'accuracy_m' => isset($data['accuracy']) ? min(65535, (int) $data['accuracy']) : null]);
+            }
+            if (\Illuminate\Support\Facades\Cache::add("sos-again:{$open->id}", 1, 60)) {
+                Audit::sos($open, 'pressed_again', ['notes' => 'The passenger pressed SOS again'], $passenger);
+                $this->notifier->notifyStaff($open->city_id, 'sos.view', 'sos.new', 'SOS AGAIN '.$open->reference,
+                    'The passenger pressed SOS again. Open the SOS console now.', ['sos_id' => $open->id]);
+            }
+            return [$open, false];
+        }
+
         $d = $booking->driver;
         try {
             $incident = SosIncident::create([

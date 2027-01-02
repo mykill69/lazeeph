@@ -77,12 +77,12 @@
 .theme-dark :is(.bg-blue-50,.bg-blue-100):is(.text-blue-700,.text-blue-800,.text-blue-900,.text-blue-950) { color: #93C5FD; }
 .theme-dark :is(.border-blue-200,.border-blue-300,.border-blue-400) { border-color: rgb(147 197 253 / .35); }
 /* Light: white text on the (now light) partner/console surfaces turns dark, except on coloured buttons and badges. */
-.theme-light :is([class*="bg-night"],[class*="bg-console"],.c-panel) .text-white:not(:is(.bg-brand,.bg-sos,.bg-ink,[class*="bg-brand-"],[class*="bg-gradient"],[class*="bg-emerald-"],[class*="bg-red-"],[class*="bg-amber-"],[class*="bg-sky-"],[class*="bg-violet-"],[class*="bg-orange-"],[class*="bg-black"],[class*="bg-sos"],.btn-brand,.btn-primary,.btn-danger,.btn-sos,.c-btn-primary,.c-btn-danger)):not(:is(.bg-brand,.bg-sos,.bg-ink,[class*="bg-brand-"],[class*="bg-gradient"],[class*="bg-emerald-"],[class*="bg-red-"],[class*="bg-amber-"],[class*="bg-sky-"],[class*="bg-violet-"],[class*="bg-orange-"],[class*="bg-black"],[class*="bg-sos"],.btn-brand,.btn-primary,.btn-danger,.btn-sos,.c-btn-primary,.c-btn-danger) *) { color: rgb(var(--night-text)); }
-.theme-light :is([class*="bg-night"],[class*="bg-console"],.c-panel) :is([class~="text-white/50"],[class~="text-white/60"],[class~="text-white/70"],[class~="text-white/75"],[class~="text-white/80"],[class~="text-white/85"],[class~="text-white/90"]):not(:is(.bg-brand,.bg-sos,.bg-ink,[class*="bg-brand-"],[class*="bg-gradient"],[class*="bg-emerald-"],[class*="bg-red-"],[class*="bg-amber-"],[class*="bg-sky-"],[class*="bg-violet-"],[class*="bg-orange-"],[class*="bg-black"],[class*="bg-sos"],.btn-brand,.btn-primary,.btn-danger,.btn-sos,.c-btn-primary,.c-btn-danger) *) { color: rgb(var(--night-mute)); }
+.theme-light :is([class*="bg-night"],[class*="bg-console"],.c-panel) .text-white:not(:is(.bg-brand,.bg-sos,.bg-ink,[class*="bg-brand-"],[class*="bg-gradient"],[class*="bg-emerald-"],[class*="bg-red-"],[class*="bg-amber-"],[class*="bg-sky-"],[class*="bg-violet-"],[class*="bg-orange-"],[class*="bg-black"],[class*="bg-sos"],.btn-brand,.btn-primary,.btn-danger,.btn-sos,.c-btn-primary,.c-btn-danger,.c-btn-soft)):not(:is(.bg-brand,.bg-sos,.bg-ink,[class*="bg-brand-"],[class*="bg-gradient"],[class*="bg-emerald-"],[class*="bg-red-"],[class*="bg-amber-"],[class*="bg-sky-"],[class*="bg-violet-"],[class*="bg-orange-"],[class*="bg-black"],[class*="bg-sos"],.btn-brand,.btn-primary,.btn-danger,.btn-sos,.c-btn-primary,.c-btn-danger,.c-btn-soft) *) { color: rgb(var(--night-text)); }
+.theme-light :is([class*="bg-night"],[class*="bg-console"],.c-panel) :is([class~="text-white/50"],[class~="text-white/60"],[class~="text-white/70"],[class~="text-white/75"],[class~="text-white/80"],[class~="text-white/85"],[class~="text-white/90"]):not(:is(.bg-brand,.bg-sos,.bg-ink,[class*="bg-brand-"],[class*="bg-gradient"],[class*="bg-emerald-"],[class*="bg-red-"],[class*="bg-amber-"],[class*="bg-sky-"],[class*="bg-violet-"],[class*="bg-orange-"],[class*="bg-black"],[class*="bg-sos"],.btn-brand,.btn-primary,.btn-danger,.btn-sos,.c-btn-primary,.c-btn-danger,.c-btn-soft) *) { color: rgb(var(--night-mute)); }
 .theme-light :is([class*="bg-night"],[class*="bg-console"],.c-panel) :is([class~="bg-white/5"],[class~="bg-white/10"],[class~="bg-white/15"]) { background-color: rgb(43 23 12 / 0.05); }
 .theme-light :is([class*="bg-night"],[class*="bg-console"],.c-panel) :is([class~="hover:bg-white/5"],[class~="hover:bg-white/10"],[class~="hover:bg-white/[0.03]"]):hover { background-color: rgb(43 23 12 / 0.06); }
 .theme-light :is([class*="bg-night"],[class*="bg-console"],.c-panel) :is([class~="border-white/5"],[class~="border-white/10"],[class~="border-white/15"]) { border-color: rgb(var(--night-line)); }
-.theme-light :is([class*="bg-night"],[class*="bg-console"],.c-panel) .hover\:text-white:hover:not(:is(.bg-brand,.bg-sos,.bg-ink,[class*="bg-brand-"],[class*="bg-gradient"],[class*="bg-emerald-"],[class*="bg-red-"],[class*="bg-amber-"],[class*="bg-sky-"],[class*="bg-violet-"],[class*="bg-orange-"],[class*="bg-black"],[class*="bg-sos"],.btn-brand,.btn-primary,.btn-danger,.btn-sos,.c-btn-primary,.c-btn-danger)) { color: rgb(var(--night-text)); }
+.theme-light :is([class*="bg-night"],[class*="bg-console"],.c-panel) .hover\:text-white:hover:not(:is(.bg-brand,.bg-sos,.bg-ink,[class*="bg-brand-"],[class*="bg-gradient"],[class*="bg-emerald-"],[class*="bg-red-"],[class*="bg-amber-"],[class*="bg-sky-"],[class*="bg-violet-"],[class*="bg-orange-"],[class*="bg-black"],[class*="bg-sos"],.btn-brand,.btn-primary,.btn-danger,.btn-sos,.c-btn-primary,.c-btn-danger,.c-btn-soft)) { color: rgb(var(--night-text)); }
 .theme-light :is([class*="bg-night"],[class*="bg-console"],.c-panel) :is(.text-emerald-100,.text-emerald-200,.text-emerald-300,.text-emerald-400) { color: #047857; }
 .theme-light :is([class*="bg-night"],[class*="bg-console"],.c-panel) :is(.text-amber-100,.text-amber-200,.text-amber-300,.text-amber-400) { color: #92400E; }
 .theme-light :is([class*="bg-night"],[class*="bg-console"],.c-panel) :is(.text-red-100,.text-red-200,.text-red-300,.text-red-400) { color: #B91C1C; }
@@ -95,6 +95,10 @@
 .theme-light :is([class*="bg-night"],[class*="bg-console"],.c-panel) :is(.text-yellow-100,.text-yellow-200,.text-yellow-300,.text-yellow-400) { color: #854D0E; }
 .theme-light :is([class*="bg-night"],[class*="bg-console"],.c-panel) :is(.text-slate-100,.text-slate-200,.text-slate-300,.text-slate-400) { color: #475569; }
 html, body, #root { height: 100%; }
+/* Screens scroll inside themselves: at the end of a list the swipe must not carry on and scroll the whole page
+   (that pushed the header off and left a blank gap below). In the phone apps the page itself never scrolls. */
+.overflow-y-auto { overscroll-behavior-y: contain; }
+html.native-shell, html.native-shell body { overflow: hidden; }
 body {
   @apply bg-paper font-sans text-[15px] leading-normal text-ink antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -103,15 +107,21 @@ h1, h2, h3 { @apply tracking-tightish; }
 .tnum { font-variant-numeric: tabular-nums; }
 
 @layer components {
+  /* Type scale: four styles, one typeface (Nunito), two weights (400 regular, 600 semibold; body and caption inherit the weight), line height 1.2 to 1.5.
+     Build hierarchy with size and colour first (ink / ink-3, night-text / night-mute); weight only for emphasis. */
+  .t-title { font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -0.012em; }
+  .t-headline { font-size: 18px; line-height: 1.3; font-weight: 600; letter-spacing: -0.012em; }
+  .t-body { font-size: 15px; line-height: 1.5; }
+  .t-caption { font-size: 12px; line-height: 1.4; }
   /* Buttons: one solid primary, a quiet secondary, a text link. No icon required. */
-  .btn { @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl px-5 text-[15px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100; }
+  .btn { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl px-5 text-[15px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-ink/[0.08] disabled:text-ink-3 disabled:active:scale-100; } /* disabled: a grey fill with readable text (WCAG AA), never a faded brand colour */
   .btn-brand { @apply btn bg-brand text-white hover:bg-brand/90 focus-visible:outline-brand; }
   .btn-primary { @apply btn bg-brand text-white hover:bg-brand/90 focus-visible:outline-brand; }
   .btn-danger { @apply btn bg-red-700 text-white hover:bg-red-800 focus-visible:outline-red-700; }
   .btn-ink { @apply btn bg-ink text-paper hover:bg-ink-2 focus-visible:outline-ink; }
   .btn-ghost { @apply btn border border-line-2 bg-white text-ink hover:bg-paper focus-visible:outline-ink-3; }
-  .btn-quiet { @apply btn bg-paper text-ink hover:bg-line focus-visible:outline-ink-3; }
-  .btn-sm { @apply min-h-[38px] rounded-[10px] px-3.5 text-sm; }
+  .btn-quiet { @apply btn bg-ink/[0.06] text-ink hover:bg-ink/10 focus-visible:outline-ink-3; } /* a visible fill on the cream page, not cream on cream */
+  .btn-sm { @apply min-h-[40px] rounded-[10px] px-4 text-sm; }
   .btn-sos { @apply btn bg-sos text-white hover:bg-sos-dark focus-visible:outline-sos; }
   .link { @apply font-semibold text-ink underline decoration-line-2 underline-offset-4 hover:decoration-ink; }
 
@@ -119,26 +129,29 @@ h1, h2, h3 { @apply tracking-tightish; }
   .btn-light { @apply btn bg-night-text text-night hover:bg-white focus-visible:outline-white; }
   .btn-night { @apply btn border border-night-line bg-night-2 text-night-text hover:bg-night-3 focus-visible:outline-white; }
 
-  .field { @apply min-h-[52px] w-full rounded-2xl border border-line-2 bg-white px-4 text-base text-ink placeholder:text-ink-4 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15; }
-  .label { @apply mb-1.5 block text-sm font-medium text-ink-2; }
-  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-eyebrow text-ink-3; }
+  .field { @apply min-h-[48px] w-full rounded-2xl border border-line-2 bg-white px-4 text-base text-ink placeholder:text-ink-4 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15; }
+  .label { @apply mb-2 block text-sm font-medium text-ink-2; }
+  .eyebrow { @apply t-caption font-semibold uppercase tracking-eyebrow text-ink-3; }
   .card { @apply rounded-2xl bg-white shadow-card; }
   /* Passenger app pieces */
-  .chip { @apply inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-white px-3.5 text-sm font-semibold text-ink transition-colors hover:border-ink-4; }
-  .section-title { @apply text-[17px] font-semibold tracking-tightish; }
-  .row-btn { @apply flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-paper; }
+  .chip { @apply inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink transition-colors hover:border-ink-4; }
+  .section-title { @apply t-headline; }
+  .row-btn { @apply flex w-full items-center gap-4 px-4 py-4 text-left transition-colors hover:bg-paper; }
   .icon-tile { @apply grid h-10 w-10 shrink-0 place-items-center rounded-xl; }
   .plate { @apply inline-block rounded-md border border-line-2 bg-white px-1.5 py-px font-mono text-[13px] font-semibold tracking-wide text-ink; }
 
   /* City console (graphite) */
   .c-panel { @apply rounded-2xl border border-console-line bg-console-panel shadow-[inset_0_1px_0_0_rgba(255,255,255,0.03),0_1px_2px_rgba(0,0,0,0.25)]; }
   .c-field { @apply min-h-[40px] w-full rounded-[10px] border border-console-line bg-console-panel2 px-3 text-sm text-console-text placeholder:text-console-mute focus:border-brand-400/70 focus:outline-none focus:ring-2 focus:ring-brand-400/25; }
-  .c-btn { @apply inline-flex min-h-[38px] items-center justify-center gap-2 rounded-[10px] px-3.5 text-sm font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60 disabled:opacity-45; }
-  .c-btn-primary { @apply c-btn bg-brand-700 text-white shadow-sm hover:bg-brand-600; }
-  .c-btn-ghost { @apply c-btn border border-console-line bg-transparent text-console-text hover:bg-console-panel2; }
-  .c-btn-danger { @apply c-btn bg-sos text-white hover:bg-sos-dark; }
-  .c-tab { @apply rounded-[10px] px-3 py-1.5 text-xs font-semibold text-console-mute transition-colors hover:text-console-text; }
-  .c-tab-on { @apply bg-console-panel2 text-console-text shadow-sm ring-1 ring-inset ring-console-line hover:text-console-text; }
+  /* Buttons: primary = the one main action (filled brand, lifts on hover); soft = an important secondary action
+     (brand tint, easy to spot); ghost = everything else (filled, clear edge); danger = destructive. All press in. */
+  .c-btn { @apply inline-flex min-h-[38px] select-none items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-semibold transition-all duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400 active:translate-y-0 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45 disabled:shadow-none; }
+  .c-btn-primary { @apply c-btn bg-gradient-to-b from-brand-500 to-brand-600 text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28),0_6px_18px_-6px_rgba(238,106,18,0.75)] ring-1 ring-inset ring-black/10 hover:-translate-y-px hover:from-[#FF7A22] hover:to-brand-500 hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3),0_10px_24px_-8px_rgba(238,106,18,0.9)]; }
+  .c-btn-soft { @apply c-btn bg-brand-500/15 text-console-link ring-1 ring-inset ring-brand-500/40 hover:-translate-y-px hover:bg-brand-500/25 hover:ring-brand-400/70; }
+  .c-btn-ghost { @apply c-btn border border-console-mute/30 bg-console-panel2 text-console-text shadow-sm hover:border-brand-400/60 hover:bg-brand-500/10; }
+  .c-btn-danger { @apply c-btn bg-gradient-to-b from-[#E5372B] to-sos text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_6px_18px_-6px_rgba(217,45,32,0.7)] hover:-translate-y-px hover:from-sos hover:to-sos-dark; }
+  .c-tab { @apply rounded-[10px] px-3 py-1.5 text-xs font-semibold text-console-mute transition-colors hover:bg-console-panel2 hover:text-console-text; }
+  .c-tab-on { @apply bg-brand-500/15 text-console-link shadow-sm ring-1 ring-inset ring-brand-500/45 hover:bg-brand-500/20 hover:text-console-link; }
   .c-th { @apply px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-eyebrow text-console-mute; }
   .c-td { @apply border-t border-console-line px-3 py-3 text-sm text-console-text; }
 }
@@ -199,3 +212,52 @@ h1, h2, h3 { @apply tracking-tightish; }
 @keyframes wait-bob { to { transform: translateY(-2px) } }
 @keyframes wait-spin { to { transform: rotate(360deg) } }
 @media (prefers-reduced-motion: reduce) { .wait-lane, .wait-city, .wait-bike, .wait-wheel, .wait-pulse, .wait-tip { animation: none; } }
+
+@keyframes toast-in { from { transform: translateY(8px); opacity: 0 } to { transform: none; opacity: 1 } }
+.toast-in { animation: toast-in 180ms ease-out; }
+@keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: .4 } 30% { transform: translateY(-3px); opacity: 1 } }
+.typing-dot { animation: typing 1.2s ease-in-out infinite; }
+@keyframes sloth-bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-3px) } }
+.sloth-bob { animation: sloth-bob 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .toast-in, .typing-dot, .sloth-bob { animation: none; } }
+@keyframes saving { from { background-position: 0 0 } to { background-position: 200% 0 } }
+.saving-bar { background: linear-gradient(90deg, transparent, #EE6A12, #FFB27A, #EE6A12, transparent); background-size: 200% 100%; animation: saving 1s linear infinite; }
+
+/* ---------- Touch targets: a small icon button still gets a 44 px hit area (the button needs position relative/absolute) ---------- */
+.tap-44::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+
+/* ---------- Liquid Glass: only the floating layer (sheets, nav bars, map controls, chips over the map). ----------
+   Light background blur, a 1 px specular edge on top, a hairline edge all round, no drop shadow. The surface stays
+   90-92% opaque so ink / ink-3 and night-text / night-mute keep WCAG AA (4.5:1) over a blurred map or page.
+   .liquid follows the light screens (--card), .liquid-night the partner apps (--night-1); both follow the theme switch.
+   Primary buttons inside stay solid. Nest radii concentrically: inner radius = outer radius - padding. */
+.liquid, .liquid-night { -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); }
+.liquid { background-color: rgb(var(--card) / 0.9); box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.7), inset 0 0 0 1px rgb(var(--line-2) / 0.55); }
+.liquid-night { background-color: rgb(var(--night-1) / 0.92); box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.08), inset 0 0 0 1px rgb(var(--night-line) / 0.7); }
+.theme-dark .liquid { box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.08), inset 0 0 0 1px rgb(var(--line-2) / 0.7); }
+.theme-light .liquid-night { box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.7), inset 0 0 0 1px rgb(var(--night-line) / 0.55); }
+/* No blur support, or the person asked for less transparency: a solid surface. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid { background-color: rgb(var(--card)); } .liquid-night { background-color: rgb(var(--night-1)); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .liquid { background-color: rgb(var(--card)); } .liquid-night { background-color: rgb(var(--night-1)); }
+  .liquid, .liquid-night { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Horizontal chip and tab rows scroll without a visible bar. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* The warm LazeePH hero: the brand orange with a sunshine glow from the logo's sparks (service screens, fare strips). */
+.hero-brand {
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgb(255 182 39 / 0.55), transparent 60%),
+    radial-gradient(70% 60% at 0% 100%, rgb(143 54 4 / 0.35), transparent 70%),
+    linear-gradient(160deg, #F58A3D 0%, #EE6A12 45%, #C24B06 100%);
+}
+/* A soft brand wash for the top of light sheets (Sakay). */
+.wash-brand { background: linear-gradient(180deg, rgb(var(--brand-50)) 0%, rgb(var(--card)) 140px); }
+
+/* Bottom bars step aside while the keyboard is up (see lib/keyboard.ts), so they never cover the field being typed in. */
+.kb-open .hide-on-kb { display: none !important; }

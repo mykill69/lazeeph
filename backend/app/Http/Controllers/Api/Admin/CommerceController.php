@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Exceptions\DomainException;
+use App\Http\Controllers\Api\Concerns\Tabular;
 use App\Http\Controllers\Api\Controller;
 use App\Http\Presenters\FoodOrderView;
 use App\Models\Ad;
@@ -27,18 +28,20 @@ use Illuminate\Support\Str;
 /** Business admin: Kaon merchants and orders (commerce.manage) and the ad inventory (ads.manage). */
 class CommerceController extends Controller
 {
-    // ---------- Promos (run by stores and rider groups; the Business office can switch one off) ----------
+    use Tabular;
+
+    // ---------- Promos (run by stores; the Business office can switch one off) ----------
 
     public function promos(Request $request)
     {
         $city = $this->cityId($request);
-        $q = Promo::with(['merchant', 'riderGroup'])->where('city_id', $city)->whereIn('kind', ['code', 'referral']);
+        $q = Promo::with('merchant')->where('city_id', $city)->whereIn('kind', ['code', 'referral']);
         if ($request->query('status') === 'live') $q->where('active', true);
         $list = $q->latest()->limit(300)->get();
         $used = PromoRedemption::whereIn('promo_id', $list->pluck('id'))->where('status', 'used')
             ->selectRaw('promo_id, count(*) n, sum(amount) total')->groupBy('promo_id')->get()->keyBy('promo_id');
         return ['promos' => $list->map(fn (Promo $p) => $p->view(true) + [
-            'owner_type' => $p->merchant_id ? 'store' : 'rider_group',
+            'owner_type' => 'store',
             'delivered_uses' => (int) ($used[$p->id]->n ?? 0), 'discount_given' => round((float) ($used[$p->id]->total ?? 0), 2),
         ])];
     }
@@ -47,10 +50,11 @@ class CommerceController extends Controller
     public function suspendPromo(Request $request, Promo $promo)
     {
         $this->guardCity($request, $promo->city_id);
+        abort_if($promo->isPlatform(), 404);   // LazeePH's own promos are managed by the super admin
         $d = $request->validate(['suspend' => 'required|boolean', 'note' => 'required_if:suspend,true|nullable|string|max:200']);
         $promo->update($d['suspend'] ? ['active' => false, 'suspended_note' => $d['note']] : ['suspended_note' => null]);
         Audit::log($d['suspend'] ? 'promo.suspended' : 'promo.unsuspended', $promo, ['note' => $d['note'] ?? null]);
-        return ['promo' => $promo->fresh(['merchant', 'riderGroup'])->view(true)];
+        return ['promo' => $promo->fresh('merchant')->view(true)];
     }
 
     private function cityId(Request $request): int
@@ -153,13 +157,15 @@ class CommerceController extends Controller
 
     public function orders(Request $request)
     {
-        $q = FoodOrder::anyKind()->with(['merchant', 'customer', 'driver.user', 'rider.user', 'rider.group', 'items'])->where('city_id', $this->cityId($request));
+        $q = FoodOrder::anyKind()->with(FoodOrderView::WITH)->where('city_id', $this->cityId($request));
         if (in_array($t = $request->query('type'), ['store', 'pabakal', 'padala'], true)) $q->where('type', $t);
         $view = $request->query('view', 'open');
         if ($view === 'open') $q->whereIn('status', FoodOrder::OPEN);
         elseif ($view === 'problem') $q->whereIn('status', ['rejected', 'cancelled', 'expired']);
         if ($s = $request->query('q')) $q->where('reference', 'like', '%'.str_replace(['%', '_'], '', $s).'%');
-        return $q->latest()->paginate(25)->through(fn ($o) => FoodOrderView::make($o, 'admin'));
+        // q (order number) is handled above, so the table helper only adds rows per page and sorting.
+        return $this->tablePage($request, $q->latest(), ['date' => 'created_at', 'order' => 'reference', 'status' => 'status', 'total' => 'total'])
+            ->through(fn ($o) => FoodOrderView::make($o, 'admin'));
     }
 
     public function cancelOrder(Request $request, FoodOrder $order, FoodService $food)
@@ -320,6 +326,10 @@ class CommerceController extends Controller
             'image' => 'sometimes|image|mimes:jpg,jpeg,png,webp|max:4096',
         ]);
         unset($d['image']);
+        // The price comes from the rate card, which only the super admin sets; only they may agree a different price.
+        // Marking paid is a billing action.
+        if (! $request->user()->hasPermission('ads.rates')) unset($d['contract_amount']);
+        if (! $request->user()->hasPermission('billing.manage')) unset($d['paid']);
         return $d;
     }
 

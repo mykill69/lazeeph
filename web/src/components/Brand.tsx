@@ -28,13 +28,13 @@ export function LazeeLogo({ tone = 'light', className = 'h-8', title = 'LazeePH'
 
 /** Lazee the sloth in his duyan, as on the app icon. */
 export function Sloth({ size = 64, className = '', rounded = 'rounded-[22%]' }: { size?: number; className?: string; rounded?: string }) {
-  return <img src={sloth} width={size} height={size} alt="" aria-hidden draggable={false} className={`shrink-0 ${rounded} ${className}`} style={{ width: size, height: size }} />
+  return <img src={sloth} width={size} height={size} alt="" aria-hidden draggable={false} decoding="async" className={`shrink-0 ${rounded} ${className}`} style={{ width: size, height: size }} />
 }
 
 /** The logo lockup: sloth tile + wordmark, as in the brand sheet. */
 export function BrandLockup({ tone = 'light', size = 40, title = 'LazeePH', className = '' }: { tone?: Tone; size?: number; title?: string; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2.5 ${className}`}>
+    <span className={`inline-flex items-center gap-2 ${className}`}>
       <Sloth size={size} className={tone === 'white' ? 'shadow-float ring-2 ring-white/40' : 'shadow-card'} />
       <LazeeLogo tone={tone} title={title} className={size >= 40 ? 'h-8' : size >= 32 ? 'h-6' : 'h-5'} />
     </span>

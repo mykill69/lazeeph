@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { downloadCsv } from '../../lib/api'
 import { dateTime } from '../../lib/format'
-import { ErrorNote, Loading, PageHead, Pager, Pill, useLoad } from './aui'
+import { ErrorNote, Loading, PageHead, Pill, useLoad } from './aui'
+import DataTable from './DataTable'
 import { BAR, BarChart, Delta, PRESETS, money } from './charts'
 
 type Key = 'sakay' | 'pabakal' | 'padala' | 'kaon' | 'ads'
@@ -15,7 +16,6 @@ type Overview = {
   collected: { fees: number; ads: number }
 }
 type Rec = { id: string; at: string; service: Exclude<Key, 'sakay'>; reference: string; what: string; payer: string; amount: number }
-type Page<T> = { data: T[]; current_page: number; last_page: number; total: number }
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const RANGES = [
@@ -26,13 +26,6 @@ const RANGES = [
 ]
 const BY = { auto: 'Auto', day: 'Daily', week: 'Weekly', month: 'Monthly', year: 'Yearly' } as const
 const LABEL: Record<Key, string> = { sakay: 'Sakay', pabakal: 'Pabakal', padala: 'Padala', kaon: 'Kaon', ads: 'Ads' }
-
-/** Wait until typing stops before searching, so each key press is not a request. */
-function useDebounced<T>(v: T, ms = 350) {
-  const [d, setD] = useState(v)
-  useEffect(() => { const t = setTimeout(() => setD(v), ms); return () => clearTimeout(t) }, [v, ms])
-  return d
-}
 
 /**
  * Universal dashboard → LazeePH income (super admin): how much each service earns per day, week, month or year,
@@ -51,22 +44,12 @@ export function Income() {
 
   // Records table state (also page state only).
   const [service, setService] = useState<'all' | Exclude<Key, 'sakay'>>('all')
-  const [q, setQ] = useState('')
-  const dq = useDebounced(q.trim())
-  const [sort, setSort] = useState<{ k: 'at' | 'amount' | 'service'; dir: 'asc' | 'desc' }>({ k: 'at', dir: 'desc' })
-  const [perPage, setPerPage] = useState(25)
-  const [page, setPage] = useState(1)
-  const rqs = `${qs}&service=${service}&sort=${sort.k}&dir=${sort.dir}&per_page=${perPage}${dq ? `&q=${encodeURIComponent(dq)}` : ''}`
-  useEffect(() => setPage(1), [rqs])
-  const recs = useLoad<Page<Rec>>(from && to ? `/admin/income/records?${rqs}&page=${page}` : null)
 
   const ranked = o ? [...o.services].sort((a, b) => b.amount - a.amount) : []
   const top = ranked[0]?.amount || 0
   const earning = ranked.filter((s) => s.amount > 0)
 
   const pick = (k: Key) => { if (k !== 'sakay') { setService(k); document.getElementById('income-records')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) } }
-  const sortBy = (k: typeof sort.k) => setSort((s) => (s.k === k ? { k, dir: s.dir === 'desc' ? 'asc' : 'desc' } : { k, dir: 'desc' }))
-  const arrow = (k: typeof sort.k) => (sort.k === k ? (sort.dir === 'desc' ? ' ▼' : ' ▲') : '')
 
   return (
     <>
@@ -158,58 +141,29 @@ export function Income() {
           <div className="grid gap-3 md:grid-cols-4">
             <Mini label="Weekly bills still unpaid" value={money(o.owed.fees)} sub={`${o.owed.fees_bills} open bill${o.owed.fees_bills === 1 ? '' : 's'}${o.owed.fees_overdue > 0 ? ` · ${money(o.owed.fees_overdue)} overdue` : ''}`} warn={o.owed.fees_overdue > 0} />
             <Mini label="Ads approved, not paid yet" value={money(o.owed.ads)} sub={`${o.owed.ads_count} ad${o.owed.ads_count === 1 ? '' : 's'}`} />
-            <Mini label="Bills paid in this period" value={money(o.collected.fees)} sub="cash received from stores and rider groups" />
+            <Mini label="Bills paid in this period" value={money(o.collected.fees)} sub="cash received from stores and riders" />
             <Mini label="Ads paid in this period" value={money(o.collected.ads)} sub="counted on the day paid" />
           </div>
 
           {/* Records: a data table. Every control changes only the rows. */}
-          <section id="income-records" className="c-panel scroll-mt-4 overflow-hidden" aria-label="Income records">
-            <div className="flex flex-wrap items-center gap-2 border-b border-console-line p-3">
-              <h2 className="mr-2 font-semibold text-white">Income records</h2>
-              <div className="flex flex-wrap gap-1" role="group" aria-label="Service">
-                {(['all', 'pabakal', 'padala', 'kaon', 'ads'] as const).map((k) => <button key={k} type="button" className={`c-tab ${service === k ? 'c-tab-on' : ''}`} aria-pressed={service === k} onClick={() => setService(k)}>{k === 'all' ? 'All' : LABEL[k]}</button>)}
-              </div>
-              <input type="search" aria-label="Search records" placeholder="Search reference, store, group, advertiser" className="c-field ml-auto w-full max-w-[300px]" value={q} maxLength={60} onChange={(e) => setQ(e.target.value)} />
-              <select aria-label="Rows per page" className="c-field w-auto" value={perPage} onChange={(e) => setPerPage(Number(e.target.value))}>
-                {[10, 25, 50, 100].map((n) => <option key={n} value={n}>{n} rows</option>)}
-              </select>
-            </div>
-            <ErrorNote error={recs.error} />
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px]">
-                <thead>
-                  <tr>
-                    <th className="c-th"><button type="button" onClick={() => sortBy('at')}>Date{arrow('at')}</button></th>
-                    <th className="c-th"><button type="button" onClick={() => sortBy('service')}>Service{arrow('service')}</button></th>
-                    <th className="c-th">Reference</th>
-                    <th className="c-th">Type</th>
-                    <th className="c-th">Paid by</th>
-                    <th className="c-th text-right"><button type="button" onClick={() => sortBy('amount')}>Amount{arrow('amount')}</button></th>
-                  </tr>
-                </thead>
-                <tbody className={recs.data && recs.data.current_page !== page ? 'opacity-60' : ''}>
-                  {recs.data?.data.map((r) => (
-                    <tr key={r.id} className="border-t border-console-line">
-                      <td className="c-td whitespace-nowrap text-console-mute">{dateTime(r.at)}</td>
-                      <td className="c-td"><Pill tone={r.service === 'ads' ? 'violet' : 'sky'}>{LABEL[r.service]}</Pill></td>
-                      <td className="c-td font-mono text-xs">{r.reference}</td>
-                      <td className="c-td">{r.what}</td>
-                      <td className="c-td">{r.payer}</td>
-                      <td className="c-td text-right font-semibold tabular-nums text-white">{money(r.amount)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {!recs.data ? <div className="p-3"><Loading /></div>
-                : recs.data.data.length === 0 && <p className="border-t border-console-line px-3 py-10 text-center text-sm text-console-mute">No income records match these filters.</p>}
-            </div>
-            {recs.data && (
-              <div className="flex items-center justify-between gap-2">
-                <p className="px-3 py-2 text-xs text-console-mute">{recs.data.total.toLocaleString()} record{recs.data.total === 1 ? '' : 's'}</p>
-                <Pager page={recs.data.current_page} last={recs.data.last_page} onPage={setPage} />
-              </div>
-            )}
-          </section>
+          <div id="income-records" className="scroll-mt-4">
+            <DataTable<Rec> title="Income records" source={`/admin/income/records?${qs}&service=${service}`} rowKey={(r) => r.id}
+              searchPlaceholder="Search reference, store, rider, advertiser" defaultSort={{ k: 'at', dir: 'desc' }}
+              empty="No income records match these filters."
+              filters={(
+                <div className="flex flex-wrap gap-1" role="group" aria-label="Service">
+                  {(['all', 'pabakal', 'padala', 'kaon', 'ads'] as const).map((k) => <button key={k} type="button" className={`c-tab ${service === k ? 'c-tab-on' : ''}`} aria-pressed={service === k} onClick={() => setService(k)}>{k === 'all' ? 'All' : LABEL[k]}</button>)}
+                </div>
+              )}
+              columns={[
+                { key: 'at', label: 'Date', sort: true, className: 'whitespace-nowrap text-console-mute', render: (r) => dateTime(r.at) },
+                { key: 'service', label: 'Service', sort: true, render: (r) => <Pill tone={r.service === 'ads' ? 'violet' : 'sky'}>{LABEL[r.service]}</Pill> },
+                { key: 'reference', label: 'Reference', className: 'font-mono text-xs', render: (r) => r.reference },
+                { key: 'what', label: 'Type', render: (r) => r.what },
+                { key: 'payer', label: 'Paid by', render: (r) => r.payer },
+                { key: 'amount', label: 'Amount', sort: true, align: 'right', className: 'font-semibold tabular-nums text-white', render: (r) => money(r.amount) },
+              ]} />
+          </div>
         </div>
       )}
     </>

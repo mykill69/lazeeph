@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { api, auth } from '../../lib/api'
 import { useConfig } from '../../lib/config'
 import { usePoll } from '../../lib/hooks'
@@ -11,27 +11,40 @@ import * as I from '../../components/icons'
 import { BrandLockup, LazeeLogo, Sloth } from '../../components/Brand'
 import ThemeToggle from '../../components/ThemeToggle'
 import { NAV, ROLE_LABEL } from './nav'
-import { StaffCtx, can, useStaff, type Staff } from './aui'
-import Dashboard from './Dashboard'
-import LiveMap from './LiveMap'
-import SosConsole from './SosConsole'
-import { Applications, Drivers } from './Drivers'
-import Bookings from './Bookings'
-import Reports from './Reports'
-import { Audit, Moderation, PassengerReviews, Settings } from './Settings'
-import Team from './Team'
-import { BusinessOverview, FoodOrders, Merchants } from './Business'
-import { Ads } from './Ads'
-import { Riders } from './Riders'
-import { DeliveryAnalytics } from './DeliveryAnalytics'
-import { Billing, GroupBilling } from './Billing'
-import { GroupIncome } from './GroupIncome'
-import Platform from './Platform'
-import { Income } from './Income'
-import ChargeRates from './ChargeRates'
+import { Loading, StaffCtx, Toasts, can, useStaff, type Staff } from './aui'
 import { TwoFactorGate, TwoFactorPanel } from './TwoFactor'
-import { GroupPromos, Promos } from './Promos'
-import Announcements from './Announcements'
+// Each page's code (and the map library) loads only when that page is opened, and is fetched early on hover.
+const load = {
+  platform: () => import('./Platform'), income: () => import('./Income'), advisor: () => import('./Advisor'),
+  dashboard: () => import('./Dashboard'), live: () => import('./LiveMap'), sos: () => import('./SosConsole'),
+  drivers: () => import('./Drivers'), bookings: () => import('./Bookings'), reports: () => import('./Reports'),
+  settings: () => import('./Settings'), team: () => import('./Team'), business: () => import('./Business'), ads: () => import('./Ads'),
+  riders: () => import('./Riders'), delivery: () => import('./DeliveryAnalytics'), billing: () => import('./Billing'),
+  rates: () => import('./ChargeRates'), lazeePromos: () => import('./LazeePromos'), wallet: () => import('./Wallet'),
+  promos: () => import('./Promos'), news: () => import('./Announcements'),
+}
+const page = <M,>(f: () => Promise<M>, pick: (m: M) => React.ComponentType<any>) => lazy(() => f().then((m) => ({ default: pick(m) })))
+const Platform = page(load.platform, (m) => m.default), Income = page(load.income, (m) => m.Income), Advisor = page(load.advisor, (m) => m.default)
+const Dashboard = page(load.dashboard, (m) => m.default), LiveMap = page(load.live, (m) => m.default), SosConsole = page(load.sos, (m) => m.default)
+const Applications = page(load.drivers, (m) => m.Applications), Drivers = page(load.drivers, (m) => m.Drivers)
+const Bookings = page(load.bookings, (m) => m.default), Reports = page(load.reports, (m) => m.default)
+const Audit = page(load.settings, (m) => m.Audit), Moderation = page(load.settings, (m) => m.Moderation)
+const PassengerReviews = page(load.settings, (m) => m.PassengerReviews), Settings = page(load.settings, (m) => m.Settings)
+const Team = page(load.team, (m) => m.default), BusinessOverview = page(load.business, (m) => m.BusinessOverview)
+const FoodOrders = page(load.business, (m) => m.FoodOrders), Merchants = page(load.business, (m) => m.Merchants)
+const Ads = page(load.ads, (m) => m.Ads), Riders = page(load.riders, (m) => m.Riders), DeliveryAnalytics = page(load.delivery, (m) => m.DeliveryAnalytics)
+const Billing = page(load.billing, (m) => m.Billing), ChargeRates = page(load.rates, (m) => m.default)
+const LazeePromos = page(load.lazeePromos, (m) => m.default), Wallet = page(load.wallet, (m) => m.default)
+const Promos = page(load.promos, (m) => m.Promos), Announcements = page(load.news, (m) => m.default)
+const Assistant = lazy(() => import('./Assistant'))
+/** Nav item -> its page's code, for fetching on hover. */
+const PRELOAD: Record<string, () => Promise<unknown>> = {
+  platform: load.platform, income: load.income, advisor: load.advisor, dashboard: load.dashboard, live: load.live, sos: load.sos,
+  applications: load.drivers, drivers: load.drivers, bookings: load.bookings, reports: load.reports, 'passenger-reviews': load.settings,
+  moderation: load.settings, team: load.team, settings: load.settings, audit: load.settings, business: load.business,
+  merchants: load.business, 'food-orders': load.business, ads: load.ads, riders: load.riders, delivery: load.delivery,
+  billing: load.billing, 'charge-rates': load.rates, 'lazee-promos': load.lazeePromos, wallet: load.wallet, promos: load.promos, 'inbox-news': load.news,
+}
 
 export default function AdminApp() {
   const [staff, setStaff] = useState<Staff | null>(null)
@@ -40,13 +53,13 @@ export default function AdminApp() {
   useEffect(() => {
     if (!auth.get('admin')) return
     api<Staff>('/me', { scope: 'admin' }).then(setStaff).catch(() => auth.clear('admin')).finally(() => setChecking(false))
-    const h = (e: Event) => (e as CustomEvent).detail === 'admin' && setStaff(null)
+    const h = (e: Event) => { if ((e as CustomEvent).detail === 'admin') { forgetChat(); setStaff(null) } }
     window.addEventListener('trisakay:logout', h)
     return () => window.removeEventListener('trisakay:logout', h)
   }, [])
   if (checking) return <LogoLoader tone="console" label="Opening the console" />
   if (!staff) return <Login onDone={setStaff} />
-  return <StaffCtx.Provider value={staff}><Shell onLogout={async () => { await unlinkPush('admin'); api('/auth/logout', { method: 'POST', scope: 'admin' }).catch(() => {}); auth.clear('admin'); setStaff(null); window.history.replaceState(null, '', window.location.pathname.replace(/\/admin\/.*$/, '/admin')) }} /></StaffCtx.Provider>
+  return <StaffCtx.Provider value={staff}><Shell onLogout={async () => { forgetChat(); await unlinkPush('admin'); api('/auth/logout', { method: 'POST', scope: 'admin' }).catch(() => {}); auth.clear('admin'); setStaff(null); window.history.replaceState(null, '', window.location.pathname.replace(/\/admin\/.*$/, '/admin')) }} /></StaffCtx.Provider>
 }
 
 function Login({ onDone }: { onDone: (s: Staff) => void }) {
@@ -75,7 +88,7 @@ function Login({ onDone }: { onDone: (s: Staff) => void }) {
         <BrandLockup tone="night" size={44} title={city.app_name} />
         <p className="mt-4 text-[11px] font-semibold uppercase tracking-eyebrow text-console-mute">{city.name}</p>
         <h1 className="mt-2 text-[26px] font-semibold leading-tight text-white">Admin console</h1>
-        <p className="mt-2 text-sm text-console-mute">For platform administrators, {city.office.short_name} staff, business admins and rider group owners.</p>
+        <p className="mt-2 text-sm text-console-mute">For platform administrators, {city.office.short_name} staff and business admins.</p>
         <form onSubmit={submit} className="mt-8 space-y-4">
           {ticket ? (
             <div><label htmlFor="otp" className="mb-1.5 block text-sm text-console-mute">Code from your authenticator app</label>
@@ -90,7 +103,7 @@ function Login({ onDone }: { onDone: (s: Staff) => void }) {
           {busy && <LogoLoader tone="console" />}
           <p className="text-xs text-console-mute">Authorized personnel only. All access is logged.</p>
         </form>
-        {import.meta.env.DEV && platform.env !== 'production' && <p className="mt-6 border-t border-console-line pt-4 text-xs leading-relaxed text-console-mute">Demo accounts: city.admin@demo.local, ctramo@demo.local, responder@demo.local, business@demo.local (Kaon and ads), pasugo@demo.local (Pasugo rider group owner). Password <span className="font-mono text-console-text">Demo!Pass2026</span></p>}
+        {import.meta.env.DEV && platform.env !== 'production' && <p className="mt-6 border-t border-console-line pt-4 text-xs leading-relaxed text-console-mute">Demo accounts: city.admin@demo.local, ctramo@demo.local, responder@demo.local, business@demo.local (Kaon and ads). Password <span className="font-mono text-console-text">Demo!Pass2026</span></p>}
       </div>
     </main>
   )
@@ -99,12 +112,12 @@ function Login({ onDone }: { onDone: (s: Staff) => void }) {
 
 /**
  * A console page this account may open; any other page sends it to its own home page.
- * This only keeps the screen honest: the API checks the same permission (and the city, group or store) on every request.
+ * This only keeps the screen honest: the API checks the same permission (and the city or store) on every request.
  */
 function Allowed({ page, home, children }: { page: string; home: string; children: React.ReactNode }) {
   const staff = useStaff()
   const item = NAV.find((n) => n.to === page)
-  const ok = item ? can(staff, item.perm) && (page !== 'group' || staff.role === 'group_admin') : false
+  const ok = item ? can(staff, item.perm) : false
   return ok ? <>{children}</> : <Navigate to={home} replace />
 }
 
@@ -122,15 +135,14 @@ function Shell({ onLogout }: { onLogout: () => void }) {
     setOnDuty(next)
     api('/admin/me/duty', { scope: 'admin', body: { on_duty: next } }).catch(() => setOnDuty(!next))
   }
-  // The "My group" pages belong to a rider group owner only.
-  const items = NAV.filter((n) => can(staff, n.perm) && (n.to !== 'group' || staff.role === 'group_admin'))
+  const items = NAV.filter((n) => can(staff, n.perm))
   // Each role lands on its own first page, and can open only the pages in its own menu.
   const home = `/admin/${items[0]?.to ?? 'dashboard'}`
-  // A business-only account (Kaon + ads) has no SOS or duty duties.
-  const business = !can(staff, 'sos.view') && (can(staff, 'commerce.manage') || can(staff, 'group.dashboard'))
-  const groupName = staff.rider_group?.name
+  // A business-only account (Kaon + ads) has no SOS or duty duties; nor does LazeePH staff (riders).
+  const lazee = staff.role === 'lazee_staff'
+  const business = !can(staff, 'sos.view') && (can(staff, 'commerce.manage') || lazee)
   // Which desk this console is for: the tricycle office only for its own staff.
-  const place = groupName ? `${groupName} · Rider group` : staff.role === 'super_admin' ? 'Platform admin' : business ? `${city.app_name} Business` : staff.role === 'city_admin' ? 'City admin' : city.office.short_name
+  const place = staff.role === 'super_admin' ? 'Platform admin' : lazee ? `${city.app_name} staff` : business ? `${city.app_name} Business` : staff.role === 'city_admin' ? 'City admin' : city.office.short_name
   const sos = usePoll<{ total: number; data: any[] }>(can(staff, 'sos.view') ? '/admin/sos?status=open' : null, 5000, 'admin')
   const notes = usePoll<{ notifications: any[]; unread: number }>('/notifications', 15000, 'admin')
 
@@ -166,7 +178,7 @@ function Shell({ onLogout }: { onLogout: () => void }) {
             return (
               <div key={n.to}>
                 {(i === 0 || items[i - 1].group !== n.group) && items.length > 4 && <p className={`mb-1 px-2.5 text-[10.5px] font-semibold uppercase tracking-eyebrow text-console-mute/80 ${i ? 'mt-5' : ''}`}>{n.group}</p>}
-                <NavLink to={`/admin/${n.to}`} onClick={() => setOpen(false)}
+                <NavLink to={`/admin/${n.to}`} onClick={() => setOpen(false)} onMouseEnter={() => PRELOAD[n.to]?.().catch(() => {})} onFocus={() => PRELOAD[n.to]?.().catch(() => {})}
                   className={({ isActive }) => `group relative mb-0.5 flex items-center gap-2.5 rounded-[10px] px-2.5 py-[7px] text-sm transition-colors ${isActive ? 'bg-console-panel2 font-semibold text-white before:absolute before:inset-y-2 before:-left-1 before:w-[3px] before:rounded-full before:bg-emerald-400' : 'text-console-mute hover:bg-console-panel hover:text-white'}`}>
                   <Icon size={17} />
                   <span className="flex-1 truncate">{n.label}</span>
@@ -228,15 +240,18 @@ function Shell({ onLogout }: { onLogout: () => void }) {
             <span className="flex gap-2"><button className="c-btn-primary" onClick={push.enable} disabled={push.busy}>Turn on notifications</button><button className="c-btn-ghost" onClick={push.dismiss}>Not now</button></span>
           </div>
         )}
-        <main className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-8">
+        <main className={`min-h-0 flex-1 overflow-y-auto p-4 lg:p-8 ${can(staff, 'advisor.use') ? 'pb-24 lg:pb-24' : ''}`}>
           <div className="mx-auto w-full max-w-[1440px]">
           <Modal open={security} onClose={() => setSecurity(false)} title="Two-step sign-in" dark><TwoFactorPanel /></Modal>
           <TwoFactorGate>
+          <PageGuard>
+          <Suspense fallback={<Loading />}>
           <Routes>
             {/* Absolute paths: inside this /admin/* route, relative ones resolve against the current URL and can loop. */}
             <Route index element={<Navigate to={home} replace />} />
             <Route path="platform" element={<Allowed page="platform" home={home}><Platform /></Allowed>} />
             <Route path="income" element={<Allowed page="income" home={home}><Income /></Allowed>} />
+            <Route path="advisor" element={<Allowed page="advisor" home={home}><Advisor /></Allowed>} />
             <Route path="dashboard" element={<Allowed page="dashboard" home={home}><Dashboard /></Allowed>} />
             <Route path="live" element={<Allowed page="live" home={home}><LiveMap /></Allowed>} />
             <Route path="sos" element={<Allowed page="sos" home={home}><SosConsole /></Allowed>} />
@@ -254,24 +269,80 @@ function Shell({ onLogout }: { onLogout: () => void }) {
             <Route path="business" element={<Allowed page="business" home={home}><BusinessOverview /></Allowed>} />
             <Route path="riders" element={<Allowed page="riders" home={home}><Riders /></Allowed>} />
             <Route path="delivery" element={<Allowed page="delivery" home={home}><DeliveryAnalytics /></Allowed>} />
-            <Route path="group" element={<Allowed page="group" home={home}><DeliveryAnalytics /></Allowed>} />
-            <Route path="my-riders" element={<Allowed page="my-riders" home={home}><Riders mode="owner" /></Allowed>} />
             <Route path="merchants" element={<Allowed page="merchants" home={home}><Merchants /></Allowed>} />
             <Route path="food-orders" element={<Allowed page="food-orders" home={home}><FoodOrders /></Allowed>} />
             <Route path="ads" element={<Allowed page="ads" home={home}><Ads /></Allowed>} />
             <Route path="promos" element={<Allowed page="promos" home={home}><Promos /></Allowed>} />
             <Route path="billing" element={<Allowed page="billing" home={home}><Billing /></Allowed>} />
             <Route path="charge-rates" element={<Allowed page="charge-rates" home={home}><ChargeRates /></Allowed>} />
-            <Route path="group-income" element={<Allowed page="group-income" home={home}><GroupIncome /></Allowed>} />
-            <Route path="group-billing" element={<Allowed page="group-billing" home={home}><GroupBilling /></Allowed>} />
-            <Route path="group-promos" element={<Allowed page="group-promos" home={home}><GroupPromos /></Allowed>} />
+            <Route path="lazee-promos" element={<Allowed page="lazee-promos" home={home}><LazeePromos /></Allowed>} />
+            <Route path="wallet" element={<Allowed page="wallet" home={home}><Wallet /></Allowed>} />
             <Route path="inbox-news" element={<Allowed page="inbox-news" home={home}><Announcements /></Allowed>} />
             <Route path="*" element={<Navigate to={home} replace />} />
           </Routes>
+          </Suspense>
+          </PageGuard>
           </TwoFactorGate>
           </div>
         </main>
+        <Toasts />
+        {can(staff, 'advisor.use') && <AssistantLauncher />}
       </div>
     </div>
   )
+}
+
+/** The sloth in the corner: the business assistant, on every console page. Its code loads on the first open. */
+function AssistantLauncher() {
+  const [open, setOpen] = useState(false)
+  const [used, setUsed] = useState(false)
+  const onAdvisorPage = /\/admin\/advisor\b/.test(useLocation().pathname)
+  useEffect(() => {
+    const h = () => { setUsed(true); setOpen(true) }
+    window.addEventListener('lazee:assistant', h)
+    return () => window.removeEventListener('lazee:assistant', h)
+  }, [])
+  return (
+    <>
+      {!open && !onAdvisorPage && (
+        <button onClick={() => { setUsed(true); setOpen(true) }} onMouseEnter={() => import('./Assistant')}
+          className="group fixed bottom-5 right-5 z-[60] flex items-center gap-2 rounded-full bg-console-panel py-1.5 pl-1.5 pr-4 text-sm font-semibold text-console-text shadow-[0_10px_30px_-8px_rgba(0,0,0,0.6)] ring-1 ring-brand-500/50 transition-all hover:-translate-y-0.5 hover:ring-brand-400"
+          aria-label="Ask Lazee, the business assistant">
+          <Sloth size={36} rounded="rounded-full" className="sloth-bob" />
+          <span>Ask Lazee</span>
+        </button>
+      )}
+      {used && open && (
+        <Suspense fallback={null}>
+          <div className="fixed inset-0 z-[65] bg-black/40 lg:bg-transparent lg:pointer-events-none" onClick={() => setOpen(false)} aria-hidden />
+          <div className="fixed inset-x-2 bottom-2 top-16 z-[66] flex lg:inset-x-auto lg:right-5 lg:top-auto lg:h-[min(720px,calc(100vh-6rem))] lg:w-[440px]">
+            <Assistant onClose={() => setOpen(false)} />
+          </div>
+        </Suspense>
+      )}
+    </>
+  )
+}
+
+/** The assistant's chat belongs to the admin who wrote it: gone when they sign out (this tab may be shared). */
+function forgetChat() {
+  try { sessionStorage.removeItem('lazee.assistant') } catch { /* ignore */ }
+  window.dispatchEvent(new Event('lazee:signed-out'))
+}
+
+/** A page that failed to load or crashed shows a way out instead of a blank console. Resets on the next page. */
+class PageGuard extends Component<{ children: ReactNode }, { failed: string | null }> {
+  state = { failed: null as string | null }
+  static getDerivedStateFromError() { return { failed: window.location.pathname } }
+  componentDidCatch(e: unknown) { console.error(e) }
+  render() {
+    if (this.state.failed && this.state.failed === window.location.pathname) return (
+      <div className="c-panel mx-auto mt-10 max-w-md p-6 text-center">
+        <p className="font-semibold text-white">This page didn't load.</p>
+        <p className="mt-1 text-sm text-console-mute">The connection dropped, or a new version just went live.</p>
+        <button className="c-btn-primary mt-4" onClick={() => window.location.reload()}>Reload the page</button>
+      </div>
+    )
+    return this.props.children
+  }
 }

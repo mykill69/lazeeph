@@ -100,6 +100,40 @@ export const ArtDeals = ({ size, className }: P) => (
   </svg>
 )
 
+/** More: four rounded tiles - a deal tag, a hotline dot and two plain tiles. */
+export const ArtMore = ({ size, className }: P) => (
+  <svg {...svg(size, className)}>
+    <rect x="7" y="7" width="15" height="15" rx="4.5" fill={C.yellow} />
+    <path d="M11.5 17.5l6-6" stroke={C.ink} strokeWidth="1.8" strokeLinecap="round" /><circle cx="12.5" cy="12.5" r="1.5" fill={C.ink} /><circle cx="16.5" cy="16.5" r="1.5" fill={C.ink} />
+    <rect x="26" y="7" width="15" height="15" rx="4.5" fill={C.green} />
+    <circle cx="33.5" cy="14.5" r="3" fill={C.white} />
+    <rect x="7" y="26" width="15" height="15" rx="4.5" fill={C.kraft} />
+    <rect x="26" y="26" width="15" height="15" rx="4.5" fill={C.ink} />
+    <path d="M30 33.5h7M33.5 30v7" stroke={C.white} strokeWidth="2" strokeLinecap="round" />
+  </svg>
+)
+
+/** Wallet: a kraft wallet with a card peeking out and a clasp. */
+/** Support LazeePH: a heart held in an open hand, with a coin. */
+export const ArtSupport = ({ size, className }: P) => (
+  <svg {...svg(size, className)}>
+    <path d="M24 30c-7-4.6-11-8.6-11-13a6 6 0 0111-3.3A6 6 0 0135 17c0 4.4-4 8.4-11 13z" fill={C.red} />
+    <path d="M6 33c4-1.5 7-1 10 .5l6 2.5h8a2.5 2.5 0 010 5H19" stroke={C.ink} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M6 43h8l10 1 14-6a2.6 2.6 0 00-2-4.8L30 36" stroke={C.ink} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="38" cy="10" r="5" fill={C.yellow} /><path d="M38 7.5v5" stroke={C.kraftDark} strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+)
+
+export const ArtWallet = ({ size, className }: P) => (
+  <svg {...svg(size, className)}>
+    <rect x="12" y="9" width="24" height="14" rx="3" transform="rotate(-10 24 16)" fill={C.yellow} />
+    <rect x="6" y="15" width="36" height="25" rx="5" fill={C.green} />
+    <path d="M6 21h36" stroke={C.terra} strokeWidth="2" />
+    <rect x="28" y="24" width="14" height="9" rx="4.5" fill={C.ink} />
+    <circle cx="33" cy="28.5" r="2" fill={C.yellow} />
+  </svg>
+)
+
 /** Hotlines: a handset with an alert light. */
 export const ArtHotline = ({ size, className }: P) => (
   <svg {...svg(size, className)}>
@@ -107,6 +141,19 @@ export const ArtHotline = ({ size, className }: P) => (
     <path d="M35 3V1M42 5l1.5-1.5M28 5l-1.5-1.5" stroke={C.red} strokeWidth="1.8" strokeLinecap="round" />
     <path d="M13 13c1.5-1.5 4-1.3 5.2.4l2.6 3.8c.9 1.3.7 3-.4 4.1l-2 2a19 19 0 008.3 8.3l2-2c1.1-1.1 2.8-1.3 4.1-.4l3.8 2.6c1.7 1.2 1.9 3.7.4 5.2l-2 2c-2 2-5 2.4-7.5 1.2A38 38 0 0110 25.5C8.8 23 9.2 20 11.2 18L13 13z" fill={C.green} />
     <path d="M14.5 16.5l2.5 3.6" stroke={C.mint} strokeWidth="2" strokeLinecap="round" />
+  </svg>
+)
+
+/** iLista: a clipboard list with two items ticked and a small bell for reminders. */
+export const ArtIlista = ({ size, className }: P) => (
+  <svg {...svg(size, className)}>
+    <rect x="9" y="8" width="26" height="33" rx="3" fill={C.cream} />
+    <rect x="9" y="8" width="26" height="33" rx="3" stroke={C.ink} strokeWidth="2" />
+    <rect x="16" y="5" width="12" height="6" rx="2" fill={C.green} />
+    <path d="M14 18l2 2 3.5-4M14 26l2 2 3.5-4" stroke={C.green} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M22.5 18h7M22.5 26h7M14 33.5h15.5" stroke={C.ink} strokeWidth="2" strokeLinecap="round" />
+    <path d="M37 27a5 5 0 0110 0v4l1.5 2.5h-13L37 31v-4z" fill={C.yellow} />
+    <path d="M40.5 36a1.8 1.8 0 003 0" stroke={C.ink} strokeWidth="1.8" strokeLinecap="round" />
   </svg>
 )
 

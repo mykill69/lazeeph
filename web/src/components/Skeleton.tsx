@@ -16,7 +16,7 @@ export function StoreRowsSkeleton({ rows = 5 }: { rows?: number }) {
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="glass flex gap-3 rounded-2xl p-3">
           <Bar className="h-[92px] w-[92px] shrink-0 rounded-xl" />
-          <div className="flex-1 space-y-2.5 py-1">
+          <div className="flex-1 space-y-2 py-1">
             <Bar className="h-4 w-3/5" /><Bar className="h-3 w-2/5" /><Bar className="h-3 w-4/5" />
             <Bar className="mt-3 h-5 w-20 rounded-full" />
           </div>
@@ -31,7 +31,7 @@ export function ListSkeleton({ rows = 6 }: { rows?: number }) {
   return (
     <Wrap className="glass divide-y divide-white/70 overflow-hidden rounded-2xl">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex items-center gap-3 px-4 py-3.5">
+        <div key={i} className="flex items-center gap-3 px-4 py-4">
           <Bar className="h-11 w-11 shrink-0 rounded-full" />
           <div className="flex-1 space-y-2"><Bar className="h-3.5 w-1/2" /><Bar className="h-3 w-3/4" /></div>
           <Bar className="h-4 w-12" />
@@ -48,7 +48,7 @@ export function StoreCardsSkeleton({ cards = 3 }: { cards?: number }) {
       {Array.from({ length: cards }, (_, i) => (
         <div key={i} className="glass w-[150px] shrink-0 rounded-2xl p-2">
           <Bar className="aspect-[4/3] w-full rounded-xl" />
-          <Bar className="mt-2.5 h-3.5 w-4/5" /><Bar className="mt-2 h-3 w-1/2" />
+          <Bar className="mt-2 h-3.5 w-4/5" /><Bar className="mt-2 h-3 w-1/2" />
         </div>
       ))}
     </Wrap>
@@ -60,12 +60,12 @@ export function StorePageSkeleton() {
   return (
     <Wrap label="Loading the store" className="skel-stage h-full overflow-hidden">
       <Bar className="h-48 w-full rounded-none" />
-      <div className="glass relative -mt-6 mx-4 space-y-2.5 rounded-2xl p-4"><Bar className="h-5 w-3/5" /><Bar className="h-3 w-2/5" /><Bar className="h-3 w-4/5" /></div>
+      <div className="glass relative -mt-6 mx-4 space-y-2 rounded-2xl p-4"><Bar className="h-5 w-3/5" /><Bar className="h-3 w-2/5" /><Bar className="h-3 w-4/5" /></div>
       <div className="space-y-3 p-4">
         <Bar className="h-4 w-24" />
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className="glass flex gap-3 rounded-2xl p-3">
-            <div className="flex-1 space-y-2.5"><Bar className="h-4 w-1/2" /><Bar className="h-3 w-4/5" /><Bar className="h-4 w-16" /></div>
+            <div className="flex-1 space-y-2"><Bar className="h-4 w-1/2" /><Bar className="h-3 w-4/5" /><Bar className="h-4 w-16" /></div>
             <Bar className="h-[88px] w-[88px] rounded-xl" />
           </div>
         ))}
@@ -79,7 +79,7 @@ export function DetailSkeleton() {
   return (
     <Wrap className="skel-stage flex h-full flex-col overflow-hidden">
       <Bar className="h-[42%] w-full rounded-none" />
-      <div className="glass -mt-5 flex-1 space-y-3 rounded-t-3xl p-5">
+      <div className="glass -mt-6 flex-1 space-y-3 rounded-t-3xl p-6">
         <Bar className="mx-auto h-1.5 w-10 rounded-full" />
         <Bar className="h-5 w-1/2" /><Bar className="h-3.5 w-3/4" />
         <div className="flex items-center gap-3 pt-2"><Bar className="h-12 w-12 rounded-full" /><div className="flex-1 space-y-2"><Bar className="h-3.5 w-2/5" /><Bar className="h-3 w-1/3" /></div></div>
@@ -91,13 +91,13 @@ export function DetailSkeleton() {
 
 function ConsoleBody({ header = true }: { header?: boolean }) {
   return <>
-    {header && <div className="mb-5 flex items-center gap-3"><Bar className="h-6 w-48" /><span className="flex-1" /><Bar className="h-9 w-28 rounded-[10px]" /></div>}
+    {header && <div className="mb-6 flex items-center gap-3"><Bar className="h-6 w-48" /><span className="flex-1" /><Bar className="h-9 w-28 rounded-[10px]" /></div>}
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
       {Array.from({ length: 4 }, (_, i) => <div key={i} className="glass space-y-3 rounded-2xl p-4"><Bar className="h-3 w-1/2" /><Bar className="h-7 w-2/3" /><Bar className="h-2.5 w-1/3" /></div>)}
     </div>
-    <div className="glass mt-5 overflow-hidden rounded-2xl">
+    <div className="glass mt-6 overflow-hidden rounded-2xl">
       <div className="flex gap-4 border-b border-white/5 px-4 py-3">{Array.from({ length: 4 }, (_, i) => <Bar key={i} className="h-3 flex-1" />)}</div>
-      {Array.from({ length: 6 }, (_, i) => <div key={i} className="flex items-center gap-4 border-b border-white/5 px-4 py-3.5 last:border-0"><Bar className="h-8 w-8 rounded-full" /><Bar className="h-3.5 flex-1" /><Bar className="h-3.5 flex-1" /><Bar className="h-5 w-16 rounded-full" /></div>)}
+      {Array.from({ length: 6 }, (_, i) => <div key={i} className="flex items-center gap-4 border-b border-white/5 px-4 py-4 last:border-0"><Bar className="h-8 w-8 rounded-full" /><Bar className="h-3.5 flex-1" /><Bar className="h-3.5 flex-1" /><Bar className="h-5 w-16 rounded-full" /></div>)}
     </div>
   </>
 }

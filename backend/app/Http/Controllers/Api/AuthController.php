@@ -28,14 +28,14 @@ class AuthController extends Controller
                 \Illuminate\Support\Facades\Hash::make($phone);   // same work as issuing a code, so the timing doesn't tell either
                 // Same response shape either way to avoid confirming which numbers are drivers.
                 // Only on a developer's own computer (APP_ENV=local) does it say so, to help testing; never live.
-                return response()->json(['message' => 'If this number belongs to a registered '.($request->role === 'driver' ? 'accredited driver' : 'store').', a code was sent.', 'sent' => true]
+                return response()->json(['message' => 'If this number belongs to a registered '.($request->role === 'driver' ? 'verified driver' : 'store').', a code was sent.', 'sent' => true]
                     + (OtpService::devMode() ? ['dev_hint' => 'This number is not a registered '.($request->role === 'driver' ? 'tricycle driver' : 'store owner').', so no code was sent. See DEMO-ACCOUNTS.md for the demo numbers.'] : []));
             }
         }
 
         $code = $otp->issue($phone, in_array($request->role, ['driver', 'merchant'], true));
         return response()->json(['message' => in_array($request->role, ['driver', 'merchant'], true)
-                ? 'If this number belongs to a registered '.($request->role === 'driver' ? 'accredited driver' : 'store').', a code was sent.' : 'Verification code sent.', 'sent' => true]
+                ? 'If this number belongs to a registered '.($request->role === 'driver' ? 'verified driver' : 'store').', a code was sent.' : 'Verification code sent.', 'sent' => true]
             + (OtpService::devMode() ? ['dev_code' => $code] : []));
     }
 
@@ -80,12 +80,12 @@ class AuthController extends Controller
         if ($data['role'] === 'driver') {
             if (! $user || $user->role !== 'driver') {
                 Audit::login($user, $phone, 'otp', false, 'not_driver');
-                throw ValidationException::withMessages(['phone' => 'This number is not linked to an accredited driver. Apply through the city office first.']);
+                throw ValidationException::withMessages(['phone' => 'This number is not linked to a verified driver. Apply as a driver first.']);
             }
         } elseif ($data['role'] === 'merchant') {
             if (! $user || $user->role !== 'merchant') {
                 Audit::login($user, $phone, 'otp', false, 'not_merchant');
-                throw ValidationException::withMessages(['phone' => 'This number is not linked to a store. Ask the city business office to register your store.']);
+                throw ValidationException::withMessages(['phone' => 'This number is not linked to a store. Ask LazeePH to register your store.']);
             }
         } else {
             // Passengers and delivery riders sign themselves up. A rider still needs Business-admin approval before seeing any job.
@@ -105,7 +105,7 @@ class AuthController extends Controller
 
         if ($user->status !== 'active') {
             Audit::login($user, $phone, 'otp', false, 'suspended');
-            throw ValidationException::withMessages(['phone' => 'This account is suspended. Contact the city office.']);
+            throw ValidationException::withMessages(['phone' => 'This account is suspended. Contact LazeePH support.']);
         }
 
         if ($link) $social->attach($user, $link);
@@ -191,7 +191,7 @@ class AuthController extends Controller
         }
         if ($user->role !== 'passenger' || $user->status !== 'active') {
             Audit::login($user, "{$provider}:".$user->id, $provider, false, $user->status !== 'active' ? 'suspended' : 'not_passenger');
-            throw ValidationException::withMessages(['credential' => $user->status !== 'active' ? 'This account is suspended. Contact the city office.' : 'Sign in with your mobile number.']);
+            throw ValidationException::withMessages(['credential' => $user->status !== 'active' ? 'This account is suspended. Contact LazeePH support.' : 'Sign in with your mobile number.']);
         }
         $user->update(['last_login_at' => now()]);
         Audit::login($user, "{$provider}:".$user->id, $provider, true);
@@ -221,7 +221,7 @@ class AuthController extends Controller
     /**
      * Delete my account (App Store 5.1.1(v), Google Play account deletion, Data Privacy Act).
      * Personal details are erased and sign-in stops at once. Trip and order records stay, without the person's
-     * name or number, because the city and the riders' groups must keep transaction records.
+     * name or number, because the city and LazeePH must keep transaction records.
      */
     public function deleteAccount(Request $request)
     {
@@ -245,6 +245,8 @@ class AuthController extends Controller
             \App\Models\TrustedContact::where('user_id', $user->id)->orWhere('contact_id', $user->id)->delete();
             \App\Models\PushSubscription::where('user_id', $user->id)->delete();
             DeviceToken::where('user_id', $user->id)->delete();
+            \App\Support\SecureFile::delete($user->avatar_path);   // their profile picture
+            \App\Services\Ilista\Wipe::user($user->id);   // their organizer: tasks, lists, notes, money, reminders
             if ($user->role === 'driver' && $user->driver) {
                 // The ID-card photo goes; the accreditation record (plate, franchise) stays with the city office.
                 \App\Support\SecureFile::delete($user->driver->photo_path);
@@ -256,7 +258,7 @@ class AuthController extends Controller
                 'name' => 'Deleted user', 'first_name' => null, 'middle_initial' => null, 'last_name' => null,
                 'phone' => null, 'email' => null, 'email_verified_at' => null, 'password' => null,
                 'google_sub' => null, 'google_linked_at' => null, 'apple_sub' => null, 'apple_linked_at' => null, 'facebook_sub' => null, 'facebook_linked_at' => null,
-                'birthdate' => null, 'emergency_contact' => null, 'saved_places' => null, 'marketing_opt_in' => false,
+                'avatar_path' => null, 'avatar_at' => null, 'birthdate' => null, 'emergency_contact' => null, 'saved_places' => null, 'marketing_opt_in' => false,
                 'status' => 'deleted',
             ])->save();
         });
@@ -333,7 +335,8 @@ class AuthController extends Controller
         ]);
         $first = $user->terms_accepted_at === null;
         // Changing the email drops its verification; only a Google-confirmed email counts as verified.
-        $email = isset($d['email']) ? mb_strtolower(trim($d['email'])) : $user->email;
+        // After the first time, the email changes only through the change-email flow (it tells the old address).
+        $email = $first && isset($d['email']) ? mb_strtolower(trim($d['email'])) : $user->email;
         $user->update(self::nameFields($d) + [
             'email' => $email, 'email_verified_at' => $email === $user->email ? $user->email_verified_at : null, 'birthdate' => $d['birthdate'],
             'emergency_contact' => isset($d['emergency_contact']) ? \Illuminate\Support\Arr::only($d['emergency_contact'], ['name', 'phone']) : $user->emergency_contact,
@@ -344,7 +347,7 @@ class AuthController extends Controller
         if ($user->email && ! $user->email_verified_at && $user->wasChanged('email')) \App\Services\EmailVerification::send($user);
         if ($first) {
             $notifier->notify($user, 'account.welcome', 'Welcome to '.config('trike.platform_name').', '.trim($d['first_name']).'!',
-                'Book a ride, order food, send a parcel, or ask a rider to buy things for you. Deals from stores near you and news from the city will show up here.');
+                'Book a ride, order food, send a parcel, or ask a rider to buy things for you. Deals from stores near you and news from LazeePH will show up here.');
         }
         return $this->userPayload($user->fresh());
     }
@@ -380,7 +383,10 @@ class AuthController extends Controller
     public function registerDevice(Request $request)
     {
         $d = $request->validate(['token' => 'required|string|max:255', 'platform' => 'required|in:android,ios,web']);
-        DeviceToken::updateOrCreate(['token' => $d['token']], ['user_id' => $request->user()->id, 'platform' => $d['platform']]);
+        // Keyed by token: a phone that signs in to another account stops getting the old account's notifications.
+        DeviceToken::updateOrCreate(['token' => $d['token']], ['user_id' => $request->user()->id, 'platform' => $d['platform']])->touch();
+        // Keep the newest 5 phones per account, so one account can't multiply every notification.
+        DeviceToken::where('user_id', $request->user()->id)->orderByDesc('updated_at')->orderByDesc('id')->skip(5)->take(100)->get()->each->delete();
         return response()->noContent();
     }
 
@@ -390,6 +396,9 @@ class AuthController extends Controller
         return [
             'id' => $user->id, 'name' => $user->name, 'phone' => $user->phone, 'email' => $user->email,
             'role' => $user->role, 'is_guest' => $user->is_guest,
+            // Profile picture version (null = none): load it from GET /me/avatar?v=<this>.
+            // Changes with every upload (each photo is a new random file), even two in the same second.
+            'avatar' => $user->avatar_path ? crc32($user->avatar_path) : null,
             'city' => $user->city ? ['id' => $user->city->id, 'slug' => $user->city->slug, 'name' => $user->city->name] : null,
             'permissions' => $user->permissions(),
             'emergency_contact' => $user->emergency_contact,
@@ -402,7 +411,6 @@ class AuthController extends Controller
             'email_verified' => (bool) ($user->email && $user->email_verified_at),
             // Passengers finish their account once: name in parts, birthdate, and consent to the Terms and Privacy Notice.
             'profile_complete' => $user->role !== 'passenger' || (filled($user->first_name) && filled($user->last_name) && $user->birthdate && $user->terms_accepted_at),
-        ] + ($user->isStaff() ? ['on_duty' => (bool) $user->on_duty, 'badge_no' => $user->badge_no, 'post_name' => $user->post_name] : [])
-          + ($user->role === 'group_admin' && ($g = \App\Models\RiderGroup::find($user->rider_group_id)) ? ['rider_group' => ['id' => $g->id, 'name' => $g->name, 'color' => $g->color]] : []);
+        ] + ($user->isStaff() ? ['on_duty' => (bool) $user->on_duty, 'badge_no' => $user->badge_no, 'post_name' => $user->post_name] : []);
     }
 }

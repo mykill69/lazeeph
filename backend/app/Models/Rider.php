@@ -56,7 +56,6 @@ class Rider extends Model
     }
 
     public function user() { return $this->belongsTo(User::class); }
-    public function group() { return $this->belongsTo(RiderGroup::class, 'rider_group_id'); }
 
     public function isActive(): bool { return $this->status === 'active' && $this->user?->status === 'active'; }
 
@@ -164,7 +163,7 @@ class Rider extends Model
 
     public function publicCard(): array
     {
-        return ['name' => $this->user?->name, 'code' => $this->rider_code, 'group' => $this->group?->name, 'group_color' => $this->group?->color,
+        return ['name' => $this->user?->name, 'code' => $this->rider_code,
             'vehicle' => self::VEHICLES[$this->vehicle_type] ?? $this->vehicle_type, 'plate_no' => $this->plate_no,
             'rating_avg' => round($this->rating_avg, 1), 'rating_count' => $this->rating_count, 'jobs_count' => $this->jobs_count];
     }

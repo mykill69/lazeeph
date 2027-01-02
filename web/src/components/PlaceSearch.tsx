@@ -3,6 +3,7 @@ import { api } from '../lib/api'
 import { useConfig } from '../lib/config'
 import { IconBack, IconPin, IconSearch } from './icons'
 import { Spinner } from './ui'
+import { useBackClose } from '../lib/back'
 
 export type Found = { name: string; address: string; lat: number; lng: number }
 
@@ -31,7 +32,7 @@ export function ResultList({ res, onPick, compact }: { res: Found[]; onPick: (r:
   return (
     <ul className={compact ? 'max-h-52 divide-y divide-line overflow-y-auto rounded-xl border border-line' : 'divide-y divide-line'}>
       {res.map((r, i) => (
-        <li key={i}><button className={`flex w-full items-center gap-3.5 text-left hover:bg-paper ${compact ? 'px-3.5 py-2.5' : 'px-4 py-3.5'}`} onClick={() => onPick(r)}>
+        <li key={i}><button className={`flex w-full items-center gap-4 text-left hover:bg-paper ${compact ? 'px-4 py-2.5' : 'px-4 py-4'}`} onClick={() => onPick(r)}>
           {!compact && <span className="icon-tile bg-paper text-ink-2"><IconPin size={20} /></span>}
           <span className="min-w-0"><span className="block truncate font-semibold">{r.name}</span><span className="block truncate text-sm text-ink-3">{r.address}</span></span>
         </button></li>
@@ -48,6 +49,7 @@ export function PlaceSearchModal({ open, onClose, onPick, label = 'Search destin
   const [q, setQ] = useState('')
   const { res, loading, msg } = usePlaceSearch(q)
   useEffect(() => { if (!open) setQ('') }, [open])
+  useBackClose(open, onClose)
   if (!open) return null
   return (
     <div className="sheet-up fixed inset-0 z-40 flex flex-col bg-white" role="dialog" aria-modal="true" aria-label={label}>
@@ -56,7 +58,7 @@ export function PlaceSearchModal({ open, onClose, onPick, label = 'Search destin
         <label htmlFor="place-q" className="sr-only">{label}</label>
         <div className="relative flex-1">
           <IconSearch size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-3" />
-          <input id="place-q" autoFocus className="field border-transparent bg-paper pl-11 focus:bg-white" placeholder={`Search a place in ${city.name}`} value={q} onChange={(e) => setQ(e.target.value)} />
+          <input id="place-q" autoFocus className="field border-transparent bg-paper pl-11 focus:bg-white" placeholder={label === 'Search destination' ? `Search a place in ${city.name}` : `${label}: search ${city.name}`} value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         {q && <button className="shrink-0 px-2 py-2 text-sm font-semibold text-ink-3 hover:text-ink" onClick={() => setQ('')}>Clear</button>}
       </div>
@@ -74,7 +76,7 @@ export function PlaceSearchModal({ open, onClose, onPick, label = 'Search destin
 /** A shortcut row for PlaceSearchModal's children. */
 export function SearchShortcut({ icon, title, sub, onClick, disabled }: { icon: React.ReactNode; title: string; sub?: string; onClick: () => void; disabled?: boolean }) {
   return (
-    <button className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left hover:bg-paper disabled:opacity-50" onClick={onClick} disabled={disabled}>
+    <button className="flex w-full items-center gap-4 px-4 py-4 text-left hover:bg-paper disabled:opacity-50" onClick={onClick} disabled={disabled}>
       <span className="icon-tile bg-brand-50 text-brand-700">{icon}</span>
       <span className="min-w-0"><span className="block font-semibold">{title}</span>{sub && <span className="block truncate text-sm text-ink-3">{sub}</span>}</span>
     </button>

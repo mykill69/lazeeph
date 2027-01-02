@@ -40,6 +40,8 @@ class PabakalListService
             'key' => $x['key'] ?? 's'.($i + 1), 'name' => $x['name'], 'address' => $x['address'] ?? null,
             'lat' => (float) $x['lat'], 'lng' => (float) $x['lng'], 'items' => $x['items'] ?? null,
             'status' => $x['status'] ?? 'ok', 'added_by' => $x['added_by'] ?? 'customer',
+            // The store fee agreed when this store was added: a later price change never re-prices it (null: older orders).
+            'fee' => isset($x['fee']) ? (float) $x['fee'] : null,
         ], $o->extra_stores ?? [], array_keys($o->extra_stores ?? [])));
     }
 
@@ -115,7 +117,7 @@ class PabakalListService
             $byName = fn ($list) => array_column($list, 'name', 'key');
             foreach (array_diff_key($byName($new), $byName($old)) as $k => $name) {
                 $pending = collect($new)->firstWhere('key', $k)['status'] === 'pending';
-                $parts[] = "Added store {$name}".($pending ? ' (+₱'.number_format(self::storeFee($o)).' if you OK it)' : '');
+                $parts[] = "Added store {$name}".($pending ? ' (+₱'.number_format(self::feeOf($o, collect($new)->firstWhere('key', $k)), 2).' if you OK it)' : '');
             }
             foreach (array_diff_key($byName($old), $byName($new)) as $name) $parts[] = "Removed store {$name}";
             $o->forceFill(['request_text' => $text, 'extra_stores' => $new ?: null, 'list_version' => $o->list_version + 1, 'list_lock_by' => null, 'list_lock_until' => null]);
@@ -135,7 +137,7 @@ class PabakalListService
         $o = $this->decide($order, $user, $key, function (FoodOrder $o, array $stores, int $i) {
             $stores[$i]['status'] = 'ok';
             $o->extra_stores = $stores;
-            return 'OK\'d store '.$stores[$i]['name'].' (+₱'.number_format(self::storeFee($o)).')';
+            return 'OK\'d store '.$stores[$i]['name'].' (+₱'.number_format(self::feeOf($o, $stores[$i]), 2).')';
         });
         return $o;
     }
@@ -193,7 +195,7 @@ class PabakalListService
             $out[] = ['key' => 's'.bin2hex(random_bytes(4)), 'name' => mb_substr(strip_tags($x['name']), 0, 120),
                 'address' => isset($x['address']) ? mb_substr(strip_tags($x['address']), 0, 200) : null,
                 'lat' => (float) $x['lat'], 'lng' => (float) $x['lng'], 'items' => $items,
-                'status' => $isCustomer ? 'ok' : 'pending', 'added_by' => $isCustomer ? 'customer' : 'rider'];
+                'status' => $isCustomer ? 'ok' : 'pending', 'added_by' => $isCustomer ? 'customer' : 'rider', 'fee' => self::storeFee($o)];
         }
         $max = (int) ($city->setting('food.pabakal')['max_stores'] ?? 1);
         if (count($out) + 1 > $max) throw new DomainException("One Pabakal can cover up to {$max} stores.", 'too_many_stores');
@@ -205,16 +207,30 @@ class PabakalListService
         return (float) ($o->city?->setting('food.pabakal')['extra_store_fee'] ?? 0);
     }
 
-    /** extra_store_fee = fee × stores the customer agreed to; the delivery fee and total move by the same amount. */
+    /** A store's fee: the one agreed when it was added, or today's for orders from before fees were saved per store. */
+    private static function feeOf(FoodOrder $o, array $store): float
+    {
+        return isset($store['fee']) ? (float) $store['fee'] : self::storeFee($o);
+    }
+
+    /** extra_store_fee = the fees of the stores the customer agreed to; the delivery fee and total move by the same amount. */
     private function applyFee(FoodOrder $o): void
     {
-        $ok = count(array_filter(self::stores($o), fn ($x) => $x['status'] === 'ok'));
-        $new = round(self::storeFee($o) * $ok, 2);
+        $ok = array_filter(self::stores($o), fn ($x) => $x['status'] === 'ok');
+        $new = round(array_sum(array_map(fn ($x) => self::feeOf($o, $x), $ok)), 2);
         $delta = round($new - (float) $o->extra_store_fee, 2);
         if ($delta == 0) return;
         $o->extra_store_fee = $new;
         $o->delivery_fee = round((float) $o->delivery_fee + $delta, 2);
         $o->total = round((float) $o->total + $delta, 2);
+        // A promo on the delivery fee never covers more than the fee: when a store is removed, the discount shrinks
+        // with it (the customer's total goes up by the same amount, back to at most the goods).
+        $over = round((float) $o->discount - (float) $o->delivery_fee, 2);
+        if ($o->promo_id && $over > 0) {
+            $o->discount = round((float) $o->discount - $over, 2);
+            $o->total = round((float) $o->total + $over, 2);
+            app(PromoService::class)->shrink($o, $over);
+        }
     }
 
     /** Every store's lines: [store name => [lines]]. */

@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\PublicController;
 use App\Http\Controllers\Api\PushController;
 use App\Http\Controllers\Api\SosController;
 use App\Http\Controllers\Api\TripInteractionController as Trip;
+use App\Http\Controllers\Api\Ilista;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -58,17 +59,21 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['auth:sanctum', 'role:passenger,driver,merchant,rider,staff'])->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::patch('me', [AuthController::class, 'updateProfile']);
+        // My profile picture (encrypted; only I can load it).
+        Route::get('me/avatar', [\App\Http\Controllers\Api\AvatarController::class, 'show'])->middleware('throttle:60,1');
+        Route::post('me/avatar', [\App\Http\Controllers\Api\AvatarController::class, 'store'])->middleware('throttle:booking');
+        Route::delete('me/avatar', [\App\Http\Controllers\Api\AvatarController::class, 'destroy'])->middleware('throttle:booking');
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('realtime/ticket', [AuthController::class, 'realtimeTicket'])->middleware('throttle:60,1');
         Route::post('auth/quick/enable', [\App\Http\Controllers\Api\QuickLoginController::class, 'enable'])->middleware('throttle:otp-verify');
         Route::delete('auth/quick', [\App\Http\Controllers\Api\QuickLoginController::class, 'disable']);
-        Route::post('devices', [AuthController::class, 'registerDevice']);
+        Route::post('devices', [AuthController::class, 'registerDevice'])->middleware('throttle:booking');
         Route::delete('devices', [AuthController::class, 'unregisterDevice']);
         // Delete my account (App Store and Google Play require it in the app).
         Route::delete('me', [AuthController::class, 'deleteAccount'])->middleware('throttle:otp-verify');
         Route::get('notifications', [Trip::class, 'notifications']);
         Route::post('notifications/read', [Trip::class, 'readNotifications']);
-        Route::post('push/subscriptions', [PushController::class, 'subscribe']);
+        Route::post('push/subscriptions', [PushController::class, 'subscribe'])->middleware('throttle:booking');
         Route::delete('push/subscriptions', [PushController::class, 'unsubscribe']);
         Route::post('push/test', [PushController::class, 'test'])->middleware('throttle:booking');
     });
@@ -78,7 +83,7 @@ Route::prefix('v1')->group(function () {
         Route::get('bookings/{booking}/messages', [Trip::class, 'messages']);
         Route::post('bookings/{booking}/messages', [Trip::class, 'sendMessage'])->middleware('throttle:booking');
         Route::post('bookings/{booking}/rating', [Trip::class, 'rate']);
-        Route::post('safety-reports', [Trip::class, 'report'])->middleware('throttle:booking');
+        Route::post('safety-reports', [Trip::class, 'report'])->middleware('throttle:reports');
     });
 
     // ---------- Passenger ----------
@@ -87,6 +92,9 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['auth:sanctum', 'role:passenger'])->post('me/email/verify', [\App\Http\Controllers\Api\EmailVerificationController::class, 'send'])->middleware('throttle:otp-verify');
 
     Route::middleware(['auth:sanctum', 'role:passenger', 'app:passenger'])->prefix('passenger')->group(function () {
+        // E-wallet: built but hidden from passengers (trike.wallet.passengers_visible) and not live yet.
+        Route::get('wallet', [\App\Http\Controllers\Api\WalletController::class, 'passenger']);
+        Route::post('wallet/cash-in', [\App\Http\Controllers\Api\WalletController::class, 'passengerCashIn'])->middleware('throttle:booking');
         // Inbox: personal updates, deals near you, city news
         Route::get('inbox', [\App\Http\Controllers\Api\InboxController::class, 'index']);
         Route::get('inbox/unread', [\App\Http\Controllers\Api\InboxController::class, 'unread']);
@@ -98,6 +106,7 @@ Route::prefix('v1')->group(function () {
         Route::post('bookings', [PassengerController::class, 'store'])->middleware('throttle:booking');
         Route::get('bookings/{booking}', [PassengerController::class, 'show']);
         Route::post('bookings/{booking}/cancel', [PassengerController::class, 'cancel']);
+        Route::post('bookings/{booking}/pickup-fee', [PassengerController::class, 'pickupFee'])->middleware('throttle:booking');
         Route::post('bookings/{booking}/location', [PassengerController::class, 'location'])->middleware('throttle:location');
 
         // Share my ride: trusted contacts (registered users who accept) follow the trips the passenger picks.
@@ -124,7 +133,6 @@ Route::prefix('v1')->group(function () {
             Route::post('pabakal/quote', [FoodController::class, 'pabakalQuote'])->middleware('throttle:booking');
             Route::post('pabakal', [FoodController::class, 'storePabakal'])->middleware('throttle:booking');
             Route::get('pabakal/riders', [FoodController::class, 'pabakalRiders']);
-            Route::post('orders/{order}/open-to-all', [FoodController::class, 'openToAll']);
             Route::get('orders/{order}/messages', [OrderChatController::class, 'index']);
             Route::post('orders/{order}/messages', [OrderChatController::class, 'store'])->middleware('throttle:booking');
             Route::get('orders/{order}/receipt', [OrderChatController::class, 'receipt']);
@@ -136,12 +144,15 @@ Route::prefix('v1')->group(function () {
             Route::post('orders/{order}/stores/{key}', [PabakalListController::class, 'store'])->where('key', 's[0-9a-f]{1,8}')->middleware('throttle:booking');
             Route::get('orders/{order}/prescription', [OrderChatController::class, 'prescription']);
             Route::post('orders/{order}/received', [FoodController::class, 'confirmReceived']);
+            Route::post('orders/{order}/budget', [FoodController::class, 'raiseBudget'])->middleware('throttle:booking');
             // Padala (parcels) and pharmacy prescriptions
             Route::post('padala/quote', [FoodController::class, 'padalaQuote'])->middleware('throttle:promo');
             Route::post('padala', [FoodController::class, 'storePadala'])->middleware('throttle:booking');
             Route::post('prescriptions', [FoodController::class, 'uploadPrescription'])->middleware('throttle:booking');
             // Promos: checking codes is throttled so they can't be guessed by brute force.
             Route::post('promos/check', [FoodController::class, 'checkPromo'])->middleware('throttle:promo');
+            Route::post('promos/auto', [FoodController::class, 'autoPromo'])->middleware('throttle:promo-auto');
+            Route::post('promos/available', [FoodController::class, 'availablePromos'])->middleware('throttle:promo-auto');
             Route::get('vouchers', [FoodController::class, 'vouchers']);
         });
 
@@ -150,6 +161,57 @@ Route::prefix('v1')->group(function () {
             Route::get('sos/{sos}', [SosController::class, 'show']);
             Route::post('sos/{sos}/location', [SosController::class, 'location']);
             Route::post('sos/{sos}/cancel', [SosController::class, 'cancel']);
+        });
+
+        // iLista: the personal organizer. Every record is looked up with the user's own id (someone else's is a 404).
+        Route::prefix('ilista')->middleware('throttle:ilista')->group(function () {
+            Route::get('home', [Ilista\TaskController::class, 'home']);
+            Route::get('calendar', [Ilista\TaskController::class, 'calendar']);
+            Route::get('prefs', [Ilista\TaskController::class, 'prefsShow']);
+            Route::put('prefs', [Ilista\TaskController::class, 'prefsUpdate']);
+            Route::get('tasks', [Ilista\TaskController::class, 'index']);
+            Route::post('tasks', [Ilista\TaskController::class, 'store']);
+            Route::get('tasks/{id}', [Ilista\TaskController::class, 'show'])->whereNumber('id');
+            Route::put('tasks/{id}', [Ilista\TaskController::class, 'update'])->whereNumber('id');
+            Route::delete('tasks/{id}', [Ilista\TaskController::class, 'destroy'])->whereNumber('id');
+            Route::post('tasks/{id}/done', [Ilista\TaskController::class, 'done'])->whereNumber('id');
+            Route::post('tasks/{id}/snooze', [Ilista\TaskController::class, 'snooze'])->whereNumber('id');
+            Route::post('tasks/{id}/steps', [Ilista\TaskController::class, 'steps'])->whereNumber('id');
+
+            Route::get('lists', [Ilista\ListController::class, 'index']);
+            Route::post('lists', [Ilista\ListController::class, 'store']);
+            Route::get('lists/for-pabakal', [Ilista\ListController::class, 'forPabakal']);
+            Route::get('lists/{id}', [Ilista\ListController::class, 'show'])->whereNumber('id');
+            Route::put('lists/{id}', [Ilista\ListController::class, 'update'])->whereNumber('id');
+            Route::delete('lists/{id}', [Ilista\ListController::class, 'destroy'])->whereNumber('id');
+            Route::post('lists/{id}/duplicate', [Ilista\ListController::class, 'duplicate'])->whereNumber('id');
+            Route::post('lists/{id}/clear-done', [Ilista\ListController::class, 'clearDone'])->whereNumber('id');
+            Route::post('lists/{id}/items', [Ilista\ListController::class, 'addItems'])->whereNumber('id');
+            Route::put('lists/{id}/items/{item}', [Ilista\ListController::class, 'updateItem'])->whereNumber(['id', 'item']);
+            Route::delete('lists/{id}/items/{item}', [Ilista\ListController::class, 'deleteItem'])->whereNumber(['id', 'item']);
+            Route::post('lists/{id}/reorder', [Ilista\ListController::class, 'reorder'])->whereNumber('id');
+            Route::post('lists/{id}/snooze', [Ilista\ListController::class, 'snooze'])->whereNumber('id');
+            Route::post('lists/{id}/used', [Ilista\ListController::class, 'used'])->whereNumber('id');
+
+            Route::get('notes', [Ilista\NoteController::class, 'index']);
+            Route::post('notes', [Ilista\NoteController::class, 'store']);
+            Route::put('notes/{id}', [Ilista\NoteController::class, 'update'])->whereNumber('id');
+            Route::delete('notes/{id}', [Ilista\NoteController::class, 'destroy'])->whereNumber('id');
+
+            Route::get('money', [Ilista\MoneyController::class, 'index']);
+            Route::post('money', [Ilista\MoneyController::class, 'store']);
+            Route::put('money/{id}', [Ilista\MoneyController::class, 'update'])->whereNumber('id');
+            Route::delete('money/{id}', [Ilista\MoneyController::class, 'destroy'])->whereNumber('id');
+            Route::put('budgets', [Ilista\MoneyController::class, 'saveBudget']);
+            Route::delete('budgets/{id}', [Ilista\MoneyController::class, 'deleteBudget'])->whereNumber('id');
+            Route::get('goals', [Ilista\MoneyController::class, 'goals']);
+            Route::post('goals', [Ilista\MoneyController::class, 'storeGoal']);
+            Route::put('goals/{id}', [Ilista\MoneyController::class, 'updateGoal'])->whereNumber('id');
+            Route::delete('goals/{id}', [Ilista\MoneyController::class, 'deleteGoal'])->whereNumber('id');
+            Route::post('goals/{id}/moves', [Ilista\MoneyController::class, 'move'])->whereNumber('id');
+
+            Route::get('ai', [Ilista\AiController::class, 'status']);
+            Route::post('ai', [Ilista\AiController::class, 'ask'])->middleware('throttle:ilista-ai');
         });
     });
 
@@ -161,7 +223,7 @@ Route::prefix('v1')->group(function () {
         Route::get('current', [DriverController::class, 'current']);
         Route::get('bookings', [DriverController::class, 'history']);
         Route::post('bookings/{booking}/{action}', [DriverController::class, 'act'])
-            ->where('action', 'accept|reject|arriving|arrived|start|complete|cancel|no-show')->middleware('throttle:courier-act');
+            ->where('action', 'accept|reject|pickup-fee|arriving|arrived|start|complete|cancel|no-show')->middleware('throttle:courier-act');
 
         Route::get('deliveries', [DriverFoodController::class, 'index']);
         Route::get('deliveries/history', [DriverFoodController::class, 'history']);
@@ -184,6 +246,9 @@ Route::prefix('v1')->group(function () {
         Route::get('jobs', [RiderController::class, 'jobs']);
         Route::get('jobs/history', [RiderController::class, 'history']);
         Route::get('earnings', [BillingController::class, 'rider']);
+        // E-wallet (prepared; cash-in answers "not available yet" until a payment provider is connected).
+        Route::get('wallet', [\App\Http\Controllers\Api\WalletController::class, 'rider']);
+        Route::post('wallet/cash-in', [\App\Http\Controllers\Api\WalletController::class, 'riderCashIn'])->middleware('throttle:booking');
         Route::post('jobs/{order}/claim', [RiderController::class, 'claim'])->middleware('throttle:booking');
         Route::get('jobs/{order}/messages', [OrderChatController::class, 'index']);
         Route::post('jobs/{order}/messages', [OrderChatController::class, 'store'])->middleware('throttle:booking');
@@ -228,7 +293,13 @@ Route::prefix('v1')->group(function () {
         Route::post('me/two-factor/disable', [Admin\TwoFactorController::class, 'disable'])->middleware('throttle:otp-verify');
         Route::post('me/password', [Admin\TwoFactorController::class, 'password'])->middleware('throttle:otp-verify');
         Route::get('overview', [Admin\DashboardController::class, 'overview'])->middleware('perm:dashboard.view');
+        // Pabakal and Padala prices and LazeePH's cut: on the dashboard for staff; only the super admin changes them.
+        Route::get('delivery-pricing', [Admin\DeliveryPricingController::class, 'show'])->middleware('perm:dashboard.view');
+        Route::put('delivery-pricing', [Admin\DeliveryPricingController::class, 'update'])->middleware(['perm:billing.rates', 'throttle:booking']);
         Route::get('platform', [Admin\PlatformController::class, 'overview'])->middleware('perm:platform.view');
+        // Business advisor: unpaid bills to chase, and the local AI's review (super admin; the AI is slow, so few per minute).
+        Route::get('advisor', [Admin\AdvisorController::class, 'show'])->middleware('perm:advisor.use');
+        Route::post('advisor/analyse', [Admin\AdvisorController::class, 'analyse'])->middleware(['perm:advisor.use', 'throttle:6,1']);
         // LazeePH income per service (Sakay, Pabakal, Padala, Kaon, Ads) and every income record.
         Route::get('income', [Admin\IncomeController::class, 'overview'])->middleware('perm:platform.view');
         Route::get('income/records', [Admin\IncomeController::class, 'records'])->middleware('perm:platform.view');
@@ -311,35 +382,24 @@ Route::prefix('v1')->group(function () {
             Route::get('promos', [Admin\CommerceController::class, 'promos']);
             Route::post('promos/{promo}/suspend', [Admin\CommerceController::class, 'suspendPromo']);
         });
+        // LazeePH's own promos (it pays the discount) and paying riders back: super admin only.
+        // E-wallet: super admin and LazeePH staff. Confirming a top-up needs the payment's own reference.
+        Route::get('wallet/transactions', [Admin\WalletAdminController::class, 'index'])->middleware('perm:wallet.view');
+        Route::post('wallet/transactions/{transaction}/decide', [Admin\WalletAdminController::class, 'decide'])->middleware(['perm:wallet.confirm', 'throttle:booking']);
+        Route::middleware('perm:promos.platform')->group(function () {
+            Route::get('platform-promos', [Admin\PlatformPromoController::class, 'index']);
+            Route::post('platform-promos', [Admin\PlatformPromoController::class, 'store'])->middleware('throttle:booking');
+            Route::patch('platform-promos/{promo}', [Admin\PlatformPromoController::class, 'update'])->middleware('throttle:booking');
+            Route::get('promo-payouts', [Admin\PlatformPromoController::class, 'payouts']);
+            Route::post('promo-payouts/{payout}/paid', [Admin\PlatformPromoController::class, 'markPaid'])->middleware('throttle:booking');
+        });
+        // Riders: LazeePH staff review applications (face check, documents), approve, suspend and spot-check.
         Route::middleware('perm:riders.manage')->group(function () {
             Route::get('riders', [Admin\RiderAdminController::class, 'index']);
             Route::get('riders/{rider}/files/{key}', [Admin\RiderAdminController::class, 'file'])->where('key', 'id|selfie|or|cr');
-            Route::post('riders/{rider}/decide', [Admin\RiderAdminController::class, 'decide']);
-            Route::post('rider-groups', [Admin\RiderAdminController::class, 'storeGroup']);
-            Route::patch('rider-groups/{group}', [Admin\RiderAdminController::class, 'updateGroup']);
-            Route::post('rider-groups/{group}/admins', [Admin\RiderAdminController::class, 'storeGroupAdmin']);
-            Route::patch('rider-groups/{group}/admins/{user}', [Admin\RiderAdminController::class, 'updateGroupAdmin']);
+            Route::post('riders/{rider}/decide', [Admin\RiderAdminController::class, 'decide'])->middleware('perm:riders.approve');
         });
-        // Rider group owner (groups are being retired): see and approve riders of their own group (scoped in the controller).
-        // Registering riders directly was removed: every rider now signs up in the app with the face and document checks.
-        Route::middleware('perm:riders.approve')->prefix('my-group')->group(function () {
-            Route::get('riders', [Admin\RiderAdminController::class, 'index']);
-            Route::get('riders/{rider}/files/{key}', [Admin\RiderAdminController::class, 'file'])->where('key', 'id|selfie|or|cr');
-            Route::post('riders/{rider}/decide', [Admin\RiderAdminController::class, 'decide']);
-            Route::get('promos', [Admin\RiderAdminController::class, 'promos']);
-            Route::post('promos', [Admin\RiderAdminController::class, 'storePromo']);
-            Route::patch('promos/{promo}', [Admin\RiderAdminController::class, 'updatePromo']);
-        });
-        // LazeePH fees: a group owner sees their group's ledger and bills; staff see every bill, mark them paid and (super admin) set the rates.
-        Route::get('my-group/billing', [BillingController::class, 'group'])->middleware('perm:group.dashboard');
-        // Group income (cash): the group's share of each job, what riders owe, cash received from them.
-        Route::get('my-group/income', [Admin\GroupIncomeController::class, 'show'])->middleware('perm:group.dashboard');
-        Route::get('my-group/income/report', [Admin\GroupIncomeController::class, 'report'])->middleware('perm:group.dashboard');
-        Route::middleware('perm:riders.approve')->prefix('my-group')->group(function () {
-            Route::put('share', [Admin\GroupIncomeController::class, 'share']);
-            Route::post('remittances', [Admin\GroupIncomeController::class, 'remit']);
-            Route::post('remittances/{id}/void', [Admin\GroupIncomeController::class, 'void'])->whereNumber('id');
-        });
+        // LazeePH fees: staff see every bill, mark them paid and (super admin) set the rates.
         Route::middleware('perm:billing.manage')->prefix('billing')->group(function () {
             Route::get('summary', [BillingController::class, 'summary']);
             Route::get('statements', [BillingController::class, 'statements']);
@@ -351,7 +411,7 @@ Route::prefix('v1')->group(function () {
             Route::post('rate-changes', [BillingController::class, 'scheduleRates'])->middleware(['perm:billing.rates', 'throttle:booking']);
             Route::post('rate-changes/{change}/cancel', [BillingController::class, 'cancelRateChange'])->middleware(['perm:billing.rates', 'throttle:booking']);
         });
-        // Delivery income: Business admin (all groups) or a group in-charge (own group only); scoped in the controller.
+        // Delivery income per rider (delivery.analytics); scoped to the city in the controller.
         Route::prefix('delivery')->group(function () {
             Route::get('summary', [Admin\DeliveryAnalyticsController::class, 'summary']);
             Route::get('riders', [Admin\DeliveryAnalyticsController::class, 'riders']);

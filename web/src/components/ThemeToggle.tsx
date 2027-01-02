@@ -26,14 +26,14 @@ export default function ThemeToggle({ tone = 'light', compact = false, className
   const off = tone === 'console' ? 'text-console-mute' : tone === 'night' ? 'text-night-mute' : 'text-ink-3'
   return (
     <div className={className}>
-      {!hideLabel && <p className={`mb-1.5 text-sm font-medium ${off}`}>Appearance</p>}
+      {!hideLabel && <p className={`mb-2 text-sm font-medium ${off}`}>Appearance</p>}
       <div role="radiogroup" aria-label="Appearance" className={`grid grid-cols-3 gap-1 rounded-xl border p-1 ${box}`}>
         {OPTIONS.map(([k, label]) => (
           <button key={k} type="button" role="radio" aria-checked={t.pref === k} onClick={() => t.set(k)}
             className={`min-h-[40px] rounded-lg text-sm font-semibold transition-colors ${t.pref === k ? on : off}`}>{label}</button>
         ))}
       </div>
-      <p className={`mt-1.5 text-xs ${off}`}>Automatic follows your phone or computer{tone === 'light' || tone === 'onBrand' ? '' : '. This app stays dark unless you choose Light'}.</p>
+      <p className={`mt-2 text-xs ${off}`}>Automatic follows your phone or computer{tone === 'light' || tone === 'onBrand' ? '' : '. This app stays dark unless you choose Light'}.</p>
     </div>
   )
 }

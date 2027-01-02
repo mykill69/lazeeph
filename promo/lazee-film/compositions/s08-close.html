@@ -1,0 +1,132 @@
+<template>
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+@font-face { font-family: 'Nunito'; font-weight: 200 1000; src: url('assets/fonts/nunito.woff2') format('woff2'); }
+#root { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; font-family: 'Nunito', sans-serif; }
+.s08-close-layer { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.s08-close-world { position: absolute; left: 50%; top: 50%; will-change: transform; }
+.s08-close-markw { width: 160px; height: 160px; margin-left: -80px; margin-top: -80px; }
+.s08-close-line { font: 700 44px/1.2 'Nunito', sans-serif; color: var(--ink); white-space: nowrap; }
+.s08-close-eb { font: 800 28px/1 'Nunito', sans-serif; letter-spacing: .24em; color: #EE6A12; white-space: nowrap; }
+.s08-close-cs { font: 700 44px/1.2 'Nunito', sans-serif; color: #4A2511; white-space: nowrap; }
+.s08-close-pill { display: inline-flex; align-items: center; gap: 14px; padding: 16px 30px; border-radius: 999px; background: #fff; color: #4A2511;
+  font: 800 30px/1.1 'Nunito', sans-serif; white-space: nowrap; box-shadow: var(--float), inset 0 0 0 2px #EE6A12; will-change: transform; }
+.s08-close-pill svg { width: 32px; height: 32px; fill: none; stroke: #EE6A12; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.s08-close-pills { display: flex; gap: 22px; }
+.s08-close-soon { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--orange); color: #fff; font: 700 26px/1 'Nunito', sans-serif; letter-spacing: .04em; }
+</style>
+<div id="root" data-composition-id="s08-close" data-width="1920" data-height="1080">
+  <div id="s08-close-ground" class="clip kit-ground" data-start="0" data-duration="9.8182" data-track-index="0"></div>
+  <div id="s08-close-stage" class="clip" data-start="0" data-duration="9.8182" data-track-index="1" style="position:absolute; inset:0; perspective:1866px; perspective-origin:50% 50%;">
+    <div id="s08-close-drift" class="s08-close-layer">
+      <div id="s08-close-cam" class="s08-close-layer">
+
+        <div id="s08-close-word" class="s08-close-world kit-word"><img src="assets/lazee-word.svg" alt="LazeePH" style="height:120px; display:block;"></div>
+        <div id="s08-close-line" class="s08-close-world s08-close-line"><span>Sakay · Pabakal · Padala · iLista</span></div>
+        <svg id="s08-close-under" class="s08-close-world" width="740" height="24" viewBox="0 0 740 24" style="clip-path: inset(0px 740px 0px 0px);">
+          <path class="kit-route" stroke="#EE6A12" d="M10 12 C 190 6, 370 18, 560 10 S 700 10, 730 12"/>
+        </svg>
+        <div id="s08-close-h2" class="s08-close-world kit-h2" style="white-space:nowrap"><span id="s08-close-e1">Madali.</span> <span id="s08-close-e2">Ligtas.</span> <span id="s08-close-e3">Laging lokal.</span></div>
+
+        <!-- end card: coming soon to the app stores (generic icons only, no store logos) -->
+        <div id="s08-close-eb" class="s08-close-world s08-close-eb"><span>COMING SOON</span></div>
+        <div id="s08-close-cs" class="s08-close-world s08-close-cs"><span>on the App Store &amp; Google Play</span></div>
+        <div id="s08-close-pills" class="s08-close-world s08-close-pills">
+          <div id="s08-close-p1" class="s08-close-pill"><svg viewBox="0 0 32 32"><rect x="8" y="3" width="16" height="26" rx="4"/><path d="M14 25h4"/></svg><span>App Store</span></div>
+          <div id="s08-close-p2" class="s08-close-pill"><svg viewBox="0 0 32 32"><path d="M16 4v16M9 14l7 7 7-7M6 27h20"/></svg><span>Google Play</span></div>
+        </div>
+
+        <div id="s08-close-markw" class="s08-close-world s08-close-markw">
+          <div id="s08-close-mark" class="kit-mark" style="background:url('assets/lazee-mark.png') 0 0 / 160px 160px no-repeat;"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- seam in: solid LazeePH orange that shrinks into the mark tile -->
+  <div id="s08-close-plate-in" class="clip" data-start="0" data-duration="9.8182" data-track-index="5" style="position:absolute; inset:0; background:#EE6A12; opacity:1; clip-path: inset(0px 0px 0px 0px round 0px);">
+    <div id="s08-close-plate-k" style="position:absolute; left:880px; top:460px; width:160px; height:160px; background:url('assets/lazee-mark.png') 0 0 / 160px 160px no-repeat; opacity:0;"></div>
+  </div>
+
+  <!-- seam out: Mark pose (shared with s01's first frame) -->
+  <div id="s08-close-plate-out" class="clip kit-ground" data-start="0" data-duration="9.8182" data-track-index="6" style="opacity:0;">
+    <img class="kit-mark" src="assets/lazee-mark.png" alt="" style="position:absolute; left:880px; top:460px;">
+  </div>
+
+  <div id="s08-close-grain" class="clip kit-grain" data-start="0" data-duration="9.8182" data-track-index="9"></div>
+</div>
+<script>
+(function () {
+  var P = 's08-close-';
+  var $ = function (id) { return '#' + P + id; };
+  var D = 9.8182;  // 4.5 bars: lockup, then the coming-soon end card, then the Mark pose
+  var tl = gsap.timeline({ paused: true });
+
+  // lockup layout (world px from center)
+  var MX = -190, MY = -140;
+  gsap.set($('cam'), { x: 0, y: 0, z: 0, transformOrigin: '50% 50%', force3D: true });
+  gsap.set($('drift'), { scale: 1, rotationY: 0, transformOrigin: '50% 50%', force3D: true });
+  gsap.set($('markw'), { x: 0, y: 0, z: 0, rotationY: 0, force3D: true });
+  gsap.set($('mark'), { opacity: 0 });
+  gsap.set($('word'), { x: MX + 112, y: MY - 64, force3D: true });
+  gsap.set($('line'), { x: MX - 80, y: 20, force3D: true });
+  gsap.set($('under'), { x: MX - 90, y: 82, force3D: true });
+  gsap.set($('h2'), { x: MX - 80, y: 136, force3D: true });
+  gsap.set($('eb'), { x: MX - 80, y: 220, force3D: true });
+  gsap.set($('cs'), { x: MX - 80, y: 264, force3D: true });
+  gsap.set($('pills'), { x: MX - 80, y: 344, force3D: true });
+  gsap.set([$('word'), $('line'), $('h2'), $('e1'), $('e2'), $('e3'), $('eb'), $('cs'), $('p1'), $('p2')], { opacity: 0 });
+
+  // 1. hold orange, then the orange frame shrinks into the mark tile (leaf clipPath, inset + round)
+  tl.fromTo($('plate-in'), { clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: 'inset(460px 880px 460px 880px round 38px)', duration: 0.8, ease: 'expo.inOut' }, 0.1);
+  tl.fromTo($('plate-k'), { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.out' }, 0.55);
+  tl.fromTo($('mark'), { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 0.5);
+  tl.set($('plate-in'), { opacity: 0 }, 0.9);
+
+  // drift from the hand-off, home to identity before the end plate
+  tl.fromTo($('drift'), { scale: 1, rotationY: 0 }, { scale: 1.02, rotationY: -1.2, duration: 2.0, ease: 'sine.inOut', force3D: true }, 0.9);
+  tl.fromTo($('drift'), { scale: 1.02, rotationY: -1.2 }, { scale: 1.01, rotationY: 0.8, duration: 2.6, ease: 'sine.inOut', force3D: true, immediateRender: false }, 2.9);
+  tl.fromTo($('drift'), { scale: 1.01, rotationY: 0.8 }, { scale: 1.025, rotationY: -0.7, duration: 2.4, ease: 'sine.inOut', force3D: true, immediateRender: false }, 5.5);
+  tl.fromTo($('drift'), { scale: 1.025, rotationY: -0.7 }, { scale: 1, rotationY: 0, duration: 1.65, ease: 'sine.inOut', force3D: true, immediateRender: false }, 7.9);
+
+  // the mark moves left into the lockup
+  tl.fromTo($('markw'), { x: 0, y: 0, z: 0, rotationY: 0 }, { x: MX, y: MY, z: 30, rotationY: 10, duration: 0.9, ease: 'power3.out', force3D: true }, 0.9);
+
+  // 2. "Laze P H." (0.45-1.44) - "Easy," 1.65 - "safe," 2.34 - "and always local." 2.84
+  tl.fromTo($('word'), { x: MX + 190, opacity: 0 }, { x: MX + 112, opacity: 1, duration: 0.8, ease: 'back.out(1.5)', force3D: true }, 0.9);
+  tl.fromTo($('line'), { y: 50, opacity: 0 }, { y: 20, opacity: 1, duration: 0.7, ease: 'expo.out', force3D: true }, 1.3);
+  tl.fromTo($('under'), { clipPath: 'inset(0px 740px 0px 0px)' }, { clipPath: 'inset(0px 0px 0px 0px)', duration: 0.9, ease: 'power2.inOut' }, 1.5);
+  tl.set($('h2'), { opacity: 1 }, 1.6);
+  tl.fromTo($('e1'), { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power2.out' }, 1.62);
+  tl.fromTo($('e2'), { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power2.out' }, 2.3);
+  tl.fromTo($('e3'), { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power2.out' }, 2.8);
+
+  // 3. end card: the camera lifts the lockup so the card sits in frame, then COMING SOON + stores (3.4-4.3)
+  tl.fromTo($('cam'), { y: 0 }, { y: -90, duration: 1.1, ease: 'expo.inOut', force3D: true }, 3.2);
+  tl.fromTo($('eb'), { y: 250, opacity: 0 }, { y: 220, opacity: 1, duration: 0.6, ease: 'expo.out', force3D: true }, 3.4);
+  tl.fromTo($('cs'), { y: 294, opacity: 0 }, { y: 264, opacity: 1, duration: 0.7, ease: 'expo.out', force3D: true }, 3.55);
+  tl.fromTo($('p1'), { y: 40, scale: 0.8, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.7, ease: 'back.out(1.7)', force3D: true }, 3.75);
+  tl.fromTo($('p2'), { y: 40, scale: 0.8, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.7, ease: 'back.out(1.7)', force3D: true }, 3.9);
+  // idle: the pills bob out of phase while the card holds (4.6-8.1)
+  tl.fromTo($('p1'), { y: 0 }, { y: -6, duration: 1.75, ease: 'sine.inOut', force3D: true, immediateRender: false }, 4.6);
+  tl.fromTo($('p1'), { y: -6 }, { y: 0, duration: 1.75, ease: 'sine.inOut', force3D: true, immediateRender: false }, 6.35);
+  tl.fromTo($('p2'), { y: 0 }, { y: 6, duration: 1.7, ease: 'sine.inOut', force3D: true, immediateRender: false }, 4.75);
+  tl.fromTo($('p2'), { y: 6 }, { y: 0, duration: 1.6, ease: 'sine.inOut', force3D: true, immediateRender: false }, 6.45);
+
+  // 4. everything but the mark leaves (gone by 8.61); the camera settles back
+  tl.to([$('word'), $('line'), $('h2'), $('eb'), $('cs'), $('pills')], { opacity: 0, x: '+=60', duration: 0.45, ease: 'power2.in' }, 8.1636);
+  tl.to($('under'), { clipPath: 'inset(0px 0px 0px 740px)', duration: 0.45, ease: 'power2.in' }, 8.1636);
+  tl.to($('cam'), { y: 0, duration: 1.3, ease: 'power2.inOut', force3D: true }, 8.2636);
+  // the mark comes home and flattens into the Mark pose by 9.66
+  tl.fromTo($('markw'), { x: MX, y: MY, z: 30, rotationY: 10 }, { x: 0, y: 0, z: 0, rotationY: 0, duration: 1.4, ease: 'power2.inOut', force3D: true, immediateRender: false }, 8.2636);
+
+  // seam out: Mark pose plate on at 9.6936, rig mark hidden under it
+  tl.set($('plate-out'), { opacity: 1 }, 9.6936);
+  tl.set($('mark'), { opacity: 0 }, 9.6936);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines['s08-close'] = tl;
+})();
+</script>
+</template>

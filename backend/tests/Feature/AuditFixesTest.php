@@ -8,7 +8,6 @@ use App\Models\LedgerEntry;
 use App\Models\OtpCode;
 use App\Models\Promo;
 use App\Models\Rider;
-use App\Models\RiderGroup;
 use App\Models\User;
 use App\Services\BookingService;
 use App\Services\FoodService;
@@ -19,11 +18,11 @@ use Tests\TestCase;
 /** The flaws found in the December 2026 audit stay fixed. */
 class AuditFixesTest extends TestCase
 {
-    private function rider(?RiderGroup $g = null): Rider
+    private function rider(): Rider
     {
         $c = $this->city();
         $u = User::create(['phone' => '0921'.random_int(1000000, 9999999), 'name' => 'Rider '.Str::random(4), 'role' => 'rider', 'city_id' => $c->id]);
-        $r = Rider::create(['city_id' => $c->id, 'user_id' => $u->id, 'rider_group_id' => $g?->id, 'status' => 'active', 'rider_code' => 'T-R'.random_int(10000, 99999),
+        $r = Rider::create(['city_id' => $c->id, 'user_id' => $u->id, 'status' => 'active', 'rider_code' => 'T-R'.random_int(10000, 99999),
             'vehicle_type' => 'motorcycle', 'plate_no' => 'ABC 123', 'id_type' => 'Postal ID', 'id_number' => 'X-1'])->load('user');
         $this->actingAs($u)->postJson('/api/v1/rider/availability', ['online' => true, 'lat' => $c->map_center_lat, 'lng' => $c->map_center_lng])->assertOk();
         return $r;
@@ -59,7 +58,7 @@ class AuditFixesTest extends TestCase
     public function test_staff_can_close_an_order_stuck_after_pickup(): void
     {
         $p = $this->passenger();
-        $r = $this->rider(RiderGroup::create(['city_id' => $this->city()->id, 'name' => 'G']));
+        $r = $this->rider();
         $admin = $this->staff('commerce_admin');
         foreach (['deliver', 'cancel'] as $what) {
             $id = $this->pabakal($p);
@@ -98,20 +97,6 @@ class AuditFixesTest extends TestCase
             if ($i < 3) { $res->assertOk(); $this->actingAs($p)->postJson("/api/v1/passenger/food/orders/{$id}/cancel")->assertOk(); }
             else $res->assertStatus(429)->assertJsonPath('code', 'release_limit');
         }
-    }
-
-    public function test_a_group_promo_does_not_wipe_out_the_klik_fee(): void
-    {
-        $c = $this->city();
-        $g = RiderGroup::create(['city_id' => $c->id, 'name' => 'G']);
-        $r = $this->rider($g);
-        $promo = Promo::create(['city_id' => $c->id, 'kind' => 'code', 'code' => 'FREE40', 'title' => 'Free delivery', 'discount_type' => 'fixed', 'value' => 40, 'min_order' => 0, 'per_user' => 1]);
-        $o = FoodOrder::classFor('pabakal')::create(['reference' => 'T-'.Str::random(8), 'type' => 'pabakal', 'city_id' => $c->id, 'customer_id' => $this->passenger()->id,
-            'rider_id' => $r->id, 'active_rider_id' => $r->id, 'status' => 'picked_up', 'store_name' => 'Stall', 'store_lat' => $c->map_center_lat, 'store_lng' => $c->map_center_lng,
-            'subtotal' => 0, 'delivery_fee' => 40, 'discount' => 40, 'promo_id' => $promo->id, 'total' => 0, 'items_count' => 1,
-            'deliver_lat' => $c->map_center_lat, 'deliver_lng' => $c->map_center_lng, 'idempotency_key' => Str::random(20)]);
-        app(FoodService::class)->transition($o, 'delivered', $r->user, 'rider');
-        $this->assertEquals(2.5, LedgerEntry::where('food_order_id', $o->id)->sole()->amount);
     }
 
     public function test_a_pabakal_promo_is_dropped_when_the_items_come_under_its_minimum(): void

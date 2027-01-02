@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { API_BASE, auth } from '../../lib/api'
 import { useConfig } from '../../lib/config'
-import { Loading, PageHead, Table, useLoad } from './aui'
+import { Loading, PageHead, useLoad } from './aui'
+import DataTable, { type Col } from './DataTable'
 
 const TYPES = [
   { key: 'bookings', label: 'Bookings' },
@@ -9,6 +10,7 @@ const TYPES = [
   { key: 'sos', label: 'Safety / SOS' },
   { key: 'complaints', label: 'Complaints' },
 ]
+type Row = { i: number; r: any[] }
 const iso = (d: Date) => d.toISOString().slice(0, 10)
 
 export default function Reports() {
@@ -17,6 +19,12 @@ export default function Reports() {
   const [from, setFrom] = useState(iso(new Date(Date.now() - 29 * 864e5)))
   const [to, setTo] = useState(iso(new Date()))
   const { data, error } = useLoad<any>(`/admin/reports/${type}?from=${from}&to=${to}`)
+  const rows = useMemo<Row[] | null>(() => data ? data.rows.map((r: any[], i: number) => ({ i, r })) : null, [data])
+  // Report columns come from the server; each one sorts and searches by its own cell.
+  const columns = useMemo<Col<Row>[]>(() => (data?.columns ?? []).map((label: string, j: number) => ({
+    key: String(j), label, className: 'max-w-[260px] truncate', sort: (x: Row) => x.r[j], text: (x: Row) => x.r[j] == null ? null : String(x.r[j]),
+    render: (x: Row) => x.r[j] ?? '—',
+  })), [data])
 
   const csv = async () => {
     const r = await fetch(`${API_BASE}/admin/reports/${type}?from=${from}&to=${to}&format=csv`, { headers: { Authorization: `Bearer ${auth.get('admin')}` } })
@@ -50,12 +58,15 @@ export default function Reports() {
               <div key={k} className="c-panel p-3"><p className="text-xs capitalize text-console-mute">{k}</p><p className="text-xl font-bold tabular-nums text-white">{String(v)}</p></div>
             ))}
           </div>
-          <section className="c-panel">
-            <Table head={data.columns} empty={!data.rows.length}>
-              {data.rows.slice(0, 500).map((r: any[], i: number) => <tr key={i}>{r.map((c, j) => <td key={j} className="c-td max-w-[260px] truncate">{c ?? '—'}</td>)}</tr>)}
-            </Table>
-            {data.rows.length > 500 && <p className="p-3 text-xs text-console-mute">Showing 500 of {data.rows.length} rows. Download the CSV for all rows.</p>}
-          </section>
+          <div className="print:hidden">
+            <DataTable<Row> rows={rows} columns={columns} rowKey={(r) => r.i} title={TYPES.find((t) => t.key === type)?.label} empty="No records in this period." />
+          </div>
+          {/* Print / PDF: the whole report, not just the page on screen. */}
+          <table className="hidden w-full text-xs print:table">
+            <thead><tr>{data.columns.map((c: string) => <th key={c} className="c-th">{c}</th>)}</tr></thead>
+            <tbody>{data.rows.slice(0, 500).map((r: any[], i: number) => <tr key={i}>{r.map((c, j) => <td key={j} className="c-td">{c ?? '—'}</td>)}</tr>)}</tbody>
+          </table>
+          {data.rows.length > 500 && <p className="hidden p-3 text-xs print:block">Printed 500 of {data.rows.length} rows. Download the CSV for all rows.</p>}
         </>
       )}
     </div>

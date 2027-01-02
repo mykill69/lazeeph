@@ -1,101 +1,72 @@
-# STORYBOARD - LazeePH cartoon "Why walk?" (narrated, 56.9s, 1080x1920)
+# STORYBOARD - LazeePH cartoon "A day with Totoy" (narrated story, 88.09s, 1920x1080)
 
-Times are SCENE-LOCAL seconds. The narration (one upbeat narrator) starts 0.6s into every scene.
-`cap:` = caption band phrase + its start..end. `bubble:` = a character's speech bubble (short, on screen ~1.4s).
+Times are SCENE-LOCAL seconds, landed on the narrator's word times in `voice-schedule.json` (beats arrive ~0.1s early).
+`cap:` = caption band: the narration in short phrases (4-10 words, cut at punctuation), each from its first word to
+just before the next phrase (groups per scene in the generator's `groups`). `bubble:` = a short silent reaction near
+the character, never the caption text. Source: `.hyperframes/work/v3/cNN.cjs` (build all with
+`node .hyperframes/work/v3/build.cjs` from PROJECT_DIR; rigs/helpers in `lib.cjs`, captions in `phrases.cjs`).
 
 ## Locked
-User approved: English, comedy skit, vertical 45-60s, narrator = upbeat male voice. No CTRAMO anywhere.
+One storyteller voice (no per-character voices). Characters keep natural expressions (smile, gasp, laugh, worried);
+mouths move with the voice ONLY on Lazee's quoted words: c01 "Why walk? It's just one tap!", c03 "Same!", c07 "Nope!".
+No CTRAMO / city emergency team. New captures only (`assets/captures/`; `sakay-kab.png` = Sakay with plate KAB 4821 and
+"Totoy"). Brand orange, no violet. Riders are freelance. Time chip top right in every scene.
 
-## Frame 1 - c01-rain (10.0s)
-Rainy street corner in Kabankalan, overcast sky (`.ck-rainsky`), rain streaks falling (kit `.ck-rain`, two layers at
-different speeds, linear is OK for rain). A road across the lower half with puddles; a little sari-sari store on the
-right with an orange awning; a hammock tied under the awning.
-- 0.6 "Meet Totoy." Totoy slides in from the left to x~300, soaked (a few blue drip shapes falling off him),
-  title-card chip above him: "TOTOY" (ck-chip) pops 0.7, leaves at 1.6.
-- 1.7 "Twenty minutes in the rain," Totoy checks his wrist, taps foot (impatient). bubble (Totoy): "20 minutes?!" at 1.8-3.2.
-- 3.0 "and not a single tricycle!" he waves both arms at the empty road; a single leaf blows past (gag). 
-- 4.8 "But his buddy Lazee?" camera (move the scene group, 2D translate) pans right to the store awning: Lazee lies
-  in the orange hammock, dry, scrolling his phone. chip "LAZEE" pops 5.0, leaves 6.0.
-- 6.1 "Totally chill." Lazee slowly turns his head to camera, lazy smile; hammock sways slowly.
-- 7.2 "Why walk?" bubble (Lazee, ck-orange): "Why walk?" 7.2-8.0
-- 8.0 "It's just one tap!" Lazee lifts the phone toward Totoy; a big flat phone (`.ck-phone`, assets/captures/home.png)
-  pops up centre-screen at 8.0 (back.out), a finger-tap ring pulses on its Sakay tile (the tile sits at 18% x, 25% y of
-  the screen image) at 8.7.
-- iris closes 9.38 -> 9.92.
-cap: "Meet Totoy." 0.6-1.6 | "20 minutes in the rain..." 1.7-2.9 | "...and not a single tricycle!" 3.0-4.7 |
-     "But his buddy Lazee?" 4.8-6.0 | "Totally chill." 6.1-7.1 | "Why walk? It's just one tap!" 7.2-9.3
+## Always moving (every scene)
+Everyone visible breathes and blinks (Lazee: slow tilts/nods, eyes open only on surprise beats); gestures land on key
+words; jumps have anticipation + squash; the 2D camera (`#<id>-world`, scale <= 1.17) moves between beats; loops run
+the whole scene (rain, ripples, clouds, hammock sway, stars, street scroll). No hold over ~0.5s.
 
-## Frame 2 - c02-sakay (9.5s)
-Same street, rain lighter. Road across the lower third.
-- 0.6 "With Sakay," title "SAKAY" (ck-title) slams in at top (y~240) with squash, 0.6.
-- 1.9 "a tricycle comes to you," the tricycle with Kuya Ramon zooms in from the right (wheels spin, speed lines) and
-  brakes next to Totoy at 2.6: a puddle SPLASH (blue droplet burst) that hits Lazee in his hammock on the right edge;
-  Lazee doesn't move, just blinks (eyes-open 0.3s then back to shut). Comedy beat.
-- 3.4 "even far from the main road." a small inset map card (ck-card, 520x300) pops at y~520 showing a dotted route
-  going down a narrow side street to a house pin (orange). Leaves at 4.7.
-- 4.9 "And every driver is verified," Kuya Ramon holds up an ID card; chip "Verified driver" (ck-chip ck-ok with a
-  check mark drawn in SVG) pops above him at 5.0. bubble (Ramon): "Hop in!" 5.2-6.4
-- 6.7 "so you know exactly who's picking you up!" a ck-card pops (y~520): eyebrow "DRIVER ON THE WAY", line 1
-  "Kuya Ramon", line 2 "Plate KAB 4821 · 3 min". Totoy hops into the sidecar at 7.6 (bubble Totoy: "Legit!" 7.4-8.6).
-- iris closes 8.88 -> 9.42.
-cap: "With Sakay," 0.6-1.8 | "a tricycle comes to you," 1.9-3.3 | "even far from the main road." 3.4-4.8 |
-     "Every driver is verified," 4.9-6.6 | "so you know who's picking you up!" 6.7-8.8
+## c01-rain (12.24s) 7:40 AM
+0.05-1.0 Totoy walks in soaked ("Meet Totoy"), camera close. 1.62 checks his watch ("First class"), taps it; 2.32
+"eight": eyes pop, gasp, bubble "I'm late!". 3.15 hugs himself, worried, shivers 3.5-5.4, bubble "Brrr...". 5.55 "Not
+a single tricycle!": arms up, waves, hop, bubble "Anyone?!", leaf blows past. 6.95 pull back wide: 7.5 "Lazee" opens
+his eyes, lazy wave; 8.3 "Totally chill": stretch + yawn + z's; Totoy hands on hips, foot tapping. 9.32-11.3 Lazee
+talks "Why walk? It's just one tap!" (bubble "Psst... Sakay!"), raises his phone 9.9; 10.1 Home screen, 10.68 finger
+taps on "tap"; Totoy surprised, phone out 10.8, grin + hop. Iris closes 11.62.
 
-## Frame 3 - c03-pabakal (10.2s)
-Indoors: Totoy's living room (cream wall, a window with rain, a brown sofa, a small table). 
-- 0.6 "Hungry," Totoy flops onto the sofa; his stomach growls (3 little wavy lines near his belly).
-- 1.3 "but too lazy to go out?" he looks at the door, then sinks deeper into the sofa (squash).
-- 2.7 "Same!" Lazee pops up from behind the sofa (slowly rising, eyes shut, smile) - bubble (Lazee, ck-orange): "Same." 2.7-3.9.
-- 3.4 "With Pabakal," title "PABAKAL" slams in at top (y~240).
-- 4.6 "a rider shops for you," split: the room slides left and a street with two stores slides in (2D pan): a
-  delivery rider on a motorbike buys at "Inasal sa Plaza" (bag pops 4.9) ...
-- 6.0 "even from different stores." ... rides to "Tita Mely's Bakeshop" (bag 2 pops 6.4), numbered pins 1 and 2.
-- 7.5 "Cash on delivery," back in the room (pan back): the rider at the door handing bags; Totoy hands peso bills
-  (brown/orange paper shapes with "₱"); chip "Cash on delivery" pops at 7.5.
-- 8.5 "with a receipt!" a receipt slip unrolls from the rider's hand (8.5); bubble (Totoy): "Yum!" 8.6-9.5.
-- iris closes 9.58 -> 10.12.
-cap: "Hungry, but too lazy to go out?" 0.6-2.6 | "Same!" 2.7-3.3 | "With Pabakal, a rider shops for you," 3.4-5.9 |
-     "even from different stores." 6.0-7.4 | "Cash on delivery, with a receipt!" 7.5-9.5
+## c02-sakay (13.22s) 7:45 AM
+0.62 SAKAY slam + Sakay screen. 2.3 "tricycles": trike markers pop on the map, Totoy gasps, bubble "So many!"; 3.85
+"even far": a 4th marker, bubble "Even here?!"; 4.35 taps Kuya Ramon's card. 5.0 trike zooms in, splashes Lazee (one
+eye), brakes 5.75; 5.45 "Kuya Ramon" waves, 6.25 "takes the ride": thumbs up, "Hop in!", "Ride accepted" card.
+7.0-9.5 CLOSE-UP: driver card vs big trike; 7.28 "Plate number": rings on both KAB 4821 plates, dotted link, "Match!";
+8.05 "photo": ring on the photo, Ramon smiles and waves; 8.7 "verified": "Verified driver" stamp, thumbs up, sparkles;
+Totoy's head peeks in, eyes dart card/plate, grins. 9.7 wide: "Legit!" hop; 10.35 walks to the sidecar, hops in 11.1;
+11.55 the trike drives off left; Lazee waves bye.
 
-## Frame 4 - c04-padala (7.5s)
-- 0.6 "Mom left her keys across town?" split screen top/bottom: top half = Nanay at Tita Mely's house holding up
-  keys, frantic, bubble (Nanay): "My keys!" 0.7-1.9; bottom half = Totoy on the sofa answering a ringing phone (ring
-  wiggle 0.6-1.0).
-- 2.4 "Just Padala them!" title "PADALA" slams in centre (y~880, across the split) at 2.4; Lazee's arm (or Lazee
-  peeking in at the side) points; bubble (Lazee, ck-orange): "Padala!" 2.5-3.5.
-- 3.6 "Send anything, anywhere in the city, fast." full-screen flat town map (roads, river `#8CC8E4`, a few
-  blocks): the keys drop into a parcel box at Tita Mely's (3.6), a rider zooms along a dotted violet route (4.0-5.6)
-  to Totoy's house; a ck-card pops at 5.7: eyebrow "HAND-OVER CODE", big digits "4 8 2 7". bubble (Nanay, from a
-  small circle avatar at the top): "Wow, fast!" 6.0-6.9.
-- iris closes 6.88 -> 7.42.
-cap: "Mom left her keys across town?" 0.6-2.3 | "Just Padala them!" 2.4-3.5 | "Send anything, anywhere in the city, fast." 3.6-6.8
+## c03-pabakal (13.79s) 12:10 PM
+0.0-1.12 Totoy walks in, flops onto the sofa ("Lunch break"). 1.45 "Hungry": growl lines, hands on belly, "Grrrr...".
+2.0 "too lazy": slump, head back, looks at the rainy window. 2.95 Lazee rises behind the sofa; 3.18-3.98 "Same!"
+(bubble + mouth). 4.05 "Pabakal": PABAKAL slam, phone, Totoy perks up. 4.95 pan to the street; 5.3 rider rides to
+Inasal sa Plaza; 6.45 "different stores": pins 1 and 2, Pabakal list pops. 7.95 "Inasal" bag + tick; 8.55 rides on;
+9.25 "pan de sal" bag + tick; 10.0 rides off; 10.2 pan home. 10.6 doorbell "Ding-dong!", door opens, rider with bags.
+10.88 "Cash on delivery": cash flies, chip; bags land on Totoy's lap; 11.95 "receipt" unrolls, chip; 12.15 "Lunch!" hop.
 
-## Frame 5 - c05-night (8.7s)  CALM tone - gentle eases, no gags
-Night street (`.ck-nightsky`, a moon, warm yellow window lights, street lamps with soft cones `rgba(255,182,39,.18)`).
-The tricycle with Kuya Ramon drives (wheels spin, background buildings scroll slowly right->left), Totoy in the
-sidecar looking a little worried (brows up).
-- 0.6 "Riding home late at night?" establish; the moon rises slightly.
-- 2.2 "Relax." Lazee appears hanging upside down from a street lamp / or in the sidecar beside Totoy, calm smile;
-  bubble (Lazee, ck-orange): "Relax." 2.2-3.2.
-- 3.2 "Every trip has an SOS button," a flat phone appears (ck-phone, use a simple drawn screen: a big red rounded
-  button "SOS" in white 900 text, no capture) at 3.3; the button gently glows (scale 1 -> 1.06 yoyo, red ring).
-- 5.5 "and a safety monitor is always on duty." a ck-card pops (y~560): eyebrow "SAFETY MONITOR", line "On duty · watching your trip"; a small headset icon (draw it) at left. A
-  check chip "Live location" pops at 6.4. Totoy's face relaxes into a smile at 6.6.
-- iris closes 8.08 -> 8.62.
-cap: "Riding home late at night?" 0.6-2.1 | "Relax." 2.2-3.1 | "Every trip has an SOS button," 3.2-5.4 |
-     "and a safety monitor is always on duty." 5.5-8.0
+## c04-padala (10.32s) 3:00 PM
+Split: Home gate (left, Nanay full body) | Campus (right, Totoy + Lazee on a bench). 0.4 "Mom calls": Nanay's phone to
+her ear; 0.65 Totoy's phone rings, answers 1.3. 1.7 "left her keys": Nanay pats her empty pocket, head shakes, padlock
+rattles, "My keys!". 2.7 "Tita Mely's": thought cloud with the keys at Tita Mely's. 3.65 "across town!": Totoy gasps,
+hand on head, "Across town?!". 4.7 "Padala": Lazee raises his phone, PADALA slam, Padala screen, Totoy taps. 5.72 map
+slides up: "Nearest free rider" pulse + chip, route dots; 6.8 "picks them up": keys into the parcel; 7.15 zip home.
+7.72 map out; 7.9 rider arrives at the gate, tosses the keys 8.35; 8.67 Nanay catches them ("minutes"), hop, "Saved!";
+Totoy fist pump, Lazee lifts an arm.
 
-## Frame 6 - c06-end (11.0s)  ends on a HELD lockup (no iris close)
-Sunny afternoon (`.ck-sky`), two trees with a hammock each.
-- 0.6 "So," Totoy is now in a hammock next to Lazee, both scrolling phones, both relaxed.
-- 1.3 "is this what being lazy feels like?" bubble (Totoy): "So this is lazy?" 1.3-2.9
-- 3.3 "Nope!" Lazee opens his eyes (eyes-open), wags a finger (arm) - bubble (Lazee, ck-orange): "Nope!" 3.3-4.0.
-- 4.0 "It's Laze P H." the scene slides down/out and the logo lockup rises: `assets/lazee-mark.png` (app icon,
-  320x320, radius 72px) at y~620 pops at 4.0 (back.out), wordmark `assets/lazee-word.svg` (height 150) below it at 4.3.
-- 5.6 "Easy," 6.2 "safe," 7.0 "and always local." three ck-chips pop one per word in a row at y~1220:
-  "Easy" 5.6, "Safe" 6.2, "Local" 7.0.
-- 8.2 "Made for Kabankalan!" line (ck-sub, 56px, centred) "Made for Kabankalan" at y~1340 at 8.2, and a small row
-  "Sakay · Pabakal · Padala" (40px, deep orange) at y~1420 at 8.5. Lazee (small, 260px) hangs from the wordmark's PH
-  pill, waving lazily, from 8.6. HOLD to the end; idle breathing only.
-cap: "Is this what being lazy feels like?" 0.6-3.2 | "Nope! It's LazeePH." 3.3-5.5 | "Easy, safe, and always local." 5.6-8.1 |
-     "Made for Kabankalan!" 8.2-10.9
+## c05-ilista (11.88s) 6:00 PM
+0.3 "Later": Totoy stretches. 1.0 "a buzz": phone buzzes in his hand. 1.93 reminder card "Electric bill due today";
+2.95 "due today": panic, arms up, sweat, hop, "TODAY?!". 3.9 "No panic": Lazee's lazy calming palm, Totoy breathes
+out. 4.86 "iLista": iLista slam + Today screen; 5.3 "reminded him": reminder row highlighted; 6.12 "right on time"
+chip, Totoy thumbs up. 6.95 flip to Tasks; 7.18 Bills, 7.6 Tasks, 8.62 Shopping list chips + ticks; 9.65 "all in one
+place": chips hop, last tick, sparkles, "Sorted!", Lazee's smug nod.
+
+## c06-night (12.32s) 9:30 PM - calm
+Night street scrolls, trike (plate KAB 4821) bounces. 1.3 "late at night": Totoy looks left/right, "So dark...". 2.0
+Lazee rises beside him ("Relax"), Totoy calms. 3.35 SOS phone rises; 4.4 "SOS": the button pulses, glow rings. 5.65
+"safety monitor on duty": monitor card with a pulsing dot; 7.15 "Phew.". 7.85 "shares his ride": phone shrinks, share
+card with Nanay at home, 8.62 "Ride shared" chip; 9.9 "follow him home": the pin moves home, Nanay smiles and nods.
+
+## c07-end (14.32s) Sunday
+Hammocks, sun, birds. 0.65 Totoy stretches, eyes shut, "Ahh...". 3.05 Lazee opens his eyes, wags a finger, "Nope!"
+(bubble + mouth). 3.6 the scene drops; 3.72 mark, 3.98 wordmark ("It's LazeePH"), lockup Lazee bounces in. 5.2 Easy,
+5.88 Safe, 7.1 Local; 7.55 "Sakay · Pabakal · Padala · iLista"; 7.86 "Made for Kabankalan."; Lazee waves. 9.16 (no
+narration) the lockup settles up (y -130, scale 0.82); 9.31 "COMING SOON" pill, 9.51 "on the App Store & Google Play",
+9.73/9.87 App Store + Google Play chips (ding 9.34); Lazee waves again. Held and breathing to 14.32 (no iris close).

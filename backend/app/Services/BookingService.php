@@ -52,7 +52,9 @@ class BookingService
 
         // Routing is an external HTTP call: do it before opening the transaction.
         $route = $this->tripRoute($data);
-        $candidates = $this->candidates($city, $data);
+        // Drivers who just declined this passenger (or whose pickup fee the passenger declined) are not offered again
+        // for a while; the passenger can still pick one of them by name.
+        $candidates = $this->candidates($city, $data, empty($data['driver_code']) ? $this->skipped($passenger->id) : []);
 
         $result = DB::transaction(function () use ($passenger, $city, $data, $idempotencyKey, $route, $candidates) {
             User::whereKey($passenger->id)->lockForUpdate()->first();
@@ -394,6 +396,13 @@ class BookingService
             if ($role === 'driver' && (! $b->driver_id || $b->driver_id !== $actor?->driver?->id)) {
                 throw new DomainException('This ride is no longer assigned to you.', 'invalid_transition', 409);
             }
+            // The passenger answers only an extra pickup fee the driver asked for; after asking, the driver waits for that answer.
+            if ($role === 'passenger' && in_array($to, ['accepted', 'rejected'], true) && $b->pickup_fee_asked === null) {
+                throw new DomainException('Your driver has not asked for a pickup fee.', 'invalid_transition', 409);
+            }
+            if ($role === 'driver' && $to === 'accepted' && $b->pickup_fee_asked !== null) {
+                throw new DomainException('Waiting for the passenger to answer your pickup fee.', 'pickup_fee_pending', 409);
+            }
             if ($to === 'accepted' && ! $b->driver->isEligible()) {
                 throw new DomainException('Your driver authorization is not active.', 'driver_ineligible', 403);
             }
@@ -428,6 +437,7 @@ class BookingService
         $this->notifyTransition($b, $to, $from, $role);
         if ($to === 'cancelled' && $b->passenger_strike) $this->reliability->afterStrike($b);
         if ($to === 'accepted') app(TripSharing::class)->autoShare($b);
+        if ($to === 'rejected' && $b->driver_id && ! $b->scheduled_at) $this->skip($b->passenger_id, $b->driver_id);
         if (in_array($to, Booking::TERMINAL, true)) {
             app(TripSharing::class)->onTripEnd($b, $role);
             ArchiveBooking::dispatch($b->id);
@@ -453,11 +463,13 @@ class BookingService
             $b->tried_driver_ids = array_values(array_unique(array_merge($b->tried_driver_ids ?? [], [$b->driver_id])));
             $b->forceFill(['status' => 'scheduled', 'driver_id' => null, 'active_passenger_id' => null, 'active_driver_id' => null,
                 'driver_slot' => 1, 'pool_with_id' => null, 'pool_discount' => null, 'expires_at' => null, 'accepted_at' => null,
-                'arriving_at' => null, 'arrived_at' => null]);
+                'arriving_at' => null, 'arrived_at' => null, 'pickup_fee_asked' => null, 'pickup_fee_distance_m' => null, 'pickup_fee' => null]);
             return;
         }
 
         if ($to === 'cancelled') $b->passenger_strike = $this->reliability->strikeFor($b, $role, $reason);
+        if ($to === 'accepted' && $role === 'passenger') $b->pickup_fee = $b->pickup_fee_asked;
+        if ($to === 'rejected' && $role === 'passenger') $reason ??= 'Passenger declined the ₱'.number_format((float) $b->pickup_fee_asked, 0).' pickup fee';
         $b->status = $to;
         $stamp = ['accepted' => 'accepted_at', 'driver_arriving' => 'arriving_at', 'arrived' => 'arrived_at',
             'in_progress' => 'started_at', 'completed' => 'completed_at', 'cancelled' => 'cancelled_at',
@@ -466,7 +478,8 @@ class BookingService
 
         if (in_array($to, ['cancelled', 'rejected', 'expired'], true)) {
             $b->cancelled_by = $role;
-            $b->cancel_reason = $reason ?? ['rejected' => 'Driver declined', 'expired' => 'No response from driver'][$to] ?? null;
+            $b->cancel_reason = $reason ?? ['rejected' => 'Driver declined',
+                'expired' => $b->pickup_fee_asked !== null ? 'Passenger did not answer the pickup fee' : 'No response from driver'][$to] ?? null;
         }
         if (in_array($to, Booking::TERMINAL, true)) {
             $b->active_passenger_id = null;   // releases the passenger and the driver for new bookings
@@ -474,6 +487,62 @@ class BookingService
             // The passenger's live position is only needed during the ride: don't keep it.
             $b->forceFill(['passenger_lat' => null, 'passenger_lng' => null, 'passenger_accuracy_m' => null, 'passenger_location_at' => null]);
         }
+    }
+
+    /**
+     * Driver far from the pickup asks for an extra fee before accepting. The amount is checked here (steps, cap) and
+     * only this stored amount can be agreed to: the passenger's app never sends a price. One ask per request.
+     */
+    public function askPickupFee(Booking $booking, Driver $driver, float $amount): Booking
+    {
+        $b = $booking->loadMissing('city');
+        $s = $b->city->setting('rides.pickup_fee');
+        if (empty($s['enabled'])) throw new DomainException('Pickup fees are not used in this city.', 'pickup_fee_disabled');
+        $step = max(1, (int) $s['step']);
+        if ($amount < $step || $amount > (float) $s['max'] || fmod($amount, $step) != 0) {
+            throw new DomainException("Ask ₱{$step} to ₱{$s['max']}, in steps of ₱{$step}.", 'pickup_fee_invalid', 422);
+        }
+        if (! $driver->hasFreshLocation()) throw new DomainException('Turn on your location first.', 'location_stale', 409);
+        $away = (int) round(MapService::haversine($driver->lat, $driver->lng, $b->pickup_lat, $b->pickup_lng));
+        if ($away < (int) $s['min_distance_m']) {
+            throw new DomainException('You are close to the pickup, so no extra fee. Accept or decline the ride.', 'pickup_fee_too_close', 409);
+        }
+
+        $expiredNow = false;
+        $b = DB::transaction(function () use ($b, $driver, $amount, $away, $s, &$expiredNow) {
+            $b = Booking::whereKey($b->id)->lockForUpdate()->firstOrFail();
+            if ($b->driver_id !== $driver->id || $b->status !== 'pending') throw new DomainException('This ride is no longer waiting for you.', 'invalid_transition', 409);
+            if ($b->expires_at?->isPast()) { $expiredNow = true; return $b; }
+            if ($b->pickup_fee_asked !== null) throw new DomainException('You already asked for a pickup fee.', 'pickup_fee_asked', 409);
+            if ($b->pool_with_id) throw new DomainException('A Sabay passenger is on your way, so there is no pickup fee.', 'pickup_fee_invalid', 409);
+            $b->forceFill(['pickup_fee_asked' => $amount, 'pickup_fee_distance_m' => $away,
+                'expires_at' => now()->addSeconds((int) $s['answer_seconds'])])->save();
+            return $b;
+        });
+        if ($expiredNow) { $this->expireIfDue($b); throw new DomainException('This booking request has expired.', 'booking_expired', 409); }
+
+        Audit::log('booking.pickup_fee_asked', $b, ['amount' => $amount, 'away_m' => $away], $driver->user);
+        $this->notifier->notify($b->passenger_id, 'booking.pickup_fee', 'Your driver asks for a pickup fee',
+            'The driver is '.number_format($away / 1000, 1).' km away and asks ₱'.number_format($amount, 0).' extra to come get you. Agree or decline in the app.', ['booking_id' => $b->id]);
+        return $b;
+    }
+
+    /** The passenger agrees to (accepted) or declines (rejected, no strike) the pickup fee the driver asked for. */
+    public function answerPickupFee(Booking $booking, User $passenger, bool $agree): Booking
+    {
+        return $this->transition($booking, $agree ? 'accepted' : 'rejected', $passenger, 'passenger');
+    }
+
+    private function skipped(int $passengerId): array
+    {
+        return array_keys(array_filter(\Cache::get("ride.skip.{$passengerId}", []), fn ($until) => $until > time()));
+    }
+
+    private function skip(int $passengerId, int $driverId): void
+    {
+        $list = array_filter(\Cache::get("ride.skip.{$passengerId}", []), fn ($until) => $until > time());
+        $list[$driverId] = time() + 600;
+        \Cache::put("ride.skip.{$passengerId}", $list, 600);
     }
 
     /** The driver waited at the pickup and the passenger never came: cancel with a no-show strike (checked by GPS). */
@@ -551,7 +620,8 @@ class BookingService
             'accepted' => ['Driver accepted', 'Your tricycle is on the way.'],
             'rejected' => ['Driver unavailable', 'The driver declined. Please book again.'],
             'expired' => $b->scheduled_at ? ['No driver for your booked ride', 'We could not find a free driver in time. Please book again.']
-                : ['No response', 'The driver did not respond. Please book again.'],
+                : ($b->pickup_fee_asked !== null ? ['Request closed', 'You did not answer the pickup fee in time. Please book again.']
+                : ['No response', 'The driver did not respond. Please book again.']),
             'driver_arriving' => ['Driver approaching', 'Your driver is heading to your pickup point.'],
             'arrived' => ['Driver arrived', 'Your driver is at the pickup point.'],
             'in_progress' => ['Trip started', 'Have a safe trip.'],
@@ -563,7 +633,16 @@ class BookingService
         }
         if ($b->driver && in_array($to, ['cancelled', 'expired'], true) && $b->cancelled_by !== 'driver') {
             $this->notifier->notify($b->driver->user_id, "booking.{$to}",
-                $to === 'expired' ? 'Booking request expired' : 'Booking cancelled', $b->cancel_reason, ['booking_id' => $b->id]);
+                $to === 'expired' ? 'Booking request expired' : 'Booking cancelled',
+                $to === 'expired' && $b->pickup_fee_asked !== null ? 'The passenger did not answer your pickup fee.' : $b->cancel_reason, ['booking_id' => $b->id]);
+        }
+        // Answers to the driver's pickup fee.
+        if ($b->driver && $role === 'passenger' && $to === 'rejected') {
+            $this->notifier->notify($b->driver->user_id, 'booking.pickup_fee_declined', 'Pickup fee declined', 'The passenger declined your pickup fee, so the ride is closed.', ['booking_id' => $b->id]);
+        }
+        if ($b->driver && $role === 'passenger' && $to === 'accepted') {
+            $this->notifier->notify($b->driver->user_id, 'booking.pickup_fee_agreed', 'Pickup fee agreed',
+                'The passenger agreed to ₱'.number_format((float) $b->pickup_fee, 0).' extra. Head to the pickup.', ['booking_id' => $b->id]);
         }
     }
 

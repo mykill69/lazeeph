@@ -35,7 +35,7 @@ class LocationGuard
         if ($who->spoof_blocked_until?->isFuture()) {
             if ($who->is_online) $who->update(['is_online' => false]);
             throw new DomainException('Fake GPS was detected on this phone, so you are offline until '.$who->spoof_blocked_until->format('g:i A')
-                .'. Remove any fake location app. The city office has been told.', 'location_blocked', 403,
+                .'. Remove any fake location app. LazeePH has been told.', 'location_blocked', 403,
                 ['blocked_until' => $who->spoof_blocked_until->toIso8601String()]);
         }
         if (! empty($in['rooted']) && ($s['block_rooted'] ?? true)) {
@@ -89,7 +89,7 @@ class LocationGuard
                 'Fake GPS: '.$name, "{$name} ({$code}) was taken offline for {$s['block_minutes']} minutes after repeated fake-location signs.", []);
             $this->notifier->notify($who->user_id, 'location.blocked', 'You are offline',
                 "Fake GPS was detected on your phone. You can go online again at {$until->format('g:i A')} once it is removed.");
-            throw new DomainException("Fake GPS was detected, so you are offline until {$until->format('g:i A')}. The city office has been told.",
+            throw new DomainException("Fake GPS was detected, so you are offline until {$until->format('g:i A')}. LazeePH has been told.",
                 'location_blocked', 403, ['blocked_until' => $until->toIso8601String()]);
         }
         throw new DomainException('Fake GPS detected. Turn off any fake location app, or you will be taken offline.', 'location_rejected', 422,

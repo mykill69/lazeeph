@@ -68,7 +68,7 @@ class PruneData extends Command
             DB::table((new \App\Models\Message)->getTable())->whereIn('booking_id', fn ($q) => $q->select('id')->from((new \App\Models\Booking)->getTable())
                 ->where('city_id', $city->id)->whereNotNull('archived_at')->where('updated_at', '<', $cutoff))->delete();
             DB::table((new \App\Models\SosLocationUpdate)->getTable())->whereIn('sos_incident_id', SosIncident::where('city_id', $city->id)
-                ->where('status', 'closed')->where('closed_at', '<', $cutoff)->select('id'))->delete();
+                ->whereIn('status', ['resolved', 'closed'])->whereRaw('COALESCE(closed_at, resolved_at) < ?', [$cutoff])->select('id'))->delete();
         }
         // Tables that only ever grow: keep each one to the window it is useful for.
         $r = config('trike.retention');
@@ -78,6 +78,11 @@ class PruneData extends Command
         // Expired sign-in tokens (phone apps 30 days, console 12 hours).
         $this->chunkDelete(DB::table('personal_access_tokens')->whereNotNull('expires_at')->where('expires_at', '<', now()->subDay()));
         // Audit database: routine logs for a year. SOS logs are evidence and are never pruned here.
+        // Kinds that are no longer written at all (older rows from before the skip list).
+        $this->chunkDelete(DB::connection('audit')->table('activity_logs')->whereIn('action', config('trike.audit.skip')));
+        // Everyday actions go sooner (config trike.audit.routine); the ones a later check needs stay the full year.
+        $this->chunkDelete(DB::connection('audit')->table('activity_logs')->whereIn('action', config('trike.audit.routine'))
+            ->where('created_at', '<', now()->subDays($r['audit_routine_days'])));
         foreach (['activity_logs', 'login_history', 'security_events', 'booking_status_logs'] as $t) {
             $this->chunkDelete(DB::connection('audit')->table($t)->where('created_at', '<', now()->subDays($r['audit_days'])));
         }

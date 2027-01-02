@@ -7,7 +7,7 @@ flowchart LR
   subgraph Browser["Browser / phone (one React SPA)"]
     P[Passenger /ride]
     D[Driver /drive]
-    A[CTRAMO console /admin]
+    A[Admin console /admin]
     V[Public /verify]
   end
   subgraph Server["Apache + PHP 8.0 (Laravel 9)"]

@@ -3,41 +3,36 @@
 <style>
 #root { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; font-family: 'Nunito', sans-serif; }
 .c01-rain-iris { position: absolute; inset: 0; overflow: hidden; clip-path: circle(0px at 50% 50%); }
-.c01-rain-world { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
-.c01-rain-cap { position: absolute; left: 60px; right: 60px; top: 1640px; display: flex; justify-content: center; }
-.c01-rain-cap span { display: inline-block; max-width: 960px; padding: 18px 34px; border-radius: 999px; background: #4A2511; color: #FFF4E2;
-  font: 900 50px/1.15 'Nunito', sans-serif; text-align: center; }
+.c01-rain-abs { position: absolute; left: 0; top: 0; }
+.c01-rain-cam { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+.c01-rain-cap { position: absolute; left: 50px; right: 50px; bottom: 140px; display: flex; justify-content: center; align-items: flex-end; }
+.c01-rain-cap span { display: inline-block; max-width: 980px; padding: 18px 34px; border-radius: 44px; background: #4A2511; color: #FFF4E2;
+  font: 900 46px/1.2 'Nunito', sans-serif; text-align: center; text-wrap: balance; box-shadow: 0 8px 0 rgba(43,23,12,.25); }
 
 </style>
 <div id="root" data-composition-id="c01-rain" data-width="1080" data-height="1920">
-  <div id="c01-rain-seam" class="clip ck-seam" data-start="0" data-duration="10" data-track-index="0"></div>
-  <div id="c01-rain-iris" class="clip c01-rain-iris" data-start="0" data-duration="10" data-track-index="1">
+  <div id="c01-rain-seam" class="clip ck-seam" data-start="0" data-duration="12.24" data-track-index="0"></div>
+  <div id="c01-rain-iris" class="clip c01-rain-iris" data-start="0" data-duration="12.24" data-track-index="1">
+
     <div class="ck-rainsky"></div>
-    <div id="c01-rain-world" class="c01-rain-world">
+    <div id="c01-rain-cam" class="c01-rain-cam" data-layout-allow-overflow style="transform-origin:300px 1150px">
+    <div id="c01-rain-world" class="c01-rain-abs" style="width:1900px;height:1920px">
       <div style="position:absolute;left:0;top:0"><svg style="position:absolute;left:-200px;top:0;overflow:visible" width="2400" height="1920" viewBox="-200 0 2400 1920">
-  <g fill="#9AA3B5">
-    <path d="M-200 1190 V900 l120 -90 120 90 v290z M120 1190 V960 h190 V1190z M330 1190 V880 l130 -100 130 100 V1190z M640 1190 V990 h220 v200z M1880 1190 V860 l140 -100 140 100 v330z"/>
-  </g>
+  <g fill="#9AA3B5"><path d="M-200 1190 V900 l120 -90 120 90 v290z M120 1190 V960 h190 V1190z M330 1190 V880 l130 -100 130 100 V1190z M640 1190 V990 h220 v200z M1880 1190 V860 l140 -100 140 100 v330z"/></g>
   <g fill="#C9CED8"><rect x="-130" y="950" width="56" height="60"/><rect x="380" y="940" width="56" height="60"/><rect x="480" y="940" width="56" height="60"/><rect x="180" y="1010" width="66" height="56"/></g>
   <path d="M700 1190 q-14 -170 12 -330" stroke="#4A2511" stroke-width="22" fill="none" stroke-linecap="round"/>
-  <path d="M712 860 q-90 -60 -150 10 q80 -10 150 -10 q-60 -100 -140 -80 q90 20 140 80 q20 -110 120 -100 q-80 30 -120 100 q90 -50 150 30 q-80 -30 -150 -30z" fill="#6F9A55" stroke="#4A2511" stroke-width="6" stroke-linejoin="round"/>
+  <g id="c01-rain-palm"><path d="M712 860 q-90 -60 -150 10 q80 -10 150 -10 q-60 -100 -140 -80 q90 20 140 80 q20 -110 120 -100 q-80 30 -120 100 q90 -50 150 30 q-80 -30 -150 -30z" fill="#6F9A55" stroke="#4A2511" stroke-width="6" stroke-linejoin="round"/></g>
   <rect x="-200" y="1190" width="2400" height="64" fill="#D9CBB4" stroke="#4A2511" stroke-width="6"/>
   <rect x="-200" y="1253" width="2400" height="680" fill="#8A7F78"/>
   <path d="M-200 1690 H2200" stroke="#FFF4E2" stroke-width="16" stroke-dasharray="90 70"/>
-  <g fill="#B9C6D6" stroke="#4A2511" stroke-width="4">
-    <ellipse cx="90" cy="1420" rx="120" ry="24"/><ellipse cx="620" cy="1555" rx="170" ry="30"/><ellipse cx="1150" cy="1350" rx="140" ry="24"/><ellipse cx="1600" cy="1520" rx="150" ry="28"/>
-  </g>
+  <g fill="#B9C6D6" stroke="#4A2511" stroke-width="4"><ellipse cx="90" cy="1420" rx="120" ry="24"/><ellipse cx="620" cy="1555" rx="170" ry="30"/><ellipse cx="1150" cy="1350" rx="140" ry="24"/><ellipse cx="1600" cy="1520" rx="150" ry="28"/></g>
 </svg></div>
-      <div id="c01-rain-rainback" class="ck-rain" style="opacity:0.55"></div>
-      <svg style="position:absolute;left:0;top:0;overflow:visible" width="1900" height="1920" viewBox="0 0 1900 1920">
+      <div id="c01-rain-rainback" class="ck-rain" style="opacity:0.55; width:2600px"></div>
+      <div style="position:absolute;left:0px;top:0;width:1900px;height:1920px"><svg style="position:absolute;left:0;top:0;overflow:visible" width="1900" height="1920" viewBox="0 0 1900 1920">
   <rect x="860" y="560" width="1000" height="640" fill="#FBE3C4" stroke="#4A2511" stroke-width="8"/>
-  <rect x="1660" y="800" width="160" height="400" rx="10" fill="#C24B06" stroke="#4A2511" stroke-width="7"/>
-  <circle cx="1690" cy="1010" r="10" fill="#FFB627"/>
-  <rect x="1090" y="730" width="440" height="190" rx="14" fill="#FFF4E2" stroke="#4A2511" stroke-width="7"/>
-  <path d="M1090 800 h440" stroke="#4A2511" stroke-width="5"/>
-  <g stroke="#4A2511" stroke-width="5">
-    <rect x="1120" y="744" width="44" height="56" rx="10" fill="#FFB627"/><rect x="1186" y="752" width="40" height="48" rx="10" fill="#9BCB6B"/><rect x="1400" y="744" width="44" height="56" rx="10" fill="#EE6A12"/><rect x="1466" y="754" width="40" height="46" rx="10" fill="#BFE3F2"/>
-  </g>
+  <rect x="1660" y="800" width="160" height="400" rx="10" fill="#C24B06" stroke="#4A2511" stroke-width="7"/><circle cx="1690" cy="1010" r="10" fill="#FFB627"/>
+  <rect x="1090" y="730" width="440" height="190" rx="14" fill="#FFF4E2" stroke="#4A2511" stroke-width="7"/><path d="M1090 800 h440" stroke="#4A2511" stroke-width="5"/>
+  <g stroke="#4A2511" stroke-width="5"><rect x="1120" y="744" width="44" height="56" rx="10" fill="#FFB627"/><rect x="1186" y="752" width="40" height="48" rx="10" fill="#9BCB6B"/><rect x="1400" y="744" width="44" height="56" rx="10" fill="#EE6A12"/><rect x="1466" y="754" width="40" height="46" rx="10" fill="#BFE3F2"/></g>
   <rect x="950" y="440" width="560" height="112" rx="26" fill="#4A2511"/>
   <text x="1230" y="519" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="1000" font-size="64" fill="#FFB627">SARI-SARI</text>
   <path d="M860 590 H1860 L1890 690 H830z" fill="#EE6A12" stroke="#4A2511" stroke-width="8" stroke-linejoin="round"/>
@@ -45,28 +40,27 @@
   <path d="M830 690 q53 70 106 0z" fill="#EE6A12" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/><path d="M936 690 q53 70 106 0z" fill="#FFF4E2" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/><path d="M1042 690 q53 70 106 0z" fill="#EE6A12" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/><path d="M1148 690 q53 70 106 0z" fill="#FFF4E2" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/><path d="M1254 690 q53 70 106 0z" fill="#EE6A12" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/><path d="M1360 690 q53 70 106 0z" fill="#FFF4E2" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/><path d="M1466 690 q53 70 106 0z" fill="#EE6A12" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/><path d="M1572 690 q53 70 106 0z" fill="#FFF4E2" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/><path d="M1678 690 q53 70 106 0z" fill="#EE6A12" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/><path d="M1784 690 q53 70 106 0z" fill="#FFF4E2" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/>
   <g fill="#A65F2E" stroke="#4A2511" stroke-width="6"><rect x="982" y="722" width="36" height="480" rx="10"/><rect x="1602" y="722" width="36" height="480" rx="10"/></g>
   <ellipse cx="1300" cy="1212" rx="250" ry="22" fill="rgba(74,37,17,.18)"/>
-</svg>
-      <div id="c01-rain-sway" style="position:absolute;left:0;top:0;width:1900px;height:1920px;transform-origin:1300px 800px">
+</svg><div id="c01-rain-sway" style="position:absolute;left:0;top:0;width:1900px;height:1920px;transform-origin:1310px 800px">
   <svg style="position:absolute;left:0;top:0;overflow:visible" width="1900" height="1920" viewBox="0 0 1900 1920"><path d="M1000 800 L1062 920 M1620 800 L1558 920" stroke="#4A2511" stroke-width="10" stroke-linecap="round"/>
     <path d="M1060 920 Q1300 1040 1540 920 Q1470 1165 1300 1170 Q1130 1165 1060 920z" fill="#C24B06" stroke="#4A2511" stroke-width="8" stroke-linejoin="round"/></svg>
   <div style="position:absolute;left:1120px;top:722px;width:360px;height:414px;transform:rotate(-11deg)"><svg width="360" height="414" style="display:block;overflow:visible" viewBox="0 0 400 460">
   <g id="c01-rain-lz-all">
-    <!-- legs -->
+    
     <g id="c01-rain-lz-legs">
       <path d="M120 400 q-10 45 30 52 q34 4 36 -34 z" fill="#8B4A22" stroke="#4A2511" stroke-width="6" stroke-linejoin="round"/>
       <path d="M280 400 q10 45 -30 52 q-34 4 -36 -34 z" fill="#8B4A22" stroke="#4A2511" stroke-width="6" stroke-linejoin="round"/>
     </g>
-    <!-- body -->
+    
     <g id="c01-rain-lz-body">
       <ellipse cx="200" cy="340" rx="118" ry="100" fill="#A65F2E" stroke="#4A2511" stroke-width="7"/>
       <ellipse cx="200" cy="356" rx="70" ry="62" fill="#C98A55"/>
     </g>
-    <!-- left arm (viewer's left), pivot at shoulder 112,300 -->
+    
     <g id="c01-rain-lz-armL">
       <path d="M118 286 C 70 300, 58 360, 92 392 C 110 408, 136 396, 132 376 C 126 346, 140 318, 150 304 Z" fill="#A65F2E" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/>
       <path d="M84 388 l-6 22 M98 396 l-2 22 M112 398 l4 20" stroke="#FFF1DF" stroke-width="7" stroke-linecap="round"/>
     </g>
-    <!-- right arm holding phone, pivot 288,300 -->
+    
     <g id="c01-rain-lz-armR">
       <g id="c01-rain-lz-phone">
         <rect x="282" y="196" width="62" height="104" rx="12" fill="#2B170C" transform="rotate(14 313 248)"/>
@@ -74,13 +68,13 @@
       </g>
       <path d="M282 288 C 318 280, 340 262, 338 236 C 336 214, 312 214, 306 232 C 300 250, 280 262, 252 270 Z" fill="#A65F2E" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/>
     </g>
-    <!-- head, pivot at neck 200,250 -->
+    
     <g id="c01-rain-lz-head">
       <path d="M182 64 q6 -26 24 -30 M206 62 q14 -22 32 -18" stroke="#4A2511" stroke-width="7" fill="none" stroke-linecap="round"/>
       <ellipse cx="200" cy="160" rx="140" ry="118" fill="#A65F2E" stroke="#4A2511" stroke-width="8"/>
-      <!-- cream face mask -->
+      
       <path d="M200 92 C 270 80, 322 120, 318 170 C 314 222, 262 250, 200 250 C 138 250, 86 222, 82 170 C 78 120, 130 80, 200 92 Z" fill="#FBE3C4"/>
-      <!-- eye patches -->
+      
       <path d="M96 150 C 110 124, 160 126, 172 150 C 180 168, 160 180, 134 178 C 110 176, 90 168, 96 150 Z" fill="#6B3516"/>
       <path d="M304 150 C 290 124, 240 126, 228 150 C 220 168, 240 180, 266 178 C 290 176, 310 168, 304 150 Z" fill="#6B3516"/>
       <g id="c01-rain-lz-eyes-shut">
@@ -101,16 +95,14 @@
 </svg></div>
   <svg style="position:absolute;left:0;top:0;overflow:visible" width="1900" height="1920" viewBox="0 0 1900 1920"><path d="M1060 920 Q1300 1140 1560 920 Q1490 1190 1300 1196 Q1120 1190 1060 920z" fill="#EE6A12" stroke="#4A2511" stroke-width="8" stroke-linejoin="round"/>
     <path d="M1110 1050 Q1300 1140 1500 1048 M1150 1120 Q1300 1176 1455 1118" stroke="#FFF4E2" stroke-width="12" fill="none" stroke-linecap="round"/></svg>
-</div>
+</div></div>
       <div style="position:absolute;left:-200px;top:0;width:1030px;height:1920px;overflow:hidden"><div id="c01-rain-rainfront" class="ck-rain" style="opacity:0.8"></div></div>
       <svg id="c01-rain-leaf" style="position:absolute;left:0px;top:0px;opacity:0" width="90" height="60" viewBox="0 0 90 60"><path d="M4 40 Q30 -6 86 8 Q70 60 4 40z" fill="#9BCB6B" stroke="#4A2511" stroke-width="5" stroke-linejoin="round"/><path d="M4 40 Q40 30 70 16" stroke="#4A2511" stroke-width="4" fill="none"/></svg>
-      <div id="c01-rain-nonoy" style="position:absolute;left:144px;top:862px;width:312px;height:672px">
-        <div style="position:absolute;left:50px;top:620px;width:220px;height:36px;border-radius:50%;background:rgba(74,37,17,.22)"></div>
-        <div style="position:relative"><svg width="312" height="672" style="display:block;overflow:visible" viewBox="0 0 260 560">
+      <div id="c01-rain-nonoy" style="position:absolute; left:144px; top:862px; "><div style="position:absolute; left:50px; top:620px; width:220px; height:34px; border-radius:50%; background:rgba(74,37,17,.2)"></div><div id="c01-rain-nonoy-b" style="position:relative; transform-origin:50% 100%"><div style="position:relative"><svg width="312" height="672" style="display:block;overflow:visible" viewBox="0 0 260 560">
   <g id="c01-rain-nn-all">
     <g id="c01-rain-nn-legL"><path d="M96 356 h34 l-4 160 h-30 z" fill="#2E3A59"/><path d="M84 510 h46 q6 18 -8 22 h-42 q-10 -10 4 -22z" fill="#FFF1DF" stroke="#4A2511" stroke-width="4"/></g>
     <g id="c01-rain-nn-legR"><path d="M132 356 h34 l4 160 h-30 z" fill="#2E3A59"/><path d="M138 510 h46 q10 12 4 22 h-42 q-14 -4 -8 -22z" fill="#FFF1DF" stroke="#4A2511" stroke-width="4"/></g>
-    <!-- shirt -->
+    
     <path d="M78 214 q52 -26 104 0 l10 150 q-62 14 -124 0 z" fill="#FFB627" stroke="#4A2511" stroke-width="5" stroke-linejoin="round"/>
     <path d="M110 206 q20 18 40 0" stroke="#4A2511" stroke-width="5" fill="none"/>
     <g id="c01-rain-nn-armL"><path d="M84 222 q-30 60 -24 130" stroke="#FFB627" stroke-width="30" fill="none" stroke-linecap="round"/><circle cx="60" cy="356" r="16" fill="#C98552"/><rect x="48" y="322" width="26" height="18" rx="5" fill="#FFF4E2" stroke="#4A2511" stroke-width="5"/></g>
@@ -118,150 +110,255 @@
       <path d="M176 222 q30 60 24 130" stroke="#FFB627" stroke-width="30" fill="none" stroke-linecap="round"/><circle cx="200" cy="356" r="16" fill="#C98552"/>
       <g id="c01-rain-nn-phone" style="opacity:0"><rect x="186" y="318" width="34" height="58" rx="7" fill="#2B170C"/><rect x="190" y="324" width="26" height="44" rx="4" fill="#EE6A12"/></g>
     </g>
-    <!-- head -->
+    
     <g id="c01-rain-nn-head">
       <rect x="118" y="172" width="24" height="30" fill="#B57746"/>
       <ellipse cx="130" cy="120" rx="62" ry="66" fill="#C98552" stroke="#4A2511" stroke-width="5"/>
       <path d="M68 116 C 62 60, 110 42, 140 50 C 170 44, 200 70, 192 112 C 180 92, 150 84, 120 90 C 100 94, 80 100, 68 116 Z" fill="#1E0F07"/>
       <g id="c01-rain-nn-brows"><path d="M98 104 q12 -8 24 -2 M162 104 q-12 -8 -24 -2" stroke="#1E0F07" stroke-width="6" fill="none" stroke-linecap="round"/></g>
-      <circle cx="110" cy="124" r="7" fill="#1E0F07"/><circle cx="150" cy="124" r="7" fill="#1E0F07"/>
+      <g id="c01-rain-nn-eyes"><circle cx="110" cy="124" r="7" fill="#1E0F07"/><circle cx="150" cy="124" r="7" fill="#1E0F07"/></g>
       <g id="c01-rain-nn-mouth-smile"><path d="M114 152 q16 14 32 0" stroke="#4A2511" stroke-width="5" fill="none" stroke-linecap="round"/></g>
       <g id="c01-rain-nn-mouth-open" style="opacity:0"><ellipse cx="130" cy="156" rx="14" ry="11" fill="#4A2511"/></g>
     </g>
   </g>
-</svg></div>
-      </div>
-      <svg class="c01-rain-drip" id="c01-rain-drip0" style="position:absolute;left:232px;top:1010px;opacity:0" width="28" height="40" viewBox="0 0 28 40"><path d="M14 2 C22 16 26 22 26 27 a12 12 0 0 1 -24 0 C2 22 6 16 14 2z" fill="#8CC8E4" stroke="#4A2511" stroke-width="3"/></svg><svg class="c01-rain-drip" id="c01-rain-drip1" style="position:absolute;left:372px;top:1090px;opacity:0" width="28" height="40" viewBox="0 0 28 40"><path d="M14 2 C22 16 26 22 26 27 a12 12 0 0 1 -24 0 C2 22 6 16 14 2z" fill="#8CC8E4" stroke="#4A2511" stroke-width="3"/></svg><svg class="c01-rain-drip" id="c01-rain-drip2" style="position:absolute;left:262px;top:1210px;opacity:0" width="28" height="40" viewBox="0 0 28 40"><path d="M14 2 C22 16 26 22 26 27 a12 12 0 0 1 -24 0 C2 22 6 16 14 2z" fill="#8CC8E4" stroke="#4A2511" stroke-width="3"/></svg><svg class="c01-rain-drip" id="c01-rain-drip3" style="position:absolute;left:350px;top:940px;opacity:0" width="28" height="40" viewBox="0 0 28 40"><path d="M14 2 C22 16 26 22 26 27 a12 12 0 0 1 -24 0 C2 22 6 16 14 2z" fill="#8CC8E4" stroke="#4A2511" stroke-width="3"/></svg><svg class="c01-rain-drip" id="c01-rain-drip4" style="position:absolute;left:300px;top:1270px;opacity:0" width="28" height="40" viewBox="0 0 28 40"><path d="M14 2 C22 16 26 22 26 27 a12 12 0 0 1 -24 0 C2 22 6 16 14 2z" fill="#8CC8E4" stroke="#4A2511" stroke-width="3"/></svg>
-      <div id="c01-rain-chipN" class="ck-chip" style="left:215px;top:790px;opacity:0" data-layout-allow-overlap>TOTOY</div>
-      <div id="c01-rain-chipL" class="ck-chip" style="left:1215px;top:650px;opacity:0" data-layout-allow-overlap>LAZEE</div>
+</svg><svg id="c01-rain-drip0" style="position:absolute;left:88px;top:148px;opacity:0;overflow:visible" width="28" height="40.04" viewBox="0 0 28 40"><path d="M14 2 C22 16 26 22 26 27 a12 12 0 0 1 -24 0 C2 22 6 16 14 2z" fill="#8CC8E4" stroke="#4A2511" stroke-width="3"/></svg><svg id="c01-rain-drip1" style="position:absolute;left:228px;top:228px;opacity:0;overflow:visible" width="28" height="40.04" viewBox="0 0 28 40"><path d="M14 2 C22 16 26 22 26 27 a12 12 0 0 1 -24 0 C2 22 6 16 14 2z" fill="#8CC8E4" stroke="#4A2511" stroke-width="3"/></svg><svg id="c01-rain-drip2" style="position:absolute;left:118px;top:348px;opacity:0;overflow:visible" width="28" height="40.04" viewBox="0 0 28 40"><path d="M14 2 C22 16 26 22 26 27 a12 12 0 0 1 -24 0 C2 22 6 16 14 2z" fill="#8CC8E4" stroke="#4A2511" stroke-width="3"/></svg><svg id="c01-rain-drip3" style="position:absolute;left:206px;top:78px;opacity:0;overflow:visible" width="28" height="40.04" viewBox="0 0 28 40"><path d="M14 2 C22 16 26 22 26 27 a12 12 0 0 1 -24 0 C2 22 6 16 14 2z" fill="#8CC8E4" stroke="#4A2511" stroke-width="3"/></svg><svg id="c01-rain-drip4" style="position:absolute;left:156px;top:408px;opacity:0;overflow:visible" width="28" height="40.04" viewBox="0 0 28 40"><path d="M14 2 C22 16 26 22 26 27 a12 12 0 0 1 -24 0 C2 22 6 16 14 2z" fill="#8CC8E4" stroke="#4A2511" stroke-width="3"/></svg></div></div></div>
+      <div id="c01-rain-bubB" class="ck-bubble ck-tail-d" style="left:120px; top:650px; opacity:0; transform-origin:20% 100%" data-layout-allow-overlap><span data-layout-allow-overlap>Brrr...</span></div>
+      <div id="c01-rain-bubN" class="ck-bubble ck-tail-d" style="left:170px; top:650px; opacity:0; transform-origin:20% 100%" data-layout-allow-overlap><span data-layout-allow-overlap>Seriously?!</span></div>
     </div>
-    <div id="c01-rain-bubN" class="ck-bubble ck-tail-d" style="left:130px;top:700px;opacity:0" data-layout-allow-overlap><span data-layout-allow-overlap>20 minutes?!</span></div>
-    <div id="c01-rain-bubL" class="ck-bubble ck-orange ck-tail-d" style="left:470px;top:650px;opacity:0" data-layout-allow-overlap><span data-layout-allow-overlap>Why walk?</span></div>
-    <div id="c01-rain-dim" style="position:absolute;inset:0;background:rgba(43,23,12,.45);opacity:0"></div>
-    <div id="c01-rain-phone" class="ck-phone" style="left:290px;top:420px;width:500px;height:1000px;opacity:0">
-      <div class="ck-phone-screen"><img src="assets/captures/home.png" alt=""></div><div class="ck-phone-notch"></div>
     </div>
-    <div id="c01-rain-ring" style="position:absolute;left:324px;top:625px;width:120px;height:120px;border-radius:50%;border:12px solid #EE6A12;box-sizing:border-box;opacity:0"></div>
-    <svg id="c01-rain-finger" style="position:absolute;left:358px;top:683px;overflow:visible;opacity:0" width="110" height="140" viewBox="0 0 110 140"><path d="M26 8 q13 -10 22 4 l6 46 34 8 q18 6 14 28 l-10 42 h-52 l-32 -40 q-6 -16 12 -12 l14 12 -14 -70 q-2 -14 6 -18z" fill="#FBE3C4" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/></svg>
-    <div id="c01-rain-cap1" class="c01-rain-cap" style="opacity:0"><span data-layout-allow-overlap>Meet Totoy.</span></div>
-    <div id="c01-rain-cap2" class="c01-rain-cap" style="opacity:0"><span data-layout-allow-overlap>20 minutes in the rain...</span></div>
-    <div id="c01-rain-cap3" class="c01-rain-cap" style="opacity:0"><span data-layout-allow-overlap>...and not a single tricycle!</span></div>
-    <div id="c01-rain-cap4" class="c01-rain-cap" style="opacity:0"><span data-layout-allow-overlap>But his buddy Lazee?</span></div>
-    <div id="c01-rain-cap5" class="c01-rain-cap" style="opacity:0"><span data-layout-allow-overlap>Totally chill.</span></div>
-    <div id="c01-rain-cap6" class="c01-rain-cap" style="opacity:0"><span data-layout-allow-overlap>Why walk? It's just one tap!</span></div>
+    <div id="c01-rain-bubL" class="ck-bubble ck-orange ck-tail-d" style="left:540px; top:590px; opacity:0; transform-origin:20% 100%" data-layout-allow-overlap><span data-layout-allow-overlap>Why walk?</span></div>
+    <div id="c01-rain-dim" style="position:absolute;inset:0;background:rgba(43,23,12,.32);opacity:0"></div>
+    <div id="c01-rain-phone" class="ck-phone" style="left:50px; top:330px; width:420px; height:840px; opacity:0; box-shadow:0 18px 0 rgba(74,37,17,.22); "><div class="ck-phone-screen"><img src="assets/captures/home.png" alt=""></div><div class="ck-phone-notch"></div></div>
+    <div id="c01-rain-ring" style="position:absolute;left:66px;top:498px;width:120px;height:120px;border-radius:50%;border:12px solid #EE6A12;box-sizing:border-box;opacity:0"></div>
+    <div style="position:absolute;left:89px;top:554px"><svg id="c01-rain-finger" style="position:absolute;left:0;top:0;overflow:visible;opacity:0" width="110" height="140" viewBox="0 0 110 140"><path d="M26 8 q13 -10 22 4 l6 46 34 8 q18 6 14 28 l-10 42 h-52 l-32 -40 q-6 -16 12 -12 l14 12 -14 -70 q-2 -14 6 -18z" fill="#FBE3C4" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/></svg></div>
+    <div id="c01-rain-bubL2" class="ck-bubble ck-orange ck-tail-d" style="left:490px; top:590px; opacity:0; transform-origin:20% 100%" data-layout-allow-overlap><span data-layout-allow-overlap>It's just one tap!</span></div>
+    <div id="c01-rain-clock" class="ck-chip" style="left:44px; top:96px; opacity:0; gap:12px; padding:12px 26px 12px 14px; font-size:38px; transform-origin:0 50%" data-layout-allow-overlap><svg width="50" height="50" viewBox="0 0 50 50" style="flex:none"><circle cx="25" cy="25" r="21" fill="#FFF4E2" stroke="#4A2511" stroke-width="5"/><path d="M25 25 l-8 -6" stroke="#4A2511" stroke-width="5" stroke-linecap="round"/><g id="c01-rain-mh"><path d="M25 25 v-14" stroke="#EE6A12" stroke-width="4" stroke-linecap="round"/></g><circle cx="25" cy="25" r="3.5" fill="#4A2511"/></svg><span data-layout-allow-overlap>7:40 AM</span></div>
+    <div id="c01-rain-cap0" class="c01-rain-cap" style="opacity:0"><span data-layout-allow-overlap>Meet Totoy. First class at eight,</span></div>
+    <div id="c01-rain-cap1" class="c01-rain-cap" style="opacity:0"><span data-layout-allow-overlap>and he's been standing in the rain</span></div>
+    <div id="c01-rain-cap2" class="c01-rain-cap" style="opacity:0"><span data-layout-allow-overlap>for twenty minutes. Not a single tricycle!</span></div>
+    <div id="c01-rain-cap3" class="c01-rain-cap" style="opacity:0"><span data-layout-allow-overlap>His buddy Lazee? Totally chill.</span></div>
   </div>
 </div>
 <script>
 (function () {
-  var P = 'c01-rain-';
+  var P = 'c01-rain-', D = 12.24;
   var $ = function (id) { return '#' + P + id; };
-  var D = 10;
   var tl = gsap.timeline({ paused: true });
-  var seen = {};
-  // fromTo; only the first tween of a target+property renders immediately
-  function ft(t, a, b, dur, at, ease) {
-    var later = false;
-    Object.keys(b).forEach(function (k) { if (k === 'svgOrigin' || k === 'transformOrigin') return; if (seen[t + k]) later = true; seen[t + k] = 1; });
-    var v = Object.assign({ duration: dur, ease: ease || 'power2.out' }, b);
-    if (later) v.immediateRender = false;
-    tl.fromTo(t, a, v, at);
+  // Character animation helpers for the LazeePH cartoon. PASTE this block into your scene's <script>, above the
+  // timeline. Everything is deterministic (no random, no clock): it only adds tweens/sets to YOUR paused timeline.
+  // SVG parts: GSAP needs the pivot as svgOrigin "x y" in the SVG's own viewBox units (see characters.html comments).
+  const A = {
+    // Lip flap. `windows` = the line's `mouth` list from voice-schedule.json (scene-local seconds): the mouth only
+    // moves while there is sound. open/shut = the two mouth groups. Optional `head` gets a small talking bob.
+    talk(tl, open, shut, windows, head, headOrigin) {
+      for (const [a, b] of windows) {
+        let t = a, on = true, k = 0
+        while (t < b - 0.04) {
+          tl.set(open, { opacity: on ? 1 : 0 }, t); tl.set(shut, { opacity: on ? 0 : 1 }, t)
+          t += on ? 0.10 + (k % 3) * 0.02 : 0.07 + (k % 2) * 0.02; on = !on; k++
+        }
+        tl.set(open, { opacity: 0 }, b); tl.set(shut, { opacity: 1 }, b)
+        if (head) tl.fromTo(head, { rotation: 0 }, { rotation: 3, svgOrigin: headOrigin, duration: Math.max(0.2, (b - a) / 2), ease: 'sine.inOut', yoyo: true, repeat: 1 }, a)
+      }
+    },
+    // Blink: squash the eye group flat and back. times = scene-local seconds (every 2.5-4s, not while a big move).
+    blink(tl, eyes, origin, times) {
+      for (const t of times) {
+        tl.fromTo(eyes, { scaleY: 1 }, { scaleY: 0.1, svgOrigin: origin, duration: 0.06, ease: 'power1.in' }, t)
+        tl.fromTo(eyes, { scaleY: 0.1 }, { scaleY: 1, svgOrigin: origin, duration: 0.09, ease: 'power1.out', immediateRender: false }, t + 0.06)
+      }
+    },
+    // Idle breathing for the whole visible time (so nobody is ever frozen). el = the character's body/all group.
+    breathe(tl, el, origin, t0, t1, amt = 0.025, period = 1.6) {
+      const half = period / 2, n = Math.max(1, Math.floor((t1 - t0) / half))
+      tl.fromTo(el, { scaleY: 1 }, { scaleY: 1 + amt, svgOrigin: origin, duration: half, ease: 'sine.inOut', yoyo: true, repeat: n - 1 }, t0)
+    },
+    // Walk / run cycle: legs swing opposite, body bobs. Move the character itself (x) separately with one tween.
+    walk(tl, legL, legR, oL, oR, body, t0, t1, step = 0.26, ang = 20) {
+      const n = Math.max(1, Math.floor((t1 - t0) / step))
+      tl.fromTo(legL, { rotation: -ang }, { rotation: ang, svgOrigin: oL, duration: step, ease: 'sine.inOut', yoyo: true, repeat: n - 1 }, t0)
+      tl.fromTo(legR, { rotation: ang }, { rotation: -ang, svgOrigin: oR, duration: step, ease: 'sine.inOut', yoyo: true, repeat: n - 1 }, t0)
+      if (body) tl.fromTo(body, { y: 0 }, { y: -8, duration: step / 2, ease: 'sine.inOut', yoyo: true, repeat: n * 2 - 1 }, t0)
+      tl.set([legL, legR], { rotation: 0, svgOrigin: oL }, t1)
+    },
+    // Wave / gesture: an arm swings between two angles `times` times.
+    wave(tl, arm, origin, t0, from, to, times = 3, each = 0.18) {
+      tl.fromTo(arm, { rotation: from }, { rotation: to, svgOrigin: origin, duration: each, ease: 'sine.inOut', yoyo: true, repeat: times * 2 - 1 }, t0)
+    },
+    // Wheels: full turns over a time span (linear is fine for wheels). origins = one "x y" per wheel.
+    wheels(tl, wheels, origins, t0, t1, turns) {
+      wheels.forEach((w, i) => tl.fromTo(w, { rotation: 0 }, { rotation: 360 * turns, svgOrigin: origins[i], duration: t1 - t0, ease: 'none' }, t0))
+    },
+    // Engine idle / vehicle bounce while driving.
+    bounce(tl, el, t0, t1, amp = 4, period = 0.16) {
+      const n = Math.max(1, Math.floor((t1 - t0) / period))
+      tl.fromTo(el, { y: 0 }, { y: -amp, duration: period, ease: 'sine.inOut', yoyo: true, repeat: n - 1 }, t0)
+    },
+    // Landing squash (after a jump / pop-in): quick squash then settle.
+    squash(tl, el, origin, t) {
+      tl.fromTo(el, { scaleX: 1, scaleY: 1 }, { scaleX: 1.08, scaleY: 0.9, svgOrigin: origin, duration: 0.08, ease: 'power2.out' }, t)
+      tl.fromTo(el, { scaleX: 1.08, scaleY: 0.9 }, { scaleX: 1, scaleY: 1, svgOrigin: origin, duration: 0.35, ease: 'back.out(3)', immediateRender: false }, t + 0.08)
+    },
+    // Rain / falling loop: a layer of streaks moved down by its own height, repeated (linear OK for rain).
+    loopY(tl, el, dist, t0, t1, period) {
+      const n = Math.max(1, Math.floor((t1 - t0) / period))
+      tl.fromTo(el, { y: 0 }, { y: dist, duration: period, ease: 'none', repeat: n - 1 }, t0)
+    },
   }
-  // back-and-forth between a and b, n half-swings, ends on a if n is even
-  function osc(t, a, b, half, at, n, ease) {
-    tl.fromTo(t, a, Object.assign({ duration: half, ease: ease || 'sine.inOut', yoyo: true, repeat: n - 1, immediateRender: false }, b), at);
+  
+  // the narrator's words (scene-local seconds) - only used to move a character's mouth when the narrator voices them
+  var WD = [[0.6,0.792],[0.804,1.324],[1.741,1.961],[1.961,2.285],[2.297,2.389],[2.401,2.702],[3.223,3.269],[3.28,3.385],[3.396,3.512],[3.512,3.94],[3.94,3.986],[3.986,4.056],[4.056,4.426],[4.438,4.577],[4.577,4.843],[4.843,5.306],[5.665,5.792],[5.792,5.838],[5.838,6.151],[6.162,6.834],[7.204,7.297],[7.297,7.517],[7.517,7.968],[8.338,8.605],[8.605,9.01],[9.392,9.554],[9.565,9.889],[10.26,10.329],[10.329,10.491],[10.491,10.723],[10.723,11.105]];
+  function sel(id) { return id.charAt(0) === '#' ? id : $(id); }
+  // fromTo that never pre-renders (rest poses come from S(..., 0)); any from-only key is held in the TO vars too
+  function F(id, from, to, at) {
+    var v = Object.assign({ immediateRender: false }, to);
+    Object.keys(from).forEach(function (k) { if (!(k in v)) v[k] = from[k]; });
+    tl.fromTo(sel(id), from, v, at);
   }
-  function pop(t, at) { ft(t, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1 }, 0.28, at, 'back.out(2)'); }
-  function gone(t, at) { ft(t, { opacity: 1, scale: 1 }, { opacity: 0, scale: 0.6 }, 0.16, at, 'power2.in'); }
-  function on(t, at) { tl.set(t, { opacity: 1 }, at); }
-  function off(t, at) { tl.set(t, { opacity: 0 }, at); }
-  function talk(shut, open, a, b) {
-    for (var x = a, i = 0; x < b; x += 0.12, i++) { tl.set(open, { opacity: i % 2 ? 0 : 1 }, x); tl.set(shut, { opacity: i % 2 ? 1 : 0 }, x); }
-    tl.set(open, { opacity: 0 }, b); tl.set(shut, { opacity: 1 }, b);
+  function S(id, props, at) { tl.set(sel(id), props, at); }
+  function pop(id, at, off, dur) {
+    F(id, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: dur || 0.3, ease: 'back.out(1.8)' }, at);
+    if (off) F(id, { opacity: 1, scale: 1 }, { opacity: 0, scale: 0.7, duration: 0.15, ease: 'power2.in' }, off);
   }
-  function breathe(t, origin) {
-    tl.fromTo(t, { scaleY: 1, svgOrigin: origin }, { scaleY: 1.022, svgOrigin: origin, duration: 0.8, ease: 'sine.inOut', yoyo: true, repeat: Math.max(0, Math.floor(D / 0.8) - 1) }, 0);
+  function fade(id, a, b, at, dur) { F(id, { opacity: a }, { opacity: b, duration: dur || 0.2, ease: 'power1.inOut' }, at); }
+  function rot(id, origin, a, b, at, dur, ease) { F(id, { rotation: a }, { rotation: b, svgOrigin: origin, duration: dur || 0.3, ease: ease || 'back.out(1.7)' }, at); }
+  // swing between a and b n half-swings (n even ends on a)
+  function osc(id, prop, a, b, at, half, n, origin, ease) {
+    var f = {}, t = { duration: half, ease: ease || 'sine.inOut', yoyo: true, repeat: n - 1 };
+    f[prop] = a; t[prop] = b; if (origin) t.svgOrigin = origin;
+    F(id, f, t, at);
   }
-  function caps(list, end) {
-    list.forEach(function (c, i) {
-      var t = $('cap' + (i + 1));
-      ft(t, { y: 20, opacity: 0 }, { y: 0, opacity: 1 }, 0.18, c[0], 'back.out(2)');
-      if (i < list.length - 1) tl.set(t, { opacity: 0 }, list[i + 1][0]);
-      else tl.to(t, { opacity: 0, duration: 0.15 }, end + 0.3);
-    });
+  // mouth moves only while the narrator voices this character's quoted words (a..b), + a small head bob on y
+  function talkW(inst, a, b, bob) {
+    var w = WD.filter(function (x) { return x[0] >= a - 0.01 && x[0] < b; });
+    A.talk(tl, $(inst + '-mouth-open'), $(inst + '-mouth-smile'), w, null);
+    w.forEach(function (x) { F(inst + '-head', { y: 0 }, { y: -(bob || 6), duration: Math.max(0.07, (x[1] - x[0]) / 2), ease: 'sine.inOut', yoyo: true, repeat: 1 }, x[0]); });
   }
-  function rainfall(t, dur) { tl.fromTo(t, { y: 0 }, { y: 300, duration: dur, ease: 'none', repeat: Math.max(0, Math.floor(D / dur) - 1) }, 0); }
+  // a held expression: mouth open (gasp / laugh / grin) from a to b
+  function mouth(inst, a, b) { S(inst + '-mouth-open', { opacity: 1 }, a); S(inst + '-mouth-smile', { opacity: 0 }, a); S(inst + '-mouth-open', { opacity: 0 }, b); S(inst + '-mouth-smile', { opacity: 1 }, b); }
+  function blink(id, origin, times) { A.blink(tl, $(id), origin, times); }
+  // Lazee's lazy nod (his eyes are shut by default)
+  function nod(inst, at, base, ang, dur) { F(inst + '-head', { rotation: base }, { rotation: base + ang, svgOrigin: '200 250', duration: dur || 0.6, ease: 'sine.inOut', yoyo: true, repeat: 1 }, at); }
+  // landing squash on an HTML wrapper (origin from its CSS transform-origin)
+  function squash(id, at, k) { k = k || 1; F(id, { scaleX: 1, scaleY: 1 }, { scaleX: 1 + 0.1 * k, scaleY: 1 - 0.12 * k, duration: 0.08, ease: 'power2.out' }, at); F(id, { scaleX: 1 + 0.1 * k, scaleY: 1 - 0.12 * k }, { scaleX: 1, scaleY: 1, duration: 0.35, ease: 'back.out(3)' }, at + 0.08); }
+  function eyesOpen(inst, a, b) { S(inst + '-eyes-shut', { opacity: 0 }, a); S(inst + '-eyes-open', { opacity: 1 }, a); S(inst + '-eyes-shut', { opacity: 1 }, b); S(inst + '-eyes-open', { opacity: 0 }, b); }
 
   // iris in / out (frame.md seams)
-  tl.set($('iris'), { clipPath: 'circle(0px at 50% 50%)' }, 0);
   tl.fromTo($('iris'), { clipPath: 'circle(0px at 50% 50%)' }, { clipPath: 'circle(1300px at 50% 50%)', duration: 0.55, ease: 'power3.out' }, 0.10);
   tl.fromTo($('iris'), { clipPath: 'circle(1300px at 50% 50%)' }, { clipPath: 'circle(0px at 50% 50%)', duration: 0.54, ease: 'power3.in', immediateRender: false }, D - 0.62);
+  // time-of-day chip: pops in, the minute hand keeps ticking round
+  F('clock', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.8)' }, 0.4);
+  F('mh', { rotation: 0 }, { rotation: 360, svgOrigin: '25 25', duration: D - 0.4, ease: 'none' }, 0.4);
+  // captions = the narration in short phrases, each from its first word to just before the next phrase
+  F('cap0', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.16, ease: 'back.out(2)' }, 0.55);
+  F('cap0', { opacity: 1 }, { opacity: 0, duration: 0.1, ease: 'power1.in' }, 3.06);
+  F('cap1', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.16, ease: 'back.out(2)' }, 3.17);
+  F('cap1', { opacity: 1 }, { opacity: 0, duration: 0.1, ease: 'power1.in' }, 4.28);
+  F('cap2', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.16, ease: 'back.out(2)' }, 4.39);
+  F('cap2', { opacity: 1 }, { opacity: 0, duration: 0.1, ease: 'power1.in' }, 7.04);
+  F('cap3', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.16, ease: 'back.out(2)' }, 7.15);
+  F('cap3', { opacity: 1 }, { opacity: 0, duration: 0.1, ease: 'power1.in' }, 9.23);
 
+  // ---- rest poses
+  S('nn-head', { svgOrigin: '130 200', rotation: 0 }, 0);
+  S('nn-armL', { svgOrigin: '84 222', rotation: 0 }, 0); S('nn-armR', { svgOrigin: '176 222', rotation: 0 }, 0);
+  S('nn-legL', { svgOrigin: '113 358', rotation: 0 }, 0); S('nn-legR', { svgOrigin: '149 358', rotation: 0 }, 0);
+  S('lz-head', { svgOrigin: '200 250', rotation: 12 }, 0);
+  S('lz-armR', { svgOrigin: '288 300', rotation: 0 }, 0); S('lz-armL', { svgOrigin: '112 300', rotation: 0 }, 0);
 
-  caps([[0.6,"Meet Totoy."],[1.7,"20 minutes in the rain..."],[3,"...and not a single tricycle!"],[4.8,"But his buddy Lazee?"],[6.1,"Totally chill."],[7.2,"Why walk? It's just one tap!"]], 9.3);
-  rainfall($('rainback'), 0.42); rainfall($('rainfront'), 0.3);
-  breathe($('nn-all'), '130 532'); breathe($('lz-body'), '200 440');
-  osc($('sway'), { rotation: -1.6 }, { rotation: 1.6 }, 1.25, 0, 8);
+  // ---- environment: rain never stops, hammock sways, palm rustles, Totoy drips
+  A.loopY(tl, $('rainback'), 300, 0, D, 0.42); A.loopY(tl, $('rainfront'), 300, 0, D, 0.3);
+  osc('sway', 'rotation', -1.8, 1.8, 0, 1.2, 10);
+  osc('palm', 'rotation', 0, 3, 0, 0.7, 17, '712 860');
+  for (var i = 0; i < 5; i++) tl.fromTo($('drip' + i), { y: 0, opacity: 0 }, { keyframes: [{ y: 30, opacity: 1, duration: 0.16 }, { y: 170, opacity: 0, duration: 0.4 }], ease: 'none', repeat: 18, repeatDelay: 0.05 + i * 0.02, immediateRender: false }, 0.2 + i * 0.11);
 
-  // Totoy walks in, soaked
-  ft($('nonoy'), { x: -520 }, { x: 0 }, 0.95, 0.45, 'power2.out');
-  ft($('nonoy'), { scaleY: 1, transformOrigin: '50% 95%' }, { scaleY: 0.93, transformOrigin: '50% 95%' }, 0.1, 1.38);
-  ft($('nonoy'), { scaleY: 0.93 }, { scaleY: 1 }, 0.25, 1.48, 'back.out(3)');
-  ft($('nn-legL'), { rotation: -18, svgOrigin: '110 360' }, { rotation: 18, svgOrigin: '110 360' }, 0.19, 0.45, 'sine.inOut');
-  osc($('nn-legL'), { rotation: 18, svgOrigin: '110 360' }, { rotation: -18, svgOrigin: '110 360' }, 0.19, 0.64, 3);
-  ft($('nn-legL'), { rotation: -18 }, { rotation: 0 }, 0.19, 1.21);
-  ft($('nn-legR'), { rotation: 18, svgOrigin: '150 360' }, { rotation: -18, svgOrigin: '150 360' }, 0.19, 0.45, 'sine.inOut');
-  osc($('nn-legR'), { rotation: -18, svgOrigin: '150 360' }, { rotation: 18, svgOrigin: '150 360' }, 0.19, 0.64, 3);
-  ft($('nn-legR'), { rotation: 18 }, { rotation: 0 }, 0.19, 1.21);
-  for (var i = 0; i < 5; i++) {
-    var s = 0.9 + i * 0.13;
-    tl.fromTo($('drip' + i), { y: 0, opacity: 0 }, { keyframes: [{ y: 30, opacity: 1, duration: 0.18 }, { y: 180, opacity: 0, duration: 0.42 }], ease: 'none', repeat: 5, repeatDelay: 0.12, immediateRender: false }, s);
-  }
-  pop($('chipN'), 0.7); gone($('chipN'), 1.6);
+  // ---- breathing + blinks
+  A.breathe(tl, $('nn-all'), '130 532', 0, D, 0.025, 1.4);
+  A.breathe(tl, $('lz-all'), '200 450', 0, D, 0.03, 1.8);
+  blink('nn-eyes', '130 124', [0.15, 2.95, 5.2, 8.7, 11.0]);
 
-  // checks his wrist, taps foot
-  ft($('nn-armL'), { rotation: 0, svgOrigin: '84 222' }, { rotation: 85, svgOrigin: '84 222' }, 0.25, 1.7, 'back.out(1.7)');
-  ft($('nn-head'), { rotation: 0, svgOrigin: '130 200' }, { rotation: -14, svgOrigin: '130 200' }, 0.25, 1.7);
-  osc($('nn-legR'), { rotation: 0 }, { rotation: -11 }, 0.14, 1.95, 6);
-  pop($('bubN'), 1.8); talk($('nn-mouth-smile'), $('nn-mouth-open'), 1.85, 2.8); gone($('bubN'), 3.05);
-  ft($('nn-brows'), { y: 0 }, { y: -9 }, 0.2, 1.8);
+  // ---- "Meet Totoy." trudges in soaked, lands, hugs himself and shivers
+  F('nonoy', { x: -560 }, { x: 0, duration: 0.7, ease: 'power1.out' }, 0.12);
+  A.walk(tl, $('nn-legL'), $('nn-legR'), '113 358', '149 358', $('nonoy-b'), 0.12, 0.82, 0.14, 22);
+  S('nn-legR', { svgOrigin: '149 358' }, 0.83);
+  squash('nonoy-b', 0.84);
+  rot('nn-armL', '84 222', 0, -35, 0.92, 0.25, 'power2.out');
+  rot('nn-armR', '176 222', 0, 35, 0.92, 0.25, 'power2.out');
+  osc('nonoy-b', 'x', 0, 5, 1.0, 0.05, 10);
+  F('nn-brows', { y: 0 }, { y: -6, duration: 0.2, ease: 'back.out(2)' }, 1.0);
 
-  // waves both arms at the empty road, leaf blows past
-  ft($('nn-head'), { rotation: -14 }, { rotation: 8 }, 0.2, 2.95);
-  ft($('nn-armL'), { rotation: 85 }, { rotation: 135 }, 0.25, 2.95, 'back.out(1.7)');
-  ft($('nn-armR'), { rotation: 0, svgOrigin: '176 222' }, { rotation: -135, svgOrigin: '176 222' }, 0.25, 2.95, 'back.out(1.7)');
-  osc($('nn-armL'), { rotation: 135 }, { rotation: 165 }, 0.17, 3.22, 8);
-  osc($('nn-armR'), { rotation: -135 }, { rotation: -165 }, 0.17, 3.22, 8);
-  talk($('nn-mouth-smile'), $('nn-mouth-open'), 3.1, 4.4);
-  ft($('nn-armL'), { rotation: 135 }, { rotation: 8 }, 0.4, 4.62, 'power2.inOut');
-  ft($('nn-armR'), { rotation: -135 }, { rotation: -8 }, 0.4, 4.62, 'power2.inOut');
-  ft($('nn-head'), { rotation: 8 }, { rotation: 0 }, 0.3, 4.62);
-  on($('leaf'), 3.25);
-  ft($('leaf'), { x: 1120, rotation: 0 }, { x: -140, rotation: -900 }, 1.55, 3.25, 'none');
-  ft($('leaf'), { y: 1360 }, { y: 1290 }, 0.39, 3.25, 'sine.out');
-  osc($('leaf'), { y: 1290 }, { y: 1430 }, 0.39, 3.64, 3);
-  off($('leaf'), 4.8);
+  // ---- "First class at eight" - checks his watch, taps it
+  rot('nn-armL', '84 222', -35, -105, 1.621, 0.25);
+  rot('nn-armR', '176 222', 35, 0, 1.621, 0.3, 'power2.inOut');
+  rot('nn-head', '130 200', 0, 12, 1.661, 0.25, 'power2.out');
+  osc('nn-armL', 'rotation', -105, -97, 2.297, 0.07, 4, '84 222');
+  F('clock', { scale: 1 }, { scale: 1.18, duration: 0.14, ease: 'power2.out', yoyo: true, repeat: 1 }, 2.351);
+  F('nn-brows', { y: -6 }, { y: -12, duration: 0.15, ease: 'back.out(2)' }, 2.401);
 
-  // camera pans to the hammock
-  ft($('world'), { x: 0 }, { x: -720 }, 1.0, 4.75, 'power2.inOut');
-  // Lazee scrolls, head down on the phone
-  ft($('lz-head'), { rotation: 12, x: 12, svgOrigin: '200 250' }, { rotation: 12, x: 12, svgOrigin: '200 250' }, 0.1, 0);
-  osc($('lz-armR'), { rotation: 0, svgOrigin: '288 300' }, { rotation: 4, svgOrigin: '288 300' }, 0.3, 4.9, 4);
-  pop($('chipL'), 5.0); gone($('chipL'), 6.0);
-  ft($('lz-head'), { rotation: 12, x: 12 }, { rotation: -5, x: -6 }, 0.9, 6.1, 'sine.inOut');
-  pop($('bubL'), 7.2); talk($('lz-mouth-smile'), $('lz-mouth-open'), 7.25, 7.9); gone($('bubL'), 7.92);
-  off($('lz-eyes-shut'), 7.2); on($('lz-eyes-open'), 7.2); off($('lz-eyes-open'), 7.75); on($('lz-eyes-shut'), 7.75);
-  ft($('lz-head'), { rotation: -5 }, { rotation: -10 }, 0.4, 7.2, 'back.out(2)');
-  ft($('lz-armR'), { rotation: 0 }, { rotation: -16 }, 0.45, 7.6, 'sine.inOut');
-  ft($('lz-phone'), { scale: 1, svgOrigin: '313 248' }, { scale: 1.4, svgOrigin: '313 248' }, 0.45, 7.6, 'back.out(2)');
+  // ---- "and he's been standing in the rain for twenty minutes" - looks up at the rain, taps his foot, shivers
+  rot('nn-armL', '84 222', -105, 0, 3.05, 0.35, 'power2.inOut');
+  rot('nn-head', '130 200', 12, -8, 3.362, 0.35, 'power2.inOut');
+  osc('nn-legR', 'rotation', 0, -12, 3.512, 0.12, 8, '149 358');
+  F('cam', { scale: 1 }, { scale: 1.07, duration: 2.3, ease: 'sine.inOut' }, 3.2);
+  rot('nn-armL', '84 222', 0, -35, 4.477, 0.25, 'power2.out');
+  rot('nn-armR', '176 222', 0, 35, 4.477, 0.25, 'power2.out');
+  osc('nonoy-b', 'x', 0, 6, 4.577, 0.05, 12);
+  pop('bubB', 4.527, 5.565);
 
-  // the big phone
-  ft($('dim'), { opacity: 0 }, { opacity: 1 }, 0.25, 8.0);
-  ft($('phone'), { scale: 0.3, y: 160, opacity: 0 }, { scale: 1, y: 0, opacity: 1 }, 0.45, 8.0, 'back.out(1.7)');
-  ft($('finger'), { x: 260, y: 300, opacity: 0 }, { x: 0, y: 0, opacity: 1 }, 0.3, 8.38, 'power2.out');
-  ft($('finger'), { scale: 1 }, { scale: 0.7 }, 0.1, 8.68);
-  ft($('finger'), { scale: 0.7 }, { scale: 1 }, 0.15, 8.78);
-  tl.fromTo($('ring'), { scale: 0.4, opacity: 1 }, { scale: 1.6, opacity: 0, duration: 0.42, ease: 'power2.out', repeat: 1, immediateRender: false }, 8.7);
+  // ---- "Not a single tricycle!" - arms up at the empty road, gasp, a lone leaf blows past
+  rot('nn-head', '130 200', -8, 8, 5.565, 0.3, 'power2.out');
+  rot('nn-armL', '84 222', -35, 140, 5.565, 0.22);
+  rot('nn-armR', '176 222', 35, -140, 5.565, 0.2);
+  osc('nn-armL', 'rotation', 140, 165, 5.785, 0.17, 4, '84 222');
+  osc('nn-armR', 'rotation', -140, -165, 5.785, 0.17, 4, '176 222');
+  mouth('nn', 5.665, 6.362);
+  pop('bubN', 6.162, 7.0);
+  S('leaf', { opacity: 1 }, 5.75);
+  F('leaf', { x: 1100, rotation: 0 }, { x: -140, rotation: -900, duration: 1.4, ease: 'none' }, 5.75);
+  F('leaf', { y: 1360 }, { y: 1290, duration: 0.35, ease: 'sine.out' }, 5.75);
+  osc('leaf', 'y', 1290, 1430, 6.1, 0.35, 3);
+  S('leaf', { opacity: 0 }, 7.15);
+  rot('nn-armL', '84 222', 140, 10, 6.5, 0.4, 'power2.inOut');
+  rot('nn-armR', '176 222', -140, -10, 6.5, 0.4, 'power2.inOut');
+  rot('nn-head', '130 200', 8, 0, 6.5, 0.35, 'power2.inOut');
+  F('nonoy-b', { y: 0 }, { y: 10, duration: 0.15, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 6.6);   // deflated slump
+  F('cam', { scale: 1.07 }, { scale: 1, duration: 0.6, ease: 'power2.inOut' }, 6.5);
 
+  // ---- "His buddy Lazee?" - Totoy trudges under the awning, camera pans to the dry, chill sloth
+  F('nonoy', { x: 0 }, { x: 560, duration: 0.9, ease: 'sine.inOut' }, 6.95);
+  A.walk(tl, $('nn-legL'), $('nn-legR'), '113 358', '149 358', $('nonoy-b'), 6.95, 7.85, 0.15, 18);
+  S('nn-legR', { svgOrigin: '149 358' }, 7.86);
+  F('world', { x: 0 }, { x: -620, duration: 0.85, ease: 'power2.inOut' }, 7.0);
+  rot('nn-head', '130 200', 0, 12, 7.9, 0.3, 'power2.out');            // looks over at Lazee
+  F('nn-brows', { y: -12 }, { y: 0, duration: 0.3 }, 7.9);
+  osc('lz-armR', 'rotation', 0, 5, 0.4, 0.3, 30, '288 300');          // thumb scrolling
+  nod('lz', 1.5, 12, 5, 0.7); nod('lz', 4.2, 12, -4, 0.6); nod('lz', 7.4670000000000005, 12, 6, 0.35);
+
+  // ---- "Totally chill." - a huge lazy yawn and stretch
+  rot('lz-head', '200 250', 12, 2, 8.238, 0.5, 'sine.inOut');
+  rot('lz-armL', '112 300', 0, 70, 8.238, 0.45, 'sine.inOut');
+  mouth('lz', 8.388, 8.959999999999999);
+  rot('lz-armL', '112 300', 70, 0, 8.959999999999999, 0.45, 'sine.inOut');
+  osc('nonoy-b', 'x', 0, 4, 8.605, 0.05, 8);                  // Totoy, still shivering
+
+  // ---- LAZEE (narrator voices him) "Why walk? It's just one tap!"
+  rot('lz-head', '200 250', 2, -6, 9.042, 0.4, 'sine.inOut');
+  pop('bubL', 9.331999999999999, 10.11);
+  talkW('lz', 9.392, 9.889, 8);
+  F('nn-brows', { y: 0 }, { y: -10, duration: 0.2, ease: 'back.out(2)' }, 9.565);
+  rot('lz-armR', '288 300', 0, -22, 9.959999999999999, 0.45, 'sine.inOut');   // lifts his phone
+  F('lz-phone', { scale: 1 }, { scale: 1.5, svgOrigin: '313 248', duration: 0.45, ease: 'back.out(2)' }, 9.959999999999999);
+  eyesOpen('lz', 10.26, 11.205);
+  pop('bubL2', 10.2);
+  talkW('lz', 10.26, 11.105, 8);
+  fade('dim', 0, 1, 10.06, 0.25);
+  F('phone', { scale: 0.3, y: 160, rotation: -8, opacity: 0 }, { scale: 1, y: 0, rotation: 0, opacity: 1, duration: 0.45, ease: 'back.out(1.6)' }, 10.06);
+  F('finger', { x: 260, y: 300, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.3, ease: 'power2.out' }, 10.291);
+  F('finger', { scale: 1 }, { scale: 0.75, duration: 0.1, ease: 'power2.in', yoyo: true, repeat: 1 }, 10.643);
+  tl.fromTo($('ring'), { scale: 0.4, opacity: 1 }, { scale: 1.7, opacity: 0, duration: 0.4, ease: 'power2.out', repeat: 1, immediateRender: false }, 10.723);
+  F('phone', { y: 0 }, { y: -14, duration: 0.4, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 11.105);
+  mouth('nn', 10.823, D);                                      // Totoy's jaw drops
+  F('nonoy-b', { y: 0 }, { y: -30, duration: 0.14, ease: 'power2.out', yoyo: true, repeat: 1 }, 10.823);
 
   window.__timelines = window.__timelines || {};
   window.__timelines['c01-rain'] = tl;

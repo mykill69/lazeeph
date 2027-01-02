@@ -1,17 +1,21 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import MapView, { type MarkerSpec } from '../../components/Map'
+import { TrikeIcon, MOTO_SVG, vehicleOf } from '../../components/icons'
 
 import { useConfig } from '../../lib/config'
 import { usePoll } from '../../lib/hooks'
 import { BOOKING_LABEL, SOS_LABEL, ago } from '../../lib/format'
-import { Loading, Pill, Stat, Table, can, statusTone, useStaff } from './aui'
+import { Loading, Pill, Stat, can, statusTone, useStaff } from './aui'
+import DataTable, { type Col } from './DataTable'
+import DeliveryPricing from './DeliveryPricing'
 
 export type Live = {
   city: { center: [number, number]; zoom: number }
   drivers: { id: number; driver_code: string; name: string; plate_no: string; lat: number; lng: number; heading: number | null; location_at: string; state: 'available' | 'on_trip' | 'stale'; booking_status: string | null }[]
   bookings: any[]
   sos: { id: number; reference: string; status: string; plate_no: string; lat: number | null; lng: number | null; precise: boolean; created_at: string; passenger_cancelled: boolean }[]
+  riders?: { id: number; rider_code: string; name: string | null; vehicle_type: string; lat: number; lng: number; heading: number | null; state: 'available' | 'on_job' | 'stale' }[]
   stale_after_seconds: number
 }
 
@@ -21,6 +25,12 @@ export function liveMarkers(live: Live | null, onDriver?: (id: number) => void, 
     id: `d${d.id}`, lat: d.lat, lng: d.lng, heading: d.heading,
     kind: d.state === 'stale' ? 'trike-stale' : d.state === 'on_trip' ? 'trike-busy' : 'trike',
     label: `${d.plate_no} · ${d.name} · ${d.state.replace('_', ' ')}`, onClick: onDriver ? () => onDriver(d.id) : undefined,
+  }))
+  // Riders: a motorcycle (or a tricycle when that is what they ride), same colours as the drivers.
+  ;(live.riders ?? []).forEach((r) => m.push({
+    id: `r${r.id}`, lat: r.lat, lng: r.lng, heading: r.heading, vehicle: vehicleOf({ kind: 'rider', vehicle_type: r.vehicle_type }),
+    kind: r.state === 'stale' ? 'trike-stale' : r.state === 'on_job' ? 'trike-busy' : 'trike',
+    label: `Rider ${r.rider_code} · ${r.name ?? ''} · ${r.state.replace('_', ' ')}`,
   }))
   live.sos.forEach((s) => s.lat != null && s.lng != null && m.push({ id: `s${s.id}`, lat: s.lat, lng: s.lng, kind: 'sos', label: `SOS ${s.reference}`, onClick: onSos ? () => onSos(s.id) : undefined }))
   return m
@@ -33,13 +43,27 @@ export function MapLegend() {
       <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-trip" />On trip</span>
       <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-slate-400" />No signal</span>
       <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-sos" />SOS</span>
+      <span className="flex items-center gap-1"><TrikeIcon size={14} />Tricycle</span>
+      <span className="flex items-center gap-1"><span className="inline-flex h-[14px] w-[14px]" dangerouslySetInnerHTML={{ __html: MOTO_SVG().replace('width="22" height="22"', 'width="14" height="14"') }} />Rider</span>
     </div>
   )
 }
 
+const TRIP_COLS: Col<any>[] = [
+  { key: 'ref', label: 'Reference', render: (b) => b.reference, sort: (b) => b.reference, className: 'font-mono text-xs' },
+  { key: 'passenger', label: 'Passenger', render: (b) => b.passenger.label, sort: (b) => b.passenger.label },
+  { key: 'driver', label: 'Driver / plate', render: (b) => <>{b.driver?.name ?? '—'}<span className="block text-xs text-console-mute">{b.driver?.plate_no}</span></>,
+    sort: (b) => b.driver?.name, text: (b) => `${b.driver?.name ?? ''} ${b.driver?.plate_no ?? ''}` },
+  { key: 'route', label: 'Route', render: (b) => `${b.pickup.address ?? 'Pin'} → ${b.destination.address ?? 'Pin'}`,
+    text: (b) => `${b.pickup.address ?? ''} ${b.destination.address ?? ''}`, className: 'max-w-[240px] truncate' },
+  { key: 'status', label: 'Status', render: (b) => <Pill tone={statusTone(b.status)}>{BOOKING_LABEL[b.status]}</Pill>, sort: (b) => BOOKING_LABEL[b.status] ?? b.status },
+  { key: 'since', label: 'Since', render: (b) => ago(b.created_at), sort: (b) => b.created_at, className: 'text-console-mute' },
+]
+
 export default function Dashboard() {
-  const { city } = useConfig()
+  const { city, platform } = useConfig()
   const staff = useStaff()
+  const donations = platform.support ?? []
   const nav = useNavigate()
   const ov = usePoll<any>('/admin/overview', 20000, 'admin')
   const live = usePoll<Live>(can(staff, 'live.view') ? '/admin/live' : null, 5000, 'admin')
@@ -60,6 +84,15 @@ export default function Dashboard() {
         <Stat label="Pending applications" value={s.applications_pending} sub={`${s.expiring_permits} permits expiring ≤30 days`} tone="amber" onClick={() => nav('/admin/applications')} />
         <Stat label="Active SOS" value={s.sos_active} sub={s.sos_avg_ack_seconds != null ? `Avg. acknowledge ${Math.round(s.sos_avg_ack_seconds / 60)} min (30 d)` : 'No incidents (30 d)'} tone="red" onClick={() => nav('/admin/sos')} />
       </div>
+
+      <DeliveryPricing />
+      <section className="c-panel flex flex-wrap items-center justify-between gap-2 p-4" aria-label="Support LazeePH donations">
+        <div><h2 className="font-semibold text-white">Support LazeePH (donations)</h2>
+          <p className="text-sm text-console-mute">{donations.length
+            ? `Shown to passengers: ${donations.map((a) => a.kind).join(', ')}. Donations go straight to that account, outside the app.`
+            : 'No donation account set, so passengers see "Coming soon". Add one in the server settings (SUPPORT_* in .env) when it is ready.'}</p></div>
+        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${donations.length ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>{donations.length ? 'Live' : 'Coming soon'}</span>
+      </section>
 
       <div className="grid gap-5 xl:grid-cols-3">
         <section className="c-panel overflow-hidden xl:col-span-2" aria-label="Live map">
@@ -92,30 +125,17 @@ export default function Dashboard() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-3">
-        <section className="c-panel xl:col-span-2" aria-label="Trips on the road">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
-            <h2 className="font-semibold text-white">Trips on the road</h2>
-            <div className="flex gap-1" role="tablist">
+        <div className="xl:col-span-2" aria-label="Trips on the road">
+          <DataTable title="Trips on the road" rows={can(staff, 'live.view') && !live.data ? null : trips} columns={TRIP_COLS} rowKey={(b) => b.id} perPage={10} resetKey={tab}
+            searchPlaceholder="Search reference, passenger, driver or route" empty="No trips here right now."
+            filters={<div className="flex gap-1" role="tablist">
               {(['active', 'pending'] as const).map((t) => (
                 <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`c-tab ${tab === t ? 'c-tab-on' : ''}`}>
                   {t === 'active' ? 'On trip' : 'Awaiting driver'} ({(live.data?.bookings ?? []).filter((b) => (t === 'pending' ? b.status === 'pending' : b.status !== 'pending')).length})
                 </button>
               ))}
-            </div>
-          </div>
-          <Table head={['Reference', 'Passenger', 'Driver / plate', 'Route', 'Status', 'Since']} empty={!trips.length}>
-            {trips.slice(0, 8).map((b) => (
-              <tr key={b.id}>
-                <td className="c-td font-mono text-xs">{b.reference}</td>
-                <td className="c-td">{b.passenger.label}</td>
-                <td className="c-td">{b.driver?.name ?? '—'}<span className="block text-xs text-console-mute">{b.driver?.plate_no}</span></td>
-                <td className="c-td max-w-[240px] truncate">{b.pickup.address ?? 'Pin'} → {b.destination.address ?? 'Pin'}</td>
-                <td className="c-td"><Pill tone={statusTone(b.status)}>{BOOKING_LABEL[b.status]}</Pill></td>
-                <td className="c-td text-console-mute">{ago(b.created_at)}</td>
-              </tr>
-            ))}
-          </Table>
-        </section>
+            </div>} />
+        </div>
         <div className="space-y-5">
           <section className="c-panel p-4">
             <div className="flex items-center justify-between"><h2 className="font-semibold text-white">Recent alerts</h2><button className="text-xs text-console-link hover:underline" onClick={() => nav('/admin/sos')}>View all</button></div>

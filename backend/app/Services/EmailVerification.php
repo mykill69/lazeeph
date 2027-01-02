@@ -37,7 +37,7 @@ class EmailVerification
         try {
             Mail::raw("Hi {$first},\n\nThe email on your {$app} account was just changed from this address to a new one.\n\n"
                 ."If you did this, nothing else to do. If you didn't, open the {$app} app, go to Account, and change it back, "
-                ."or contact the city office.\n\n{$app}", function ($m) use ($oldEmail, $app) {
+                ."or contact LazeePH support.\n\n{$app}", function ($m) use ($oldEmail, $app) {
                 $m->to($oldEmail)->subject("Your {$app} email was changed");
             });
         } catch (\Throwable $e) {

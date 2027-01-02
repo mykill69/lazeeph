@@ -44,6 +44,7 @@ class Kernel extends HttpKernel
         'api' => [
             \App\Http\Middleware\ForceJson::class,
             \App\Http\Middleware\LimitRequestSize::class,
+            \App\Http\Middleware\LocalDateTimes::class,   // ISO times with a zone → Manila time before anything reads them
             // \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
             'throttle:api',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,

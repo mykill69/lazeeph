@@ -6,7 +6,6 @@ use App\Http\Controllers\Api\Controller;
 use App\Models\City;
 use App\Models\FoodOrder;
 use App\Models\Rider;
-use App\Models\RiderGroup;
 use App\Support\Audit;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonPeriod;
@@ -16,29 +15,23 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Rider delivery income and jobs.
- * - Business admin / super admin (delivery.analytics): every group and rider in the city, optionally filtered by group.
- * - Group in-charge (group.dashboard): locked to their own group; never sees other groups or customer identities.
+ * LazeePH staff / super admin (delivery.analytics): every rider in the city. Customer identities are never included.
  *
  * Money terms: "fees" = what riders earned (delivery + buying fee); "goods" = what riders paid the store and the customer
  * paid back; "collected" = fees + goods, the cash riders took from customers.
  */
 class DeliveryAnalyticsController extends Controller
 {
+    use \App\Http\Controllers\Api\Concerns\Tabular;
+
     private const MAX_DAYS = 400;
 
-    /** @return array{city:int, group:?int, locked:bool} */
+    /** @return array{city:int} */
     private function scope(Request $request): array
     {
         $u = $request->user();
-        if ($u->role === 'group_admin') {
-            abort_unless($u->rider_group_id, 403, 'Your account is not linked to a rider group.');
-            return ['city' => $u->city_id, 'group' => (int) $u->rider_group_id, 'locked' => true];
-        }
         abort_unless($u->hasPermission('delivery.analytics'), 403);
-        $city = $u->isSuperAdmin() ? (int) ($request->input('city_id') ?: City::where('slug', config('trike.default_city'))->value('id')) : $u->city_id;
-        $g = (int) $request->query('group') ?: null;
-        if ($g && ! RiderGroup::where('city_id', $city)->whereKey($g)->exists()) $g = null;
-        return ['city' => $city, 'group' => $g, 'locked' => false];
+        return ['city' => $u->isSuperAdmin() ? (int) ($request->input('city_id') ?: City::where('slug', config('trike.default_city'))->value('id')) : $u->city_id];
     }
 
     /** @return array{0: CarbonImmutable, 1: CarbonImmutable, 2: string} from, to (inclusive days), granularity */
@@ -56,8 +49,7 @@ class DeliveryAnalyticsController extends Controller
     /** Rider jobs (Kaon + Pabakal) in scope; the finished time decides the day a job counts on. */
     private function jobs(array $s): Builder
     {
-        return FoodOrder::anyKind()->where('food_orders.city_id', $s['city'])->whereNotNull('food_orders.rider_id')
-            ->when($s['group'], fn ($q) => $q->whereIn('food_orders.rider_id', Rider::where('rider_group_id', $s['group'])->select('id')));
+        return FoodOrder::anyKind()->where('food_orders.city_id', $s['city'])->whereNotNull('food_orders.rider_id');
     }
 
     private function totals(Builder $q, CarbonImmutable $from, CarbonImmutable $to): array
@@ -65,7 +57,7 @@ class DeliveryAnalyticsController extends Controller
         $r = (clone $q)->where(fn ($w) => $w->where(fn ($d) => $d->where('status', 'delivered')->whereBetween('delivered_at', [$from, $to]))
                 ->orWhere(fn ($c) => $c->where('status', 'cancelled')->whereBetween('cancelled_at', [$from, $to])))
             ->selectRaw("SUM(status = 'delivered') jobs, SUM(status = 'cancelled') cancelled,
-                SUM(CASE WHEN status = 'delivered' THEN delivery_fee - IF(merchant_id IS NULL, discount, 0) ELSE 0 END) fees,
+                SUM(CASE WHEN status = 'delivered' THEN delivery_fee ELSE 0 END) fees,  -- the rider earns the full fee (LazeePH pays back its promos)
                 SUM(CASE WHEN status = 'delivered' THEN total ELSE 0 END) collected,
                 SUM(CASE WHEN status = 'delivered' THEN COALESCE(items_total, subtotal) ELSE 0 END) goods,
                 SUM(CASE WHEN status = 'delivered' AND type = 'pabakal' THEN 1 ELSE 0 END) pabakal,
@@ -102,17 +94,10 @@ class DeliveryAnalyticsController extends Controller
             $series[] = ['key' => $k, 'label' => $label, 'jobs' => (int) ($r->jobs ?? 0), 'fees' => round((float) ($r->fees ?? 0), 2), 'goods' => round((float) ($r->goods ?? 0), 2)];
         }
 
-        $groups = $s['locked'] ? [] : RiderGroup::where('city_id', $s['city'])->orderBy('name')->get()->map(function ($g) use ($s, $from, $to) {
-            $t = $this->totals($this->jobs(['group' => $g->id] + $s), $from, $to);
-            return ['id' => $g->id, 'name' => $g->name, 'color' => $g->color, 'riders' => Rider::where('rider_group_id', $g->id)->where('status', 'active')->count()] + $t;
-        })->sortByDesc('fees')->values();
-
         return [
-            'scope' => ['group' => $s['group'] ? RiderGroup::find($s['group'])?->only(['id', 'name', 'color']) : null, 'locked' => $s['locked']],
             'range' => ['from' => $from->toDateString(), 'to' => $to->toDateString(), 'by' => $by],
-            'totals' => $this->totals($q, $from, $to), 'previous' => $prev, 'series' => $series, 'groups' => $groups,
-            'riders_online' => Rider::where('city_id', $s['city'])->where('status', 'active')->where('is_online', true)->where('location_at', '>=', now()->subMinutes(5))
-                ->when($s['group'], fn ($r) => $r->where('rider_group_id', $s['group']))->count(),
+            'totals' => $this->totals($q, $from, $to), 'previous' => $prev, 'series' => $series,
+            'riders_online' => Rider::where('city_id', $s['city'])->where('status', 'active')->where('is_online', true)->where('location_at', '>=', now()->subMinutes(5))->count(),
             'open_jobs' => (clone $q)->whereIn('status', FoodOrder::OPEN)->count(),
         ];
     }
@@ -127,11 +112,10 @@ class DeliveryAnalyticsController extends Controller
             ->groupBy('rider_id')->get()->keyBy('rider_id');
         $cancelled = $this->jobs($s)->where('status', 'cancelled')->whereBetween('cancelled_at', [$from, $to])
             ->selectRaw('rider_id, COUNT(*) n')->groupBy('rider_id')->pluck('n', 'rider_id');
-        $rows = Rider::with(['user', 'group'])->where('city_id', $s['city'])->whereIn('status', ['active', 'suspended'])
-            ->when($s['group'], fn ($r) => $r->where('rider_group_id', $s['group']))->get()
+        $rows = Rider::with('user')->where('city_id', $s['city'])->whereIn('status', ['active', 'suspended'])->get()
             ->map(function (Rider $r) use ($stats, $cancelled) {
                 $x = $stats[$r->id] ?? null;
-                return ['id' => $r->id, 'name' => $r->user?->name, 'code' => $r->rider_code, 'group' => $r->group?->name, 'group_color' => $r->group?->color,
+                return ['id' => $r->id, 'name' => $r->user?->name, 'code' => $r->rider_code,
                     'status' => $r->status, 'online' => $r->is_online && $r->hasFreshLocation(), 'vehicle' => Rider::VEHICLES[$r->vehicle_type] ?? $r->vehicle_type,
                     'jobs' => (int) ($x->jobs ?? 0), 'fees' => round((float) ($x->fees ?? 0), 2), 'goods' => round((float) ($x->goods ?? 0), 2),
                     'cancelled' => (int) ($cancelled[$r->id] ?? 0), 'rating' => $x?->rating !== null ? round((float) $x->rating, 1) : null,
@@ -140,10 +124,10 @@ class DeliveryAnalyticsController extends Controller
             })->sortByDesc('fees')->values();
 
         if ($request->query('format') === 'csv') {
-            Audit::log('delivery.riders_exported', null, ['from' => $from->toDateString(), 'to' => $to->toDateString(), 'group' => $s['group']]);
+            Audit::log('delivery.riders_exported', null, ['from' => $from->toDateString(), 'to' => $to->toDateString()]);
             return $this->csv("rider-income-{$from->toDateString()}-to-{$to->toDateString()}.csv",
-                ['Rider', 'Code', 'Group', 'Status', 'Jobs', 'Fees earned', 'Goods bought', 'Collected from customers', 'Cancelled', 'Rating'],
-                $rows->map(fn ($r) => [$r['name'], $r['code'], $r['group'], $r['status'], $r['jobs'], $r['fees'], $r['goods'], $r['fees'] + $r['goods'], $r['cancelled'], $r['rating']]));
+                ['Rider', 'Code', 'Status', 'Jobs', 'Fees earned', 'Goods bought', 'Collected from customers', 'Cancelled', 'Rating'],
+                $rows->map(fn ($r) => [$r['name'], $r['code'], $r['status'], $r['jobs'], $r['fees'], $r['goods'], $r['fees'] + $r['goods'], $r['cancelled'], $r['rating']]));
         }
         return ['riders' => $rows, 'range' => ['from' => $from->toDateString(), 'to' => $to->toDateString()]];
     }
@@ -152,7 +136,7 @@ class DeliveryAnalyticsController extends Controller
     public function transactions(Request $request, Rider $rider)
     {
         $s = $this->scope($request);
-        if ($rider->city_id !== $s['city'] || ($s['group'] && $rider->rider_group_id !== $s['group']) || ($s['locked'] && $rider->rider_group_id !== $s['group'])) abort(404);
+        if ($rider->city_id !== $s['city']) abort(404);
         [$from, $to] = $this->range($request);
         $q = FoodOrder::anyKind()->with('merchant')->where('rider_id', $rider->id)->whereIn('status', ['delivered', 'cancelled'])
             ->whereBetween(DB::raw('COALESCE(delivered_at, cancelled_at)'), [$from, $to])->orderByDesc(DB::raw('COALESCE(delivered_at, cancelled_at)'));
@@ -164,8 +148,8 @@ class DeliveryAnalyticsController extends Controller
             'distance_m' => $o->distance_m, 'minutes' => $o->driver_assigned_at && $o->delivered_at ? $o->driver_assigned_at->diffInMinutes($o->delivered_at) : null,
             'rating' => $o->rider_rating, 'cancel_reason' => $o->status === 'cancelled' ? $o->cancel_reason : null,
         ];
-        $rider->load(['user', 'group']);
-        $head = ['id' => $rider->id, 'name' => $rider->user?->name, 'code' => $rider->rider_code, 'group' => $rider->group?->name, 'status' => $rider->status,
+        $rider->load('user');
+        $head = ['id' => $rider->id, 'name' => $rider->user?->name, 'code' => $rider->rider_code, 'status' => $rider->status,
             'vehicle' => Rider::VEHICLES[$rider->vehicle_type] ?? $rider->vehicle_type, 'plate_no' => $rider->plate_no,
             'phone' => $rider->user?->phone, 'joined_at' => $rider->reviewed_at?->toDateString()];
 
@@ -177,7 +161,13 @@ class DeliveryAnalyticsController extends Controller
                     $r['status'], $r['store'], $r['fee'], $r['goods'], $r['fee'] + $r['goods'], $r['distance_m'] ? round($r['distance_m'] / 1000, 1) : '', $r['minutes'], $r['rating']]; }));
         }
         return ['rider' => $head, 'totals' => $this->totals(FoodOrder::anyKind()->where('rider_id', $rider->id), $from, $to),
-            'transactions' => $q->paginate(25)->through($row), 'range' => ['from' => $from->toDateString(), 'to' => $to->toDateString()]];
+            'transactions' => $this->tablePage($request, $q, [
+                'at' => fn ($x, $dir) => $x->orderBy(DB::raw('COALESCE(delivered_at, cancelled_at)'), $dir),
+                'reference' => 'reference', 'status' => 'status',
+                'fee' => fn ($x, $dir) => $x->orderBy(DB::raw("CASE WHEN status = 'delivered' THEN delivery_fee ELSE 0 END"), $dir),   // cancelled jobs earned 0
+            // Store names: ids looked up first, whereHas can't see through the union.
+            ], fn ($x, $term, $like) => $x->where(fn ($w) => $w->where('reference', 'like', $like)->orWhere('store_name', 'like', $like)
+                ->orWhereIn('merchant_id', \App\Models\Merchant::where('name', 'like', $like)->limit(200)->pluck('id'))))->through($row), 'range' => ['from' => $from->toDateString(), 'to' => $to->toDateString()]];
     }
 
     private function csv(string $name, array $head, $rows)

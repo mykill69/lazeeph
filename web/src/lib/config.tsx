@@ -14,7 +14,7 @@ export type CityConfig = {
   fare: { display: boolean; base: number; base_km: number; per_km: number; currency: string; note: string; discount_pct?: number; max_passengers?: number; stop_fee?: number; pool_discount_pct?: number }
   ads_enabled: boolean
   store_types?: string[]
-  rides?: { schedule: { enabled: boolean; min_lead_minutes: number; max_days: number }; max_stops: number; pool: boolean }
+  rides?: { schedule: { enabled: boolean; min_lead_minutes: number; max_days: number }; max_stops: number; pool: boolean; pickup_fee?: { max: number; step: number; min_distance_m: number; answer_seconds: number } | null }
 }
 
 export type Party = { regular: number; discounted: number }
@@ -25,7 +25,7 @@ export function fareFor(f: CityConfig['fare'], meters: number, party: Party) {
   const discountedHead = perHead * (1 - (f.discount_pct ?? 0) / 100)
   return { perHead, discountedHead, total: Math.round(party.regular * perHead + party.discounted * discountedHead) }
 }
-export type AppConfig = { platform: { name: string; env: string; google_client_id?: string | null }; city: CityConfig }
+export type AppConfig = { platform: { name: string; env: string; google_client_id?: string | null; support?: { kind: string; name: string | null; number: string }[] }; city: CityConfig }
 
 const Ctx = createContext<AppConfig | null>(null)
 

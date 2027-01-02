@@ -117,8 +117,8 @@ export function AdCarousel({ placement, className = '' }: { placement: 'home' | 
           <button key={a.id} data-ad={a.id} data-i={i} onClick={() => { if (!row.current?.dataset.dragged) open(a) }} draggable={false}
             className={`shrink-0 snap-start text-left transition-transform active:scale-[0.99] ${ads.length > 1 ? 'w-[90%]' : 'w-full'} max-w-[460px]`}>
             <AdVisual ad={a} />
-            <span className="mt-2 block line-clamp-1 text-[15px] font-semibold text-ink">{a.image_url ? a.headline : a.body ?? a.headline}</span>
-            <span className="block text-[12px] text-ink-3">Sponsored by {a.advertiser}</span>
+            <span className="mt-2 block line-clamp-1 t-body font-semibold text-ink">{a.image_url ? a.headline : a.body ?? a.headline}</span>
+            <span className="block t-caption text-ink-3">Sponsored by {a.advertiser}</span>
           </button>
         ))}
       </div>
@@ -145,12 +145,12 @@ function AdVisual({ ad }: { ad: Omit<Ad, 'id'> }) {
   return (
     <span className="relative block aspect-[16/7] w-full overflow-hidden rounded-xl" style={{ background: bg, color: fg }}>
       {ad.image_url
-        ? <img src={ad.image_url} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+        ? <img src={ad.image_url} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" loading="lazy" decoding="async" />
         : <span className="absolute inset-0 flex flex-col justify-center px-5">
           <span className="line-clamp-2 max-w-[90%] text-[22px] font-bold leading-tight">{ad.headline || 'Headline'}</span>
-          <span className="mt-1 text-[13px] font-medium opacity-75">{ad.advertiser || 'Advertiser'}</span>
+          <span className="mt-1 t-caption font-medium opacity-75">{ad.advertiser || 'Advertiser'}</span>
         </span>}
-      {ad.cta_label && <span className="absolute left-3 top-3 rounded-md bg-ink px-2 py-1 text-[12px] font-semibold text-white">{ad.cta_label}</span>}
+      {ad.cta_label && <span className="absolute left-3 top-3 rounded-md bg-ink px-2 py-1 t-caption font-semibold text-white">{ad.cta_label}</span>}
     </span>
   )
 }
@@ -160,8 +160,8 @@ export function AdPreview({ ad }: { ad: Omit<Ad, 'id'> }) {
   return (
     <div className="w-full max-w-[460px] rounded-2xl bg-white p-3 text-left">
       <AdVisual ad={ad} />
-      <span className="mt-2 block line-clamp-1 text-[15px] font-semibold text-ink">{ad.image_url ? ad.headline || 'Headline' : ad.body || ad.headline || 'Headline'}</span>
-      <span className="block text-[12px] text-ink-3">Sponsored by {ad.advertiser || 'Advertiser'}</span>
+      <span className="mt-2 block line-clamp-1 t-body font-semibold text-ink">{ad.image_url ? ad.headline || 'Headline' : ad.body || ad.headline || 'Headline'}</span>
+      <span className="block t-caption text-ink-3">Sponsored by {ad.advertiser || 'Advertiser'}</span>
     </div>
   )
 }

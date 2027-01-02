@@ -121,6 +121,14 @@ class PassengerController extends Controller
         return ['booking' => BookingView::forPassenger($b)];
     }
 
+    /** Agree to or decline the extra pickup fee the driver asked for. The amount is the stored one, never sent by the app. */
+    public function pickupFee(Request $request, Booking $booking)
+    {
+        if ($booking->passenger_id !== $request->user()->id) abort(404);
+        $agree = $request->validate(['agree' => 'required|boolean'])['agree'];
+        return ['booking' => BookingView::forPassenger($this->bookings->answerPickupFee($booking, $request->user(), (bool) $agree))];
+    }
+
     /** Passenger's live position while waiting for (or meeting) the driver. Ignored once the trip has started. */
     public function location(Request $request, Booking $booking)
     {
@@ -143,7 +151,7 @@ class PassengerController extends Controller
 
     public function history(Request $request)
     {
-        return Booking::where('passenger_id', $request->user()->id)->latest()->paginate(15)
+        return Booking::where('passenger_id', $request->user()->id)->with(['driver.user', 'driver.vehicle', 'driver.city', 'city', 'ratings'])->latest()->paginate(15)
             ->through(fn ($b) => BookingView::forPassenger($b));
     }
 

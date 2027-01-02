@@ -28,7 +28,7 @@ export default function QuickLoginToggle({ role, dark = false, bare = false }: {
     <div className={bare ? '' : `rounded-2xl border p-4 ${dark ? 'border-night-line' : 'border-line'}`}>
       <div className="flex items-center justify-between gap-4">
         <span>
-          <span className="block text-[15px] font-semibold">Fingerprint or face sign-in</span>
+          <span className="block t-body font-semibold">Fingerprint or face sign-in</span>
           <span className={`block text-sm ${dark ? 'text-night-mute' : 'text-ink-3'}`}>{can || on
             ? 'Sign in on this phone without a text code. Your fingerprint and face never leave your phone.'
             : "This phone has no fingerprint or face unlock yet. Add one in your phone's Settings (Security), then come back to turn this on."}</span>

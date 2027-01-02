@@ -1,164 +1,97 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Modal } from '../../components/ui'
-import { downloadCsv } from '../../lib/api'
 import { dateTime } from '../../lib/format'
-import { jobFees, php, STATUS_LABEL, TYPE_LABEL, week, shortDate, type Ledger, type Rates, type Statement, type LedgerEntry } from '../../lib/billing'
-import { apost, ErrorNote, Loading, PageHead, Pager, Pill, Stat, Table, useLoad } from './aui'
-import { PRESETS } from './charts'
+import { jobFees, php, STATUS_LABEL, TYPE_LABEL, week, shortDate, type Rates, type Statement, type LedgerEntry } from '../../lib/billing'
+import { apost, ErrorNote, PageHead, Pill, Stat, toast, useLoad } from './aui'
+import DataTable, { type Col } from './DataTable'
 
 const tone = (s: string) => ({ overdue: 'red', open: 'amber', paid: 'green', waived: 'slate' }[s] ?? 'slate')
-const PAYER: Record<string, string> = { merchant: 'Store', rider_group: 'Rider group', rider: 'Rider (no group)' }
+const PAYER: Record<string, string> = { merchant: 'Store', rider: 'Rider', rider_group: 'Rider group (removed)' }
 
 function StatusPill({ s }: { s: string }) { return <Pill tone={tone(s)}>{STATUS_LABEL[s] ?? s}</Pill> }
 
-function StatementsTable({ list, onOpen, showPayer }: { list: Statement[]; onOpen?: (s: Statement) => void; showPayer?: boolean }) {
-  return (
-    <Table head={[...(showPayer ? ['Who pays'] : []), 'Statement', 'Week', 'Jobs', showPayer ? 'Earned by them' : 'Earned', 'LazeePH fee', 'Due', 'Status']} empty={!list.length}>
-      {list.map((s) => (
-        <tr key={s.id} className={onOpen ? 'cursor-pointer hover:bg-white/[0.03]' : ''} onClick={() => onOpen?.(s)}>
-          {showPayer && <td className="c-td"><p className="font-semibold text-white">{s.payer_name}</p><p className="text-xs text-console-mute">{PAYER[s.payer_type]}</p></td>}
-          <td className="c-td font-mono text-xs">{s.number}</td>
-          <td className="c-td whitespace-nowrap">{week(s)}</td>
-          <td className="c-td tabular-nums">{s.jobs}</td>
-          <td className="c-td tabular-nums">{php(s.gross)}</td>
-          <td className="c-td font-semibold tabular-nums text-white">{php(s.amount_due)}</td>
-          <td className="c-td whitespace-nowrap">{shortDate(s.due_on)}</td>
-          <td className="c-td"><StatusPill s={s.status} />{s.payment_ref && <p className="mt-1 text-xs text-console-mute">Ref {s.payment_ref}</p>}</td>
-        </tr>
-      ))}
-    </Table>
-  )
+/** Weekly bill columns. Client tables sort by the value; server tables (`server`) sort by the key the endpoint accepts. */
+function statementCols(showPayer: boolean, server: boolean): Col<Statement>[] {
+  const cols: Col<Statement>[] = [
+    ...(showPayer ? [{ key: 'payer', label: 'Who pays', sort: (s: Statement) => s.payer_name, text: (s: Statement) => `${s.payer_name} ${PAYER[s.payer_type]}`,
+      render: (s: Statement) => <><p className="font-semibold text-white">{s.payer_name}</p><p className="text-xs text-console-mute">{PAYER[s.payer_type]}</p></> }] : []),
+    { key: 'number', label: 'Statement', className: 'font-mono text-xs', sort: (s) => s.number, render: (s) => s.number },
+    { key: 'week', label: 'Week', className: 'whitespace-nowrap', sort: (s) => s.period_end, text: (s) => week(s), render: (s) => week(s) },
+    { key: 'jobs', label: 'Jobs', className: 'tabular-nums', sort: (s) => s.jobs, render: (s) => s.jobs },
+    { key: 'gross', label: showPayer ? 'Earned by them' : 'Earned', className: 'tabular-nums', sort: (s) => s.gross, render: (s) => php(s.gross) },
+    { key: 'fee', label: 'LazeePH fee', className: 'font-semibold tabular-nums text-white', sort: (s) => s.amount_due, render: (s) => php(s.amount_due) },
+    { key: 'due', label: 'Due', className: 'whitespace-nowrap', sort: (s) => s.due_on, text: (s) => shortDate(s.due_on), render: (s) => shortDate(s.due_on) },
+    { key: 'status', label: 'Status', sort: (s) => s.status, text: (s) => `${STATUS_LABEL[s.status] ?? s.status} ${s.payment_ref ?? ''}`,
+      render: (s) => <><StatusPill s={s.status} />{s.payment_ref && <p className="mt-1 text-xs text-console-mute">Ref {s.payment_ref}</p>}</> },
+  ]
+  return server ? cols.map((c) => ({ ...c, sort: c.sort ? true : undefined })) : cols
 }
 
-function EntriesTable({ list, who }: { list: LedgerEntry[]; who: 'rider' | 'store' }) {
-  return (
-    <Table head={who === 'rider' ? ['Date', 'Reference', 'Service', 'Rider', 'Pick-up', 'Earned', 'LazeePH fee', 'Kept', 'Bill'] : ['Date', 'Reference', 'Food sold', 'LazeePH fee', 'Kept', 'Bill']} empty={!list.length}>
-      {list.map((e) => (
-        <tr key={e.id}>
-          <td className="c-td whitespace-nowrap">{dateTime(e.at)}</td>
-          <td className="c-td font-mono text-xs">{e.reference}</td>
-          {who === 'rider' && <>
-            <td className="c-td">{TYPE_LABEL[e.type] ?? e.type}</td>
-            <td className="c-td">{e.rider?.name ?? '—'} <span className="text-xs text-console-mute">{e.rider?.code}</span></td>
-            <td className="c-td">{e.store ?? '—'}</td>
-          </>}
-          <td className="c-td tabular-nums">{php(e.earned)}</td>
-          <td className="c-td tabular-nums text-white">{php(e.fee)}<span className="block text-xs text-console-mute">{e.kind === 'store_commission' ? `${e.rate}%` : `₱${e.rate} per job`}</span></td>
-          <td className="c-td tabular-nums">{php(e.earned - e.fee)}</td>
-          <td className="c-td text-xs">{e.statement ?? <span className="text-console-mute">This week</span>}</td>
-        </tr>
-      ))}
-    </Table>
-  )
-}
-
-/**
- * Rider group owner: every job their riders finished, what each rider earned, LazeePH's fee, and the group's weekly bills.
- * Customers' names and numbers are never included.
- */
-export function GroupBilling() {
-  const [preset, setPreset] = useState('30d')
-  const [rider, setRider] = useState('')
-  const [page, setPage] = useState(1)
-  const [from, to] = useMemo(() => PRESETS.find((p) => p.k === preset)!.range(), [preset])
-  const qs = `from=${from}&to=${to}${rider ? `&rider=${rider}` : ''}`
-  const { data: d, error } = useLoad<Ledger>(`/admin/my-group/billing?${qs}&page=${page}`)
-
-  return (
-    <>
-      <PageHead title="Fees and bills" subtitle={`Every job ${d?.group ?? 'your group'}’s riders finished: what the rider earned, LazeePH’s fee, and what the rider keeps. Customers’ details are never shown.`}
-        actions={<button className="c-btn-ghost" onClick={() => downloadCsv(`/admin/my-group/billing?${qs}&format=csv`, `ledger-${from}-to-${to}.csv`)}>Export (CSV)</button>} />
-      <ErrorNote error={error} />
-      {!d ? <Loading /> : (
-        <div className="space-y-5">
-          <PayBanner d={d} what="Your riders can't take new jobs" />
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat label="This week · jobs" value={d.this_week.jobs} sub="Not billed yet" />
-            <Stat label="This week · riders earned" value={php(d.this_week.earned)} />
-            <Stat label="This week · LazeePH fees" value={php(d.this_week.fees)} sub={jobFees(d.rates)} />
-            <Stat label="To pay now" value={php(d.owing)} sub={d.overdue ? 'Overdue' : d.owing ? 'See the bills below' : 'Nothing owed'} tone={d.overdue ? 'red' : undefined} />
-          </div>
-
-          <section className="c-panel">
-            <div className="flex flex-wrap items-center gap-2 border-b border-console-line p-3">
-              <h2 className="mr-auto font-semibold text-white">Jobs ledger</h2>
-              <select aria-label="Date range" className="c-field w-auto" value={preset} onChange={(e) => { setPreset(e.target.value); setPage(1) }}>
-                {PRESETS.map((p) => <option key={p.k} value={p.k}>{p.label}</option>)}
-              </select>
-              <select aria-label="Rider" className="c-field w-auto min-w-[180px]" value={rider} onChange={(e) => { setRider(e.target.value); setPage(1) }}>
-                <option value="">All riders</option>
-                {d.riders?.map((r) => <option key={r.id} value={r.id}>{r.name} {r.code ? `(${r.code})` : ''}</option>)}
-              </select>
-            </div>
-            <p className="px-3 pt-3 text-sm text-console-mute">
-              {shortDate(d.range.from)} – {shortDate(d.range.to)}: <b className="text-white">{d.totals.jobs}</b> jobs · riders earned <b className="text-white">{php(d.totals.earned)}</b> · LazeePH fees <b className="text-white">{php(d.totals.fees)}</b> · riders kept <b className="text-white">{php(d.totals.kept)}</b>
-            </p>
-            <EntriesTable list={d.entries.data} who="rider" />
-            <Pager page={d.entries.current_page} last={d.entries.last_page} onPage={setPage} />
-          </section>
-
-          <section className="c-panel">
-            <h2 className="border-b border-console-line p-3 font-semibold text-white">Weekly bills from LazeePH</h2>
-            <StatementsTable list={d.statements} />
-          </section>
-        </div>
-      )}
-    </>
-  )
-}
-
-/** Shared by group owners: what is owed, how to pay, and whether the account is paused. */
-function PayBanner({ d, what }: { d: Ledger; what: string }) {
-  if (d.on_hold) return <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-100"><b>Paused for an unpaid bill.</b> {what} until it is paid. {d.rates.pay_note}</p>
-  if (d.owing > 0) return <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100"><b>{php(d.owing)} to pay.</b> {d.rates.pay_note} An unpaid bill pauses the account {d.rates.due_days} days after the week ends.</p>
-  return null
+/** Ledger columns. On the server only date, reference, earned and fee can be sorted. */
+function entryCols(who: 'rider' | 'store', server: boolean): Col<LedgerEntry>[] {
+  const cols: Col<LedgerEntry>[] = [
+    { key: 'at', label: 'Date', className: 'whitespace-nowrap', sort: (e) => e.at, text: (e) => dateTime(e.at), render: (e) => dateTime(e.at) },
+    { key: 'reference', label: 'Reference', className: 'font-mono text-xs', sort: (e) => e.reference, render: (e) => e.reference },
+    ...(who === 'rider' ? [
+      { key: 'type', label: 'Service', sort: (e: LedgerEntry) => TYPE_LABEL[e.type] ?? e.type, render: (e: LedgerEntry) => TYPE_LABEL[e.type] ?? e.type },
+      { key: 'rider', label: 'Rider', sort: (e: LedgerEntry) => e.rider?.name, text: (e: LedgerEntry) => `${e.rider?.name ?? ''} ${e.rider?.code ?? ''}`,
+        render: (e: LedgerEntry) => <>{e.rider?.name ?? '—'} <span className="text-xs text-console-mute">{e.rider?.code}</span></> },
+      { key: 'store', label: 'Pick-up', sort: (e: LedgerEntry) => e.store, render: (e: LedgerEntry) => e.store ?? '—' },
+    ] : []),
+    { key: 'earned', label: who === 'rider' ? 'Earned' : 'Food sold', className: 'tabular-nums', sort: (e) => e.earned, render: (e) => php(e.earned) },
+    { key: 'fee', label: 'LazeePH fee', className: 'tabular-nums text-white', sort: (e) => e.fee,
+      render: (e) => <>{php(e.fee)}<span className="block text-xs text-console-mute">{e.kind === 'store_commission' ? `${e.rate}%` : e.type === 'pabakal' || e.type === 'padala' ? `${e.rate}% of fee` : `₱${e.rate} per job`}</span></> },
+    { key: 'kept', label: 'Kept', className: 'tabular-nums', sort: (e) => e.earned - e.fee, render: (e) => php(e.earned - e.fee) },
+    { key: 'bill', label: 'Bill', className: 'text-xs', sort: (e) => e.statement, render: (e) => e.statement ?? <span className="text-console-mute">This week</span> },
+  ]
+  const ok = ['at', 'reference', 'earned', 'fee']
+  return server ? cols.map((c) => ({ ...c, sort: ok.includes(c.key) ? true : undefined })) : cols
 }
 
 // ------------------------------------------------------------------ Business admin / super admin
 
 type Summary = { owing: number; overdue: number; overdue_count: number; paid_this_month: number; unbilled: number; earned_this_month: number
-  this_month: { kind: string; type: string; jobs: number; fees: number }[]; paused: { stores: number; groups: number } }
+  this_month: { kind: string; type: string; jobs: number; fees: number }[]; paused: { stores: number; riders?: number } }
 
 /** Every weekly bill in the city: record payments, cancel with a reason, and (super admin) set the rates. */
 export function Billing() {
   const [status, setStatus] = useState('')
   const [payer, setPayer] = useState('')
-  const [q, setQ] = useState('')
-  const [page, setPage] = useState(1)
   const [open, setOpen] = useState<Statement | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
   const sum = useLoad<Summary>('/admin/billing/summary')
-  const list = useLoad<{ data: Statement[]; current_page: number; last_page: number }>(`/admin/billing/statements?page=${page}${status ? `&status=${status}` : ''}${payer ? `&payer_type=${payer}` : ''}${q ? `&q=${encodeURIComponent(q)}` : ''}`)
+  const cols = useMemo(() => statementCols(true, true), [])
   const s = sum.data
-  const reload = () => { sum.reload(); list.reload() }
+  const reload = () => { sum.reload(); setReloadKey((n) => n + 1) }
 
   return (
     <>
-      <PageHead title="LazeePH earnings" subtitle="What stores and rider groups owe LazeePH. Customers pay in cash, so stores and groups pay LazeePH each week at the office or by bank deposit. Tricycle rides are never charged." />
-      <ErrorNote error={sum.error || list.error} />
+      <PageHead title="LazeePH earnings" subtitle="What stores and riders owe LazeePH. Customers pay in cash, so stores and riders pay LazeePH each week at the office or by bank deposit. Tricycle rides are never charged." />
+      <ErrorNote error={sum.error} />
       {s && (
         <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
           <Stat label="Earned this month" value={php(s.earned_this_month)} sub={s.this_month.map((r) => `${TYPE_LABEL[r.type]} ${php(r.fees)}`).join(' · ') || 'No jobs yet'} />
           <Stat label="Paid this month" value={php(s.paid_this_month)} />
-          <Stat label="Waiting for payment" value={php(s.owing)} onClick={() => { setStatus('open'); setPage(1) }} />
-          <Stat label="Overdue" value={s.overdue_count} sub={`${php(s.overdue)} · ${s.paused.stores} stores, ${s.paused.groups} groups paused`} tone="red" onClick={() => { setStatus('overdue'); setPage(1) }} />
+          <Stat label="Waiting for payment" value={php(s.owing)} onClick={() => setStatus('open')} />
+          <Stat label="Overdue" value={s.overdue_count} sub={`${php(s.overdue)} · ${s.paused.stores} stores${s.paused.riders != null ? `, ${s.paused.riders} riders` : ''} paused`} tone="red" onClick={() => setStatus('overdue')} />
           <Stat label="This week so far" value={php(s.unbilled)} sub="Billed next Monday" />
         </div>
       )}
       <RatesCard />
 
-      <section className="c-panel mt-5">
-        <div className="flex flex-wrap items-center gap-2 border-b border-console-line p-3">
-          <h2 className="mr-auto font-semibold text-white">Weekly bills</h2>
-          <input className="c-field w-auto" placeholder="Search name or statement no." aria-label="Search bills" value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} />
-          <select aria-label="Who pays" className="c-field w-auto" value={payer} onChange={(e) => { setPayer(e.target.value); setPage(1) }}>
-            <option value="">Stores and groups</option><option value="merchant">Stores</option><option value="rider_group">Rider groups</option><option value="rider">Riders with no group</option>
-          </select>
-          <select aria-label="Status" className="c-field w-auto" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }}>
-            <option value="">Any status</option><option value="overdue">Overdue</option><option value="open">To pay (not yet due)</option><option value="paid">Paid</option><option value="waived">Cancelled</option>
-          </select>
-        </div>
-        {!list.data ? <Loading /> : <><StatementsTable list={list.data.data} onOpen={setOpen} showPayer /><Pager page={list.data.current_page} last={list.data.last_page} onPage={setPage} /></>}
-      </section>
+      <div className="mt-5">
+        <DataTable<Statement> title="Weekly bills" rowKey={(r) => r.id} columns={cols} onRowClick={setOpen} reloadKey={reloadKey} minWidth={900}
+          source={`/admin/billing/statements?${[status && `status=${status}`, payer && `payer_type=${payer}`].filter(Boolean).join('&')}`}
+          searchPlaceholder="Search name or statement no." empty="No bills match."
+          filters={<>
+            <select aria-label="Who pays" className="c-field w-auto" value={payer} onChange={(e) => setPayer(e.target.value)}>
+              <option value="">Stores and riders</option><option value="merchant">Stores</option><option value="rider">Riders</option>
+            </select>
+            <select aria-label="Status" className="c-field w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
+              <option value="">Any status</option><option value="overdue">Overdue</option><option value="open">To pay (not yet due)</option><option value="paid">Paid</option><option value="waived">Cancelled</option>
+            </select>
+          </>} />
+      </div>
       {open && <StatementModal statement={open} onClose={() => setOpen(null)} onDone={() => { setOpen(null); reload() }} />}
     </>
   )
@@ -174,7 +107,7 @@ function StatementModal({ statement, onClose, onDone }: { statement: Statement; 
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     setBusy(true); setErr(null)
-    try { await apost(`/admin/billing/statements/${s.id}/settle`, { action: mode, payment_ref: f.get('payment_ref') || null, note: f.get('note') || null }); onDone() }
+    try { await apost(`/admin/billing/statements/${s.id}/settle`, { action: mode, payment_ref: f.get('payment_ref') || null, note: f.get('note') || null }); toast.ok(`${s.number} ${mode === 'paid' ? 'marked paid' : 'cancelled'}`); onDone() }
     catch (x: any) { setErr(x.message) } finally { setBusy(false) }
   }
   return (
@@ -201,7 +134,8 @@ function StatementModal({ statement, onClose, onDone }: { statement: Statement; 
               <button className={mode === 'paid' ? 'c-btn-primary' : 'c-btn-danger'} disabled={busy}>{mode === 'paid' ? `Mark ${php(s.amount_due)} as paid` : 'Cancel this bill'}</button>
             </form>
           )}
-        {!data ? <Loading /> : <EntriesTable list={data.entries} who={s.payer_type === 'merchant' ? 'store' : 'rider'} />}
+        <DataTable<LedgerEntry> rows={data?.entries ?? null} rowKey={(e) => e.id} columns={entryCols(s.payer_type === 'merchant' ? 'store' : 'rider', false)}
+          perPage={10} minWidth={640} searchPlaceholder="Search reference, rider, store" empty="No jobs on this bill." />
       </div>
     </Modal>
   )
@@ -228,7 +162,7 @@ function RatesCard() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-semibold text-white">Rates · {data.city.name} {!r.enabled && <Pill tone="slate">Off</Pill>}</h2>
-          <p className="mt-1 text-sm text-console-mute">Stores pay <b className="text-white">{r.store_commission_pct}%</b> of the food they sell. Rider groups pay <b className="text-white">{jobFees(r)}</b>, never more than the rider earned on that job. Due {r.due_days} days after the week ends{r.pause_when_overdue ? '; unpaid accounts are paused' : ''}.</p>
+          <p className="mt-1 text-sm text-console-mute">Stores pay <b className="text-white">{r.store_commission_pct}%</b> of the food they sell. Riders pay <b className="text-white">{jobFees(r)}</b>, never more than the rider earned on that job. Due {r.due_days} days after the week ends{r.pause_when_overdue ? '; unpaid accounts are paused' : ''}.</p>
           <p className="mt-1 text-xs text-console-mute">To change a fee and choose when it starts, use <a href="charge-rates" className="underline">Charge rates</a>. Past jobs keep the rate they started with.</p>
         </div>
         {data.can_edit && !edit && <button className="c-btn-ghost" onClick={() => setEdit(true)}>Billing settings</button>}

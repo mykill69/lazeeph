@@ -94,7 +94,7 @@ export default function OtpLogin({ role, dark = false, onDone, title, subtitle }
   const offerStep = (
     <div className="space-y-4 text-center">
       <span className={`mx-auto grid h-16 w-16 place-items-center rounded-2xl ${dark ? 'bg-night-2 text-amber-300' : 'bg-brand/10 text-brand'}`}><span className="scale-150">{fingerIcon}</span></span>
-      <h2 className="text-xl font-semibold">Sign in faster next time?</h2>
+      <h2 className="t-headline">Sign in faster next time?</h2>
       <p className={`text-sm ${muted}`}>Use this phone's fingerprint or face unlock instead of waiting for a text. Your fingerprint and face stay on your phone; {city.app_name} never sees them. You can turn it off any time in your account.</p>
       {err && <Banner tone="error" dark={dark}>{err}</Banner>}
       <button type="button" className={`${dark ? 'btn-light' : 'btn-brand'} w-full`} disabled={busy} onClick={turnOn}>{busy ? <Spinner /> : 'Use fingerprint or face unlock'}</button>
@@ -114,14 +114,14 @@ export default function OtpLogin({ role, dark = false, onDone, title, subtitle }
           <span className={`pointer-events-none absolute inset-y-0 left-0 flex items-center gap-3 pl-4 font-semibold tnum ${dark ? 'text-night-text' : 'text-ink'}`}>
             +63<span className={`h-6 w-px ${dark ? 'bg-night-line' : 'bg-line-2'}`} aria-hidden />
           </span>
-          <input id="phone" className={`${field} pl-[4.6rem] text-[17px] tnum`} inputMode="tel" autoComplete="tel-national" placeholder="917 123 4567"
+          <input id="phone" className={`${field} pl-[4.6rem] t-headline tnum`} inputMode="tel" autoComplete="tel-national" placeholder="917 123 4567"
             value={phone} onChange={(e) => setPhone(e.target.value)} required autoFocus={!quick} />
         </div>
       </div>
       {err && <Banner tone="error" dark={dark}>{err}</Banner>}
       <button className={`${quick ? (dark ? 'btn-night' : 'btn-ghost') : dark ? 'btn-light' : 'btn-brand'} w-full`} disabled={busy || phone.replace(/\D/g, '').length < 10}>{busy && !quick ? <Spinner /> : 'Continue'}</button>
       <p className={`text-xs leading-relaxed ${muted}`}>
-        We'll text you a 6-digit code. {google ? `After this, ${google.provider === 'apple' ? 'Apple' : google.provider === 'facebook' ? 'Facebook' : 'Google'} alone signs you in.` : role === 'passenger' ? `Your number is verified so drivers, riders and stores know every booking is real.` : role === 'rider' ? 'New riders apply with a valid ID after signing in.' : 'Use the number registered with your accreditation.'}
+        We'll text you a 6-digit code. {google ? `After this, ${google.provider === 'apple' ? 'Apple' : google.provider === 'facebook' ? 'Facebook' : 'Google'} alone signs you in.` : role === 'passenger' ? `Your number is verified so drivers, riders and stores know every booking is real.` : role === 'rider' ? 'New riders apply with a valid ID after signing in.' : 'Use the number from your approved driver application.'}
       </p>
       {(googleId || providers.length > 0) && !google && (
         <>
@@ -159,8 +159,8 @@ export default function OtpLogin({ role, dark = false, onDone, title, subtitle }
       <Link to="/" className="self-start" aria-label={city.app_name}><BrandLockup tone="night" size={34} title={city.app_name} /></Link>
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
         <div className="grid h-14 w-14 place-items-center rounded-2xl bg-night-text text-night"><TrikeIcon size={32} /></div>
-        <h1 className="mt-6 text-[28px] font-semibold leading-tight">{title}</h1>
-        <p className="mb-8 mt-1.5 text-night-mute">{subtitle}</p>
+        <h1 className="t-title mt-6">{title}</h1>
+        <p className="mb-8 mt-2 text-night-mute">{subtitle}</p>
         {step === 'phone' ? phoneStep : step === 'offer' ? offerStep : codeStep}
       </div>
     </div>
@@ -168,14 +168,14 @@ export default function OtpLogin({ role, dark = false, onDone, title, subtitle }
 
   return (
     <div className="flex min-h-full flex-col bg-white text-ink">
-      <header className="rounded-b-[32px] bg-gradient-to-br from-brand-600 to-brand-800 px-6 pb-9 pt-[max(1.25rem,env(safe-area-inset-top))] text-white">
+      <header className="rounded-b-[32px] bg-brand px-6 pb-9 pt-[max(1.25rem,env(safe-area-inset-top))] text-white">
         <div className="mx-auto max-w-sm">
-          <Link to="/" className="inline-flex items-center gap-2.5" aria-label={city.app_name}>
+          <Link to="/" className="inline-flex items-center gap-2" aria-label={city.app_name}>
             <BrandLockup tone="white" size={40} title={city.app_name} />
           </Link>
-          {role === 'passenger' && <p className="mt-8 text-[13px] font-semibold text-white/75">{step === 'phone' ? 'Step 1 of 3 · Mobile number' : step === 'offer' ? 'Almost done' : 'Step 2 of 3 · Verify'}</p>}
-          <h1 className={`${role === 'passenger' ? 'mt-1' : 'mt-10'} text-[30px] font-bold leading-[1.1] tracking-tightish`}>{step === 'phone' ? title : step === 'offer' ? 'You’re signed in' : 'Check your messages'}</h1>
-          <p className="mt-2 text-white/85">{step === 'phone' ? subtitle : step === 'offer' ? 'One more choice.' : 'The code expires in 5 minutes.'}</p>
+          {role === 'passenger' && <p className="mt-8 t-caption font-semibold text-white">{step === 'phone' ? 'Step 1 of 3 · Mobile number' : step === 'offer' ? 'Almost done' : 'Step 2 of 3 · Verify'}</p>}
+          <h1 className={`${role === 'passenger' ? 'mt-1' : 'mt-10'} t-title`}>{step === 'phone' ? title : step === 'offer' ? 'You’re signed in' : 'Check your messages'}</h1>
+          <p className="t-body mt-2 text-white">{step === 'phone' ? subtitle : step === 'offer' ? 'One more choice.' : 'The code expires in 5 minutes.'}</p>
         </div>
       </header>
       <main className="mx-auto w-full max-w-sm flex-1 px-6 pb-10 pt-8">{step === 'phone' ? phoneStep : step === 'offer' ? offerStep : codeStep}</main>

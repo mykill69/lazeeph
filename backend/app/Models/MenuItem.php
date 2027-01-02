@@ -11,6 +11,14 @@ class MenuItem extends Model
     protected $guarded = ['id'];
     protected $casts = ['price' => 'float', 'available' => 'boolean', 'is_popular' => 'boolean', 'requires_rx' => 'boolean', 'stock' => 'integer', 'daily_stock' => 'integer', 'stock_date' => 'date'];
 
+    // The customer menu is cached (FoodController::merchant): a change shows at once.
+    protected static function booted(): void
+    {
+        static::saved(fn (self $x) => Merchant::forgetMenu($x->merchant_id));
+        static::updated(fn (self $x) => Merchant::forgetMenu($x->merchant_id)); // increment()/decrement() fire updated, not saved
+        static::deleted(fn (self $x) => Merchant::forgetMenu($x->merchant_id));
+    }
+
     public function merchant() { return $this->belongsTo(Merchant::class); }
 
     /** Servings left today (null = no limit). A daily stock refills on the first look of each day. */

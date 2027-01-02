@@ -1,9 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { initials } from '../lib/format'
 import { privateImage } from '../lib/api'
 import type { usePush } from '../lib/push'
-import { IconStar } from './icons'
+import { IconStar, IconX } from './icons'
+import { useBackClose } from '../lib/back'
 
 export function Spinner({ className = 'h-5 w-5', label = 'Loading' }: { className?: string; label?: string }) {
   return <span role="status" aria-label={label} className={`inline-block animate-spin rounded-full border-2 border-current border-t-transparent ${className}`} />
@@ -11,7 +12,7 @@ export function Spinner({ className = 'h-5 w-5', label = 'Loading' }: { classNam
 
 export function Avatar({ name, src, size = 48, className = '', tone = 'light' }: { name?: string | null; src?: string | null; size?: number; className?: string; tone?: 'light' | 'dark' }) {
   const [broken, setBroken] = useState(false)
-  if (src && !broken) return <img src={src} alt="" onError={() => setBroken(true)} className={`rounded-full object-cover ${className}`} style={{ width: size, height: size }} />
+  if (src && !broken) return <img src={src} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setBroken(true)} className={`rounded-full object-cover ${className}`} style={{ width: size, height: size }} />
   const c = tone === 'dark' ? 'bg-night-3 text-night-text' : 'bg-line text-ink-2'
   return <div aria-hidden className={`grid shrink-0 place-items-center rounded-full font-semibold ${c} ${className}`} style={{ width: size, height: size, fontSize: size * 0.36 }}>{initials(name)}</div>
 }
@@ -35,6 +36,7 @@ export function StarInput({ value, onChange }: { value: number; onChange: (n: nu
 
 /** Bottom sheet on phones, centred dialog on larger screens. Closes on backdrop tap, Escape or "Close". */
 export function Modal({ open, onClose, title, children, dark = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; dark?: boolean }) {
+  useBackClose(open, onClose)
   useEffect(() => {
     if (!open) return
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -45,11 +47,12 @@ export function Modal({ open, onClose, title, children, dark = false }: { open: 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 sm:items-center sm:p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
-        className={`sheet-up max-h-[88vh] w-full overflow-y-auto rounded-t-3xl px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 sm:max-w-md sm:rounded-3xl sm:pt-5 ${dark ? 'border border-console-line bg-console-panel text-console-text' : 'bg-white text-ink'}`}>
+        className={`sheet-up max-h-[88vh] w-full overflow-y-auto overscroll-contain rounded-t-3xl px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 sm:max-w-md sm:rounded-3xl sm:pt-6 ${dark ? 'border border-console-line bg-console-panel text-console-text' : 'liquid text-ink'}`}>
         <div className={`mx-auto mb-3 h-1 w-9 rounded-full sm:hidden ${dark ? 'bg-console-line' : 'bg-line-2'}`} aria-hidden />
-        <div className="mb-4 flex items-baseline justify-between gap-4">
-          <h2 className="text-lg font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} className={`-mr-2 rounded-lg px-2 py-1 text-sm font-semibold ${dark ? 'text-console-mute hover:text-console-text' : 'text-ink-3 hover:text-ink'}`}>Close</button>
+        <div className="mb-4 flex min-h-[44px] items-center justify-between gap-4">
+          <h2 className="t-headline">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close"
+            className={`tap-44 relative -mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-full ${dark ? 'bg-white/10 text-console-mute hover:text-console-text' : 'bg-ink/[0.06] text-ink-2 hover:bg-ink/10'}`}><IconX size={18} /></button>
         </div>
         {children}
       </div>
@@ -60,11 +63,16 @@ export function Modal({ open, onClose, title, children, dark = false }: { open: 
 export function Banner({ tone = 'info', children, dark = false }: { tone?: 'info' | 'warn' | 'error' | 'ok'; children: ReactNode; dark?: boolean }) {
   const bar = { info: 'border-l-ink-3', warn: 'border-l-amber-500', error: 'border-l-sos', ok: 'border-l-brand' }[tone]
   const bg = dark ? 'bg-night-2 text-night-text' : 'bg-white text-ink shadow-card'
-  return <div role={tone === 'error' ? 'alert' : 'status'} className={`rounded-xl border-l-[3px] px-3.5 py-2.5 text-sm ${bar} ${bg}`}>{children}</div>
+  return <div role={tone === 'error' ? 'alert' : 'status'} className={`break-words rounded-xl border-l-[3px] px-4 py-2.5 text-sm ${bar} ${bg}`}>{children}</div>
 }
 
 export function Toast({ message, onDone, action }: { message: ReactNode | null; onDone: () => void; action?: { label: string; onClick: () => void } }) {
-  useEffect(() => { if (message) { const t = setTimeout(onDone, action ? 6000 : 3500); return () => clearTimeout(t) } }, [message, onDone, action])
+  // The timer starts when the message changes, not on every re-render (callers pass a new onDone/action each render,
+  // which kept restarting it: the toast never left while the screen was polling).
+  const done = useRef(onDone)
+  done.current = onDone
+  const long = !!action
+  useEffect(() => { if (message) { const t = setTimeout(() => done.current(), long ? 6000 : 3500); return () => clearTimeout(t) } }, [message, long])
   if (!message) return null
   return (
     <div role="status" className="sheet-up fixed left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-[60] flex w-[min(94vw,440px)] -translate-x-1/2 items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-white shadow-float">
@@ -87,14 +95,14 @@ export function PushPrompt({ push, tone = 'light', what }: { push: ReturnType<ty
   const box = dark ? 'border-night-line bg-night-2 text-night-text' : 'border-line bg-paper text-ink'
   const sub = dark ? 'text-night-mute' : 'text-ink-3'
   return (
-    <div className={`rounded-2xl border p-3.5 text-sm ${box}`}>
+    <div className={`rounded-2xl border p-4 text-sm ${box}`}>
       <p className="font-semibold">Turn on notifications</p>
       <p className={`mt-0.5 ${sub}`}>
         {state === 'install' ? <>On iPhone, tap Share, then <b>Add to Home Screen</b>. Open the app from there to get {what}, even when it is closed.</>
           : state === 'insecure' ? <>Notifications need a secure (https) connection. They work on localhost but not on a plain local-network address.</>
           : <>Get {what} in your notification bar, even when the app is in the background.</>}
       </p>
-      <div className="mt-2.5 flex gap-2">
+      <div className="mt-2 flex gap-2">
         {state === 'off' && <button className={`${dark ? 'btn-light' : 'btn-ink'} btn-sm`} onClick={enable} disabled={busy}>{busy ? <Spinner className="h-4 w-4" /> : 'Turn on'}</button>}
         <button className={`btn-sm rounded-[10px] px-3 font-semibold ${sub} hover:underline`} onClick={dismiss}>Not now</button>
       </div>
@@ -123,7 +131,7 @@ export function PushStatus({ push, dark = false, bare = false }: { push: ReturnT
   }
   return (
     <div className={`flex items-center justify-between gap-3 text-sm ${bare ? '' : `rounded-xl px-3 py-3 ${dark ? 'bg-console-panel2' : 'bg-paper'}`}`}>
-      <div><p className={bare ? 'text-[15px] font-semibold' : 'font-semibold'}>{bare ? 'Ride and order alerts' : 'Notifications'}</p><p className={dark ? 'text-console-mute' : 'text-ink-3'}>{text[push.state]}</p></div>
+      <div><p className={bare ? 't-body font-semibold' : 'font-semibold'}>{bare ? 'Ride and order alerts' : 'Notifications'}</p><p className={dark ? 'text-console-mute' : 'text-ink-3'}>{text[push.state]}</p></div>
       {push.state === 'off' && <button className={`${dark ? 'c-btn-primary' : 'btn-ink btn-sm'}`} onClick={push.enable} disabled={push.busy}>Turn on</button>}
     </div>
   )
@@ -141,6 +149,7 @@ export function SafeImage({ src, alt, className = '', fit = 'contain' }: { src: 
 /** Tap a private picture to see it full size in a viewer on the page (never a new tab). */
 export function ViewableImage({ src, alt, className = '', fit = 'contain' }: { src: string; alt: string; className?: string; fit?: 'contain' | 'cover' }) {
   const [open, setOpen] = useState(false)
+  useBackClose(open, () => setOpen(false))
   useEffect(() => {
     if (!open) return
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }

@@ -38,7 +38,7 @@ class MerchantController extends Controller
     {
         $m = $this->merchant($request);
         $d = $request->validate(PromoService::rules(true));
-        return response()->json(['promo' => $this->promos->save($m->city, ['merchant_id' => $m->id, 'rider_group_id' => null], $d, null, $request->user())->view(true)], 201);
+        return response()->json(['promo' => $this->promos->save($m->city, ['merchant_id' => $m->id], $d, null, $request->user())->view(true)], 201);
     }
 
     public function updatePromo(Request $request, Promo $promo)
@@ -46,13 +46,13 @@ class MerchantController extends Controller
         $m = $this->merchant($request);
         if ($promo->merchant_id !== $m->id || $promo->kind === 'voucher') abort(404);
         $d = $request->validate(PromoService::rules(false));
-        return ['promo' => $this->promos->save($m->city, ['merchant_id' => $m->id, 'rider_group_id' => null], $d, $promo, $request->user())->view(true)];
+        return ['promo' => $this->promos->save($m->city, ['merchant_id' => $m->id], $d, $promo, $request->user())->view(true)];
     }
 
     private function merchant(Request $request): Merchant
     {
         $m = Merchant::with('city')->where('owner_id', $request->user()->id)->first();
-        if (! $m) abort(response()->json(['message' => 'No store is linked to this account. Contact the city business office.', 'code' => 'no_store'], 403));
+        if (! $m) abort(response()->json(['message' => 'No store is linked to this account. Contact LazeePH support.', 'code' => 'no_store'], 403));
         return $m;
     }
 
@@ -94,10 +94,10 @@ class MerchantController extends Controller
     {
         $m = $this->merchant($request);
         if ($request->query('view') === 'history') {
-            return FoodOrder::where('merchant_id', $m->id)->whereIn('status', FoodOrder::TERMINAL)->latest()->paginate(20)
+            return FoodOrder::with(FoodOrderView::WITH)->where('merchant_id', $m->id)->whereIn('status', FoodOrder::TERMINAL)->latest()->paginate(20)
                 ->through(fn ($o) => FoodOrderView::make($o, 'merchant'));
         }
-        $orders = FoodOrder::with('city')->where('merchant_id', $m->id)->whereIn('status', FoodOrder::OPEN)->oldest()->get()
+        $orders = FoodOrder::with(FoodOrderView::WITH)->where('merchant_id', $m->id)->whereIn('status', FoodOrder::OPEN)->oldest()->get()
             ->map(fn ($o) => $this->food->expireIfDue($o))->filter(fn ($o) => $o->isOpen());
         return ['orders' => $orders->map(fn ($o) => FoodOrderView::make($o, 'merchant'))->values(), 'is_open' => $m->is_open];
     }

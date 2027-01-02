@@ -4,7 +4,7 @@ import MapView, { type MarkerSpec, type RouteSpec } from '../../components/Map'
 import { useConfig } from '../../lib/config'
 import { usePoll } from '../../lib/hooks'
 import { SOS_LABEL, ago, dateTime } from '../../lib/format'
-import { ErrorNote, Loading, PageHead, Pill, apost, statusTone, useStaff } from './aui'
+import { ErrorNote, Loading, PageHead, Pill, apost, statusTone, useStaff, toast } from './aui'
 
 // Any open incident can be resolved directly (e.g. a false alarm confirmed by phone); notes are required to resolve.
 const NEXT: Record<string, string[]> = { new: ['acknowledged', 'responding', 'resolved'], acknowledged: ['responding', 'resolved'], assigned: ['responding', 'resolved'], responding: ['resolved'], resolved: ['closed'] }
@@ -71,11 +71,11 @@ function Incident({ id, onChanged }: { id: string; onChanged: () => void }) {
 
   if (!d) return inc.error ? <ErrorNote error={inc.error.message} /> : <Loading />
 
-  const run = async (fn: () => Promise<any>) => {
+  const run = async (fn: () => Promise<any>, done = 'Saved') => {
     setBusy(true); setErr(null)
-    try { await fn(); setNotes(''); setFalseAlarm(false); await inc.reload(); onChanged() } catch (e: any) { setErr(e.message) } finally { setBusy(false) }
+    try { await fn(); toast.ok(done); setNotes(''); setFalseAlarm(false); await inc.reload(); onChanged() } catch (e: any) { setErr(e.message) } finally { setBusy(false) }
   }
-  const setStatus = (status: string) => run(() => apost(`/admin/sos/${id}/status`, { status, notes: notes || undefined, false_alarm: falseAlarm }))
+  const setStatus = (status: string) => run(() => apost(`/admin/sos/${id}/status`, { status, notes: notes || undefined, false_alarm: falseAlarm }), `Incident marked ${status}`)
 
   return (
     <section className="c-panel overflow-hidden print:border-0 print:bg-white print:text-black" aria-label={`Incident ${d.reference}`}>

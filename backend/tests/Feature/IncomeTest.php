@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Ad;
 use App\Models\FoodOrder;
 use App\Models\Rider;
-use App\Models\RiderGroup;
 use App\Models\User;
 use App\Services\FoodService;
 use Illuminate\Support\Str;
@@ -27,9 +26,8 @@ class IncomeTest extends TestCase
     private function seedIncome(): void
     {
         $c = $this->city();
-        $g = RiderGroup::create(['city_id' => $c->id, 'name' => 'Pasugo Uno']);
         $u = User::create(['phone' => '0921'.random_int(1000000, 9999999), 'name' => 'Rider Uno', 'role' => 'rider', 'city_id' => $c->id]);
-        $r = Rider::create(['city_id' => $c->id, 'user_id' => $u->id, 'rider_group_id' => $g->id, 'status' => 'active', 'rider_code' => 'T-R'.random_int(10000, 99999),
+        $r = Rider::create(['city_id' => $c->id, 'user_id' => $u->id, 'status' => 'active', 'rider_code' => 'T-R'.random_int(10000, 99999),
             'vehicle_type' => 'motorcycle', 'id_type' => 'Postal ID', 'id_number' => 'X-1', 'is_online' => true])->load('user');
         $this->deliver($r, 'pabakal');
         $this->deliver($r, 'pabakal');
@@ -44,13 +42,13 @@ class IncomeTest extends TestCase
         $res = $this->actingAs($this->staff('super_admin'))->getJson('/api/v1/admin/income?by=month')->assertOk();
         $s = collect($res->json('services'))->keyBy('key');
         $this->assertEquals(0, $s['sakay']['amount']);
-        $this->assertEquals(5, $s['pabakal']['amount']);    // two jobs × ₱2.50
+        $this->assertEquals(10, $s['pabakal']['amount']);   // two ₱40 jobs: 10% is ₱4, so the ₱5 minimum
         $this->assertEquals(2, $s['pabakal']['count']);
-        $this->assertEquals(5, $s['padala']['amount']);
+        $this->assertEquals(4, $s['padala']['amount']);
         $this->assertEquals(1500, $s['ads']['amount']);
-        $this->assertEquals(1510, $res->json('total'));
+        $this->assertEquals(1514, $res->json('total'));
         $this->assertEquals(800, $res->json('owed.ads'));
-        $this->assertEquals(1510, collect($res->json('series'))->sum('total'));
+        $this->assertEquals(1514, collect($res->json('series'))->sum('total'));
 
         // A year view groups by year.
         $y = $this->actingAs($this->staff('super_admin'))->getJson('/api/v1/admin/income?by=year&from='.now()->subYears(2)->toDateString())->assertOk();

@@ -17,11 +17,13 @@ class FoodOrderView
         'delivered' => 'Delivered', 'rejected' => 'Declined by store', 'cancelled' => 'Cancelled', 'expired' => 'Not accepted',
     ];
     public const PABAKAL_LABEL = ['placed' => 'Finding a rider', 'accepted' => 'Rider is buying', 'picked_up' => 'On the way', 'expired' => 'No rider available'];
+    /** Eager load these on a list of orders (with(FoodOrderView::WITH)): make() would otherwise query each row's relations. */
+    public const WITH = ['merchant', 'items', 'customer', 'driver.user', 'driver.vehicle', 'rider.user', 'promo', 'city'];
     public const PADALA_LABEL = ['placed' => 'Finding a rider', 'accepted' => 'Rider is coming for the parcel', 'picked_up' => 'Parcel on the way', 'expired' => 'No rider available'];
 
     public static function make(FoodOrder $o, string $for): array
     {
-        $o->loadMissing(['merchant', 'items', 'customer', 'driver.user', 'driver.vehicle', 'rider.user', 'rider.group', 'riderGroup', 'promo']);
+        $o->loadMissing(['merchant', 'items', 'customer', 'driver.user', 'driver.vehicle', 'rider.user', 'promo']);
         $open = $o->isOpen();
         $pab = $o->isErrand();
         $m = $o->merchant;
@@ -35,10 +37,10 @@ class FoodOrderView
             'status_label' => ($labels[$o->status] ?? null) ?? self::LABEL[$o->status] ?? $o->status,
             'discount' => (float) $o->discount,
             'promo' => $o->promo ? ['title' => $o->promo->title, 'code' => $o->promo->kind === 'referral' ? null : $o->promo->code,
-                'funded_by' => $o->promo->merchant_id ? 'store' : 'rider_group'] : null,
+                'funded_by' => $o->promo->isPlatform() ? 'lazee' : 'store'] : null,
             'pay_store' => $pab ? null : round((float) $o->subtotal - $storeDiscount, 2),
             'parcel' => $o->isPadala() ? [
-                'description' => $o->request_text, 'size' => $o->parcel_size, 'declared_value' => $o->declared_value, 'fee_payer' => $o->fee_payer,
+                'description' => $o->request_text, 'size' => $o->parcel_size, 'kg' => $o->parcel_kg, 'declared_value' => $o->declared_value, 'fee_payer' => $o->fee_payer,
                 'receiver_name' => $o->receiver_name,
                 'receiver_phone' => ($open && in_array($for, ['customer', 'rider'], true)) || $for === 'admin' ? $o->receiver_phone : null,
                 // Only the sender sees the code; they pass it to the receiver.
@@ -52,7 +54,6 @@ class FoodOrderView
                 : ['id' => $m->id, 'name' => $m->name, 'address' => $m->address, 'lat' => $m->lat, 'lng' => $m->lng,
                     'brand_color' => $m->brand_color, 'cover_url' => $m->coverUrl(), 'phone' => $open && $for !== 'merchant' ? $m->phone : null],
             'items' => $o->items->map(fn ($i) => ['name' => $i->name, 'qty' => $i->qty, 'unit_price' => $i->unit_price, 'line_total' => $i->line_total, 'note' => $i->note])->values(),
-            'rider_group' => $o->riderGroup ? ['id' => $o->riderGroup->id, 'name' => $o->riderGroup->name, 'color' => $o->riderGroup->color] : null,
             'list' => \App\Services\PabakalListService::state($o, $for),
             // Pabakal at more than one store: the stores after the first, and what they add to the fee.
             'extra_stores' => $o->isPabakal() ? \App\Services\PabakalListService::stores($o) : [], 'extra_store_fee' => (float) $o->extra_store_fee,
@@ -60,6 +61,7 @@ class FoodOrderView
             'items_count' => $o->items_count, 'subtotal' => $o->subtotal, 'delivery_fee' => $o->delivery_fee, 'total' => $o->total, 'distance_m' => $o->distance_m,
             'deliver' => ['lat' => $o->deliver_lat, 'lng' => $o->deliver_lng, 'address' => $o->deliver_address, 'note' => $o->deliver_note],
             'customer_note' => $o->customer_note,
+            'lazeeph_fee' => $for === 'rider' ? \App\Services\EarningsService::riderFee($o) : null,
             'customer' => $for === 'customer' ? null : [
                 'name' => $for === 'admin' ? $o->customer?->name : (strtok((string) $o->customer?->name, ' ') ?: 'Customer'),
                 'phone' => ($open && in_array($for, ['merchant', 'driver', 'rider'], true)) || $for === 'admin' ? $o->customer?->phone : null,
@@ -87,7 +89,7 @@ class FoodOrderView
         }
         if ($d = $o->driver) {
             return [
-                'kind' => 'driver', 'name' => $d->user?->name, 'driver_code' => $d->driver_code, 'plate_no' => $d->vehicle?->plate_no, 'group' => null,
+                'kind' => 'driver', 'name' => $d->user?->name, 'driver_code' => $d->driver_code, 'plate_no' => $d->vehicle?->plate_no,
                 'vehicle' => 'Tricycle', 'photo_url' => $d->photo_path ? url('api/v1/media/driver/'.$d->verify_token) : null,
                 'phone' => $open && $courierView ? $d->user?->phone : null,
                 'location' => $track && $d->hasFreshLocation() ? ['lat' => $d->lat, 'lng' => $d->lng, 'heading' => $d->heading] : null,

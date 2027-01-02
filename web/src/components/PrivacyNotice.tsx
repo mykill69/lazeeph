@@ -3,14 +3,12 @@
  * When the wording changes, change CONSENT_VERSION here and trike.face.consent_version on the server together:
  * the server records which version each rider agreed to.
  */
-import { useConfig } from '../lib/config'
+import { LegalLink } from './LegalSheet'
 
-export const CONSENT_VERSION = '2026-12-28'
+export const CONSENT_VERSION = '2027-01-02'
 
 /** Before the live face check (and before the camera permission is asked). */
-export function FacePrivacyNotice({ office }: { office?: string }) {
-  const { city } = useConfig()
-  const reach = [city.office.email, city.office.phone].filter(Boolean).join(' or ')
+export function FacePrivacyNotice() {
   return (
     <div className="space-y-3 text-sm leading-relaxed">
       <Item title="Why we do this">
@@ -37,7 +35,7 @@ export function FacePrivacyNotice({ office }: { office?: string }) {
       </Item>
       <Item title="Your rights">
         You can ask to see, correct or delete your data, withdraw your consent (you then can't take rider jobs), and
-        complain to the National Privacy Commission (privacy.gov.ph). Contact {office ?? 'the city office'}{reach ? ` (${reach})` : ''}
+        complain to the National Privacy Commission (privacy.gov.ph). Contact LazeePH support in the app
         or delete your account in the app.
       </Item>
     </div>
@@ -47,11 +45,13 @@ export function FacePrivacyNotice({ office }: { office?: string }) {
 /** On the rider application form, before the licence and OR/CR photos are sent. */
 export function DocumentsPrivacyNotice() {
   return (
-    <p className="text-xs leading-relaxed text-night-mute">
+    <div className="text-xs leading-relaxed text-night-mute">
       LazeePH uses your licence, OR and CR photos only to check that they are real LTO documents and not expired, and to
       verify your identity. They are stored encrypted, seen only by authorised LazeePH staff, and deleted when you delete your
       account. You can ask to see, correct or delete your data, or complain to the National Privacy Commission.
-    </p>
+      {' '}Read the full <LegalLink doc="privacy" className="font-semibold text-white underline underline-offset-2" /> and
+      the <LegalLink doc="terms" className="font-semibold text-white underline underline-offset-2" /> for riders.
+    </div>
   )
 }
 

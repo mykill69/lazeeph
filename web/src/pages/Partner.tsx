@@ -7,10 +7,9 @@ import { IconBike, IconChevronRight, IconFile, IconStore, TrikeIcon } from '../c
 /** First screen of the LazeePH Partner app: drivers, riders and stores pick their workspace. */
 export default function Partner() {
   const { city } = useConfig()
-  const office = city.office.short_name
   const apps = [
-    { to: '/drive', icon: <TrikeIcon size={26} />, title: 'Tricycle driver', text: `Go online and accept ride bookings. For ${office}-accredited drivers.` },
-    { to: '/rider', icon: <IconBike size={24} />, title: 'Delivery rider', text: 'Take Kaon food orders, Pabakal errands and Padala parcels for your group.' },
+    { to: '/drive', icon: <TrikeIcon size={26} />, title: 'Tricycle driver', text: 'Go online and accept ride bookings. For drivers verified by LazeePH.' },
+    { to: '/rider', icon: <IconBike size={24} />, title: 'Delivery rider', text: 'Take Kaon food orders, Pabakal errands and Padala parcels near you.' },
     { to: '/store', icon: <IconStore size={24} />, title: 'Store', text: 'Accept orders, mark them ready and manage your menu.' },
   ]
   return (
@@ -31,8 +30,13 @@ export default function Partner() {
           ))}
         </ul>
         <Link to="/apply" className="mt-6 flex items-center gap-3 rounded-2xl border border-dashed border-night-line p-4 text-sm text-night-mute hover:bg-white/5">
-          <IconFile size={20} /><span className="flex-1">Not accredited yet? <b className="font-semibold text-white">Apply as a tricycle driver</b></span>
+          <IconFile size={20} /><span className="flex-1">Not approved yet? <b className="font-semibold text-white">Apply as a tricycle driver</b></span>
         </Link>
+        <nav className="mt-8 flex flex-wrap justify-center gap-x-4 text-sm text-night-mute" aria-label="Legal">
+          <Link to="/legal/terms" className="inline-flex min-h-[44px] items-center hover:text-white">Terms of Service</Link>
+          <Link to="/legal/privacy" className="inline-flex min-h-[44px] items-center hover:text-white">Privacy Policy</Link>
+          <Link to="/legal/eula" className="inline-flex min-h-[44px] items-center hover:text-white">EULA</Link>
+        </nav>
       </div>
     </main>
   )

@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\FoodOrder;
 use App\Models\Rider;
-use App\Models\RiderGroup;
 use App\Models\User;
 use App\Services\OtpService;
 use Illuminate\Http\UploadedFile;
@@ -14,11 +13,11 @@ use Tests\TestCase;
 
 class RiderTest extends TestCase
 {
-    private function rider(string $status = 'active', ?RiderGroup $group = null): Rider
+    private function rider(string $status = 'active'): Rider
     {
         $c = $this->city();
         $u = User::create(['phone' => '0921'.random_int(1000000, 9999999), 'name' => 'Rider '.Str::random(4), 'role' => 'rider', 'city_id' => $c->id]);
-        return Rider::create(['city_id' => $c->id, 'user_id' => $u->id, 'rider_group_id' => $group?->id, 'status' => $status,
+        return Rider::create(['city_id' => $c->id, 'user_id' => $u->id, 'status' => $status,
             'rider_code' => $status === 'active' ? 'T-R'.random_int(10000, 99999) : null, 'vehicle_type' => 'motorcycle', 'plate_no' => 'ABC 123',
             'id_type' => 'Postal ID', 'id_number' => 'SECRET-123'])->load('user');
     }
@@ -53,8 +52,7 @@ class RiderTest extends TestCase
     {
         Storage::fake('local');
         $p = $this->passenger();
-        $group = RiderGroup::create(['city_id' => $this->city()->id, 'name' => 'Pasugo', 'color' => '#DC2626']);
-        [$r1, $r2] = [$this->rider('active', $group), $this->rider()];
+        [$r1, $r2] = [$this->rider(), $this->rider()];
         $this->online($r1);
         $this->online($r2);
 
@@ -79,9 +77,9 @@ class RiderTest extends TestCase
         $this->actingAs($r2->user)->postJson("/api/v1/rider/jobs/{$id}/claim")->assertStatus(409)->assertJsonPath('code', 'job_taken');
         $this->actingAs($r2->user)->getJson('/api/v1/rider/jobs')->assertOk()->assertJsonCount(0, 'jobs');
 
-        // Customer sees the rider and their group; the rider sees the customer to deliver.
+        // Customer sees the rider; the rider sees the customer to deliver.
         $this->actingAs($p)->getJson("/api/v1/passenger/food/orders/{$id}")->assertOk()
-            ->assertJsonPath('order.driver.kind', 'rider')->assertJsonPath('order.driver.group', 'Pasugo');
+            ->assertJsonPath('order.driver.kind', 'rider')->assertJsonPath('order.driver.name', $r1->user->name);
         $this->actingAs($r1->user)->getJson('/api/v1/rider/jobs')->assertJsonPath('current.customer.phone', $p->phone);
 
         // Chat: only the two of them.
@@ -147,7 +145,6 @@ class RiderTest extends TestCase
         $this->actingAs($r->user)->getJson('/api/v1/rider/jobs')->assertOk()->assertJsonFragment(['id' => $o['id']]);
         $this->actingAs($r->user)->postJson("/api/v1/rider/jobs/{$o['id']}/claim")->assertOk();
         $order = FoodOrder::locate($o['id']);
-        $this->assertNull($order->rider_group_id);
         $this->assertEquals((float) $order->delivery_fee - (float) $order->discount, (float) $order->total);
     }
 
@@ -223,11 +220,11 @@ class RiderTest extends TestCase
         $this->assertStringContainsString("1 McFloat from McDo → moved to McDonald's", end($msgs)['body']);
         $this->assertStringContainsString('if you OK it', end($msgs)['body']);
 
-        // Only the customer answers. They OK it: the ₱20 goes on the fee and the total.
+        // Only the customer answers. They OK it: the ₱15 goes on the fee and the total.
         $key = $after['extra_stores'][0]['key'];
         $this->actingAs($r->user)->postJson("/api/v1/passenger/food/orders/{$id}/stores/{$key}", ['accept' => true])->assertStatus(403);
         $ok = $this->actingAs($p)->postJson("/api/v1/passenger/food/orders/{$id}/stores/{$key}", ['accept' => true])->assertOk()->json('order');
-        $this->assertEquals([$fee + 20, 20], [$ok['delivery_fee'], $ok['extra_store_fee']]);
+        $this->assertEquals([$fee + 15, 15], [$ok['delivery_fee'], $ok['extra_store_fee']]);
         $this->actingAs($p)->postJson("/api/v1/passenger/food/orders/{$id}/stores/{$key}", ['accept' => true])->assertStatus(409);
 
         // A second store the customer says no to: no fee, and its items go back to the first store.
@@ -237,14 +234,14 @@ class RiderTest extends TestCase
         $k2 = $this->actingAs($r->user)->putJson($j, ['request_text' => '1 large fries', 'version' => $v, 'stores' => [$keep, $drug]])->assertOk()->json('order.extra_stores.1.key');
         $no = $this->actingAs($p)->postJson("/api/v1/passenger/food/orders/{$id}/stores/{$k2}", ['accept' => false])->assertOk()->json('order');
         $this->assertCount(1, $no['extra_stores']);
-        $this->assertEquals($fee + 20, $no['delivery_fee']);
+        $this->assertEquals($fee + 15, $no['delivery_fee']);
         $this->assertStringContainsString('Biogesic', $no['request_text']);
 
         // The customer adds a store themselves: it counts at once. Store limit still applies.
         $v = $this->actingAs($p)->postJson("/api/v1/passenger/food/orders/{$id}/list/lock")->assertOk()->json('order.list.version');
         $mine = $this->actingAs($p)->putJson("/api/v1/passenger/food/orders/{$id}/list", ['request_text' => '1 large fries', 'version' => $v,
             'stores' => [$keep, $drug + ['items' => 'Biogesic']]])->assertOk()->json('order');
-        $this->assertEquals([$fee + 40, 'ok'], [$mine['delivery_fee'], $mine['extra_stores'][1]['status']]);
+        $this->assertEquals([$fee + 30, 'ok'], [$mine['delivery_fee'], $mine['extra_stores'][1]['status']]);
         $v = $this->actingAs($p)->postJson("/api/v1/passenger/food/orders/{$id}/list/lock")->assertOk()->json('order.list.version');
         $this->actingAs($p)->putJson("/api/v1/passenger/food/orders/{$id}/list", ['request_text' => 'x y z', 'version' => $v,
             'stores' => [$keep, $drug, $drug, $drug]])->assertStatus(422)->assertJsonPath('code', 'too_many_stores');
@@ -258,8 +255,8 @@ class RiderTest extends TestCase
         $stores = [['name' => 'McDonald\'s', 'lat' => $c->map_center_lat + 0.003, 'lng' => $c->map_center_lng, 'items' => "1 McFloat\n1 large fries"],
             ['name' => 'Mercury Drug', 'lat' => $c->map_center_lat + 0.001, 'lng' => $c->map_center_lng + 0.002]];
         $two = $this->pabakal($p, ['extra_stores' => $stores])->assertCreated()->json('order');
-        $this->assertEquals(40, $two['extra_store_fee']);
-        $this->assertEquals($one['delivery_fee'] + 40, $two['delivery_fee']);
+        $this->assertEquals(30, $two['extra_store_fee']);
+        $this->assertEquals($one['delivery_fee'] + 30, $two['delivery_fee']);
         $this->assertCount(2, $two['extra_stores']);
         $this->assertSame('Mercury Drug', $two['extra_stores'][1]['name']);
         // Riders see every store on the map; the customer only as an area (~100 m) until they take the job.
@@ -327,14 +324,16 @@ class RiderTest extends TestCase
         $rider = Rider::where('user_id', $user->id)->first();
         $this->assertSame('N01-23-456789', $rider->id_number);
         $this->assertSame("Driver's license", $rider->id_type);
-        $this->assertNull($rider->rider_group_id);
         $this->actingAs($user)->getJson('/api/v1/rider/jobs')->assertStatus(403)->assertJsonPath('code', 'rider_pending');
         $jobId = $this->pabakal($this->passenger())->json("order.id");
         $this->actingAs($user)->postJson("/api/v1/rider/jobs/{$jobId}/claim")->assertStatus(403);
 
-        // CTRAMO cannot see riders. Platform staff with riders.manage review and approve (no rider groups any more).
+        // Tricycle staff (CTRAMO, City Administrator) and the Business admin don't handle riders: the super admin and LazeePH staff do.
         $this->actingAs($this->staff('ctramo_admin'))->getJson('/api/v1/admin/riders')->assertForbidden();
-        $admin = $this->staff('commerce_admin');
+        $this->actingAs($this->staff('city_admin'))->getJson('/api/v1/admin/riders')->assertForbidden();
+        $this->actingAs($this->staff('city_admin'))->postJson("/api/v1/admin/riders/{$rider->id}/decide", ['decision' => 'approve'])->assertForbidden();
+        $this->actingAs($this->staff('commerce_admin'))->getJson('/api/v1/admin/riders')->assertForbidden();   // the Business admin has nothing to do with riders
+        $admin = $this->staff('lazee_staff');
         $this->actingAs($admin)->getJson('/api/v1/admin/riders?status=pending')->assertOk()->assertJsonPath('riders.0.id_number', 'N01-23-456789')
             ->assertJsonPath('riders.0.has_or', true)->assertJsonPath('riders.0.licence_class', 'non_professional');
         $this->actingAs($admin)->get("/api/v1/admin/riders/{$rider->id}/files/or")->assertOk();
@@ -358,33 +357,23 @@ class RiderTest extends TestCase
         $this->postJson('/api/v1/auth/otp/verify', ['phone' => $phone, 'code' => $code, 'role' => 'passenger'])->assertStatus(422);
     }
 
-    public function test_customer_can_send_to_one_group_then_open_to_all(): void
+    public function test_requests_go_to_every_nearby_rider_and_customers_see_counts_only(): void
     {
         $c = $this->city();
-        $pasugo = RiderGroup::create(['city_id' => $c->id, 'name' => 'Pasugo']);
-        $kfd = RiderGroup::create(['city_id' => $c->id, 'name' => 'KFD']);
-        [$mine, $other] = [$this->rider('active', $pasugo), $this->rider('active', $kfd)];
-        $this->online($mine);
-        $this->online($other);
+        [$a, $b] = [$this->rider(), $this->rider()];
+        $this->online($a);
+        $this->online($b);
         $p = $this->passenger();
 
         // Counts only: no rider names or positions leak to customers.
-        $near = $this->actingAs($p)->getJson("/api/v1/passenger/food/pabakal/riders?lat={$c->map_center_lat}&lng={$c->map_center_lng}")->assertOk()->assertJsonPath('nearby', 2)->json();
-        $this->assertStringNotContainsString($mine->user->name, json_encode($near));
-        $this->assertEquals(1, collect($near['groups'])->firstWhere('name', 'Pasugo')['online_nearby']);
+        $near = $this->actingAs($p)->getJson("/api/v1/passenger/food/pabakal/riders?lat={$c->map_center_lat}&lng={$c->map_center_lng}")->assertOk()
+            ->assertJsonPath('nearby', 2)->assertJsonMissingPath('groups')->json();
+        $this->assertStringNotContainsString($a->user->name, json_encode($near));
 
-        $this->pabakal($p, ['rider_group_id' => 999999])->assertStatus(422);
-        $id = $this->pabakal($p, ['rider_group_id' => $pasugo->id])->assertCreated()->assertJsonPath('order.rider_group.name', 'Pasugo')->json('order.id');
-
-        // Only Pasugo riders see and can take it.
-        $this->actingAs($other->user)->getJson('/api/v1/rider/jobs')->assertJsonCount(0, 'jobs');
-        $this->actingAs($other->user)->postJson("/api/v1/rider/jobs/{$id}/claim")->assertForbidden()->assertJsonPath('code', 'group_only');
-        $this->actingAs($mine->user)->getJson('/api/v1/rider/jobs')->assertJsonPath('jobs.0.for_my_group', true);
-
-        // Nobody from Pasugo answered: the customer opens it to everyone.
-        $this->actingAs($this->passenger())->postJson("/api/v1/passenger/food/orders/{$id}/open-to-all")->assertNotFound();
-        $this->actingAs($p)->postJson("/api/v1/passenger/food/orders/{$id}/open-to-all")->assertOk()->assertJsonPath('order.rider_group', null);
-        $this->actingAs($other->user)->postJson("/api/v1/rider/jobs/{$id}/claim")->assertOk();
-        $this->actingAs($p)->postJson("/api/v1/passenger/food/orders/{$id}/open-to-all")->assertStatus(409);
+        $id = $this->pabakal($p)->assertCreated()->json('order.id');
+        $this->actingAs($a->user)->getJson('/api/v1/rider/jobs')->assertJsonPath('jobs.0.id', $id);
+        $this->actingAs($b->user)->getJson('/api/v1/rider/jobs')->assertJsonPath('jobs.0.id', $id);
+        $this->actingAs($b->user)->postJson("/api/v1/rider/jobs/{$id}/claim")->assertOk()->assertJsonMissingPath('order.driver.group');
+        $this->actingAs($p)->postJson("/api/v1/passenger/food/orders/{$id}/open-to-all")->assertNotFound();
     }
 }

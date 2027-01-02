@@ -12,7 +12,7 @@ import OtpLogin from '../../components/OtpLogin'
 import Chat from '../../components/Chat'
 import Splash from '../../components/Splash'
 import { Avatar, Banner, DemoBadge, Modal, PushPrompt, PushStatus, Spinner, StarInput, Toast } from '../../components/ui'
-import { IconCheck, IconChevronUp, IconFlag, IconPin, IconPlay, IconRoute, IconX } from '../../components/icons'
+import { IconCheck, IconChevronUp, IconFlag, IconPin, IconPlay, IconRoute, IconStar, IconX } from '../../components/icons'
 import { locationSignals } from '../../lib/native'
 import { api, auth } from '../../lib/api'
 import { useConfig } from '../../lib/config'
@@ -22,6 +22,7 @@ import { BOOKING_LABEL, dateTime, km, mins, partyLabel, peso } from '../../lib/f
 import { unlinkPush, useAppManifest, usePush, useServiceWorkerMessages } from '../../lib/push'
 import { useUnreadMessages } from '../../lib/inbox'
 import { DeleteAccount } from '../passenger/Account'
+import { LegalLink } from '../../components/LegalSheet'
 import { ActiveDelivery, DeliveryJobs, type DeliveriesData } from './Deliveries'
 
 type DBooking = {
@@ -31,6 +32,7 @@ type DBooking = {
   slot?: number; sabay?: boolean; sabay_discount?: number | null; fare_to_pay?: number | null; scheduled_at?: string | null
   stops?: { lat: number; lng: number; address?: string | null }[]
   no_show_after?: string | null
+  pickup_fee?: { asked: number; agreed: number | null; driver_away_m: number | null } | null
 }
 type Me = { profile: any; eligible: boolean; issues: string[]; is_online: boolean; verify_url: string; today: { completed: number; distance_m: number } }
 
@@ -52,7 +54,7 @@ export default function DriverApp() {
     <>
       <Splash app="drive" tone="night" />
       {!authed
-        ? <OtpLogin role="driver" dark title="Driver sign in" subtitle={`For ${city.office.short_name}-accredited drivers of ${city.name}.`} onDone={() => setAuthed(true)} />
+        ? <OtpLogin role="driver" dark title="Driver sign in" subtitle={`For verified tricycle drivers of ${city.name}.`} onDone={() => setAuthed(true)} />
         : <Drive onLogout={async () => { await unlinkPush('driver'); api('/auth/logout', { method: 'POST', scope: 'driver' }).catch(() => {}); auth.clear('driver'); setAuthed(false) }} />}
     </>
   )
@@ -158,7 +160,9 @@ function Drive({ onLogout }: { onLogout: () => void }) {
     if (!booking) return
     setActing(true); setErr(null)
     try {
-      const r = await api<{ booking: DBooking }>(`/driver/bookings/${booking.id}/${action}`, { scope: 'driver', body: reason ? { reason } : {} })
+      const body = action === 'pickup-fee' ? { amount: Number(reason) } : reason ? { reason } : {}
+      const r = await api<{ booking: DBooking }>(`/driver/bookings/${booking.id}/${action}`, { scope: 'driver', body })
+      if (action === 'pickup-fee') setToast({ text: `Asked ${peso(Number(reason))} extra. Waiting for the passenger.` })
       if (action === 'complete') { setRateFor(r.booking); setToast({ text: 'Trip completed' }); loadMe() }
       if (action === 'reject') setToast({ text: 'Request declined' })
       if (action === 'accept' && other) { setFocusId(other.id); setToast({ text: 'Sabay accepted. Finish your current passenger or pick up the new one on the way.' }) }
@@ -255,7 +259,7 @@ function Drive({ onLogout }: { onLogout: () => void }) {
 
       {/* Bottom panel */}
       {!chatOpen && (
-        <section className="absolute inset-x-0 bottom-0 z-20 rounded-t-3xl border-t border-night-line bg-night-1 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-sheet">
+        <section className="liquid-night absolute inset-x-0 bottom-0 z-20 rounded-t-3xl bg-night-1 px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           <button onClick={() => setSheetOpen((o) => !o)} aria-label={sheetOpen ? 'Hide panel to see the map' : 'Show panel'} aria-expanded={sheetOpen}
             onTouchStart={(e) => { swipeY.current = e.touches[0].clientY }}
             onTouchEnd={(e) => { const dy = e.changedTouches[0].clientY - swipeY.current; if (Math.abs(dy) > 30) { e.preventDefault(); setSheetOpen(dy < 0) } }}
@@ -282,7 +286,7 @@ function Drive({ onLogout }: { onLogout: () => void }) {
                   ))}
                 </div>
               )}
-              {booking?.status === 'pending' ? <Request b={booking} sabay={!!other} onAccept={() => act('accept')} onDecline={() => act('reject')} busy={acting} />
+              {booking?.status === 'pending' ? <Request b={booking} sabay={!!other} fix={fix} onAccept={() => act('accept')} onDecline={() => act('reject')} onAskFee={(n) => act('pickup-fee', String(n))} busy={acting} />
                 : booking ? <ActiveTrip b={booking} busy={acting} onAct={act} onChat={openChat} unread={unread} navEta={navRoute} />
                 : delivery ? <ActiveDelivery o={delivery} eta={deliveryRoute} onChanged={(msg) => { if (msg) setToast({ text: msg }); del.reload(); loadMe() }} onError={setErr} />
                 : <>
@@ -298,15 +302,15 @@ function Drive({ onLogout }: { onLogout: () => void }) {
       <Modal open={!!rateFor} onClose={() => setRateFor(null)} title="Rate your passenger">{rateFor && <RatePassenger b={rateFor} onDone={() => setRateFor(null)} />}</Modal>
       <Modal open={panel === 'menu'} onClose={() => setPanel(null)} title="Menu">
         <nav className="divide-y divide-line overflow-hidden rounded-xl border border-line">
-          <button className="flex w-full justify-between px-4 py-3.5 text-left font-medium hover:bg-paper" onClick={() => setPanel('id')}>Driver ID and QR code <span className="text-ink-4" aria-hidden>›</span></button>
-          <button className="flex w-full justify-between px-4 py-3.5 text-left font-medium hover:bg-paper" onClick={() => setPanel('history')}>Trip history <span className="text-ink-4" aria-hidden>›</span></button>
-          <button className="block w-full px-4 py-3.5 text-left font-medium text-sos hover:bg-paper disabled:text-ink-4" onClick={onLogout} disabled={!!booking}>Sign out{booking ? ' (finish the trip first)' : ''}</button>
+          <button className="flex w-full justify-between px-4 py-4 text-left font-medium hover:bg-paper" onClick={() => setPanel('id')}>Driver ID and QR code <span className="text-ink-4" aria-hidden>›</span></button>
+          <button className="flex w-full justify-between px-4 py-4 text-left font-medium hover:bg-paper" onClick={() => setPanel('history')}>Trip history <span className="text-ink-4" aria-hidden>›</span></button>
+          <button className="block w-full px-4 py-4 text-left font-medium text-sos hover:bg-paper disabled:text-ink-4" onClick={onLogout} disabled={!!booking}>Sign out{booking ? ' (finish the trip first)' : ''}</button>
         </nav>
         <div className="mt-3"><QuickLoginToggle role="driver" /></div>
         <div className="mt-3 rounded-2xl border border-line p-4"><ThemeToggle /></div>
         {!booking && <DeleteAccount scope="driver" onDeleted={() => window.location.reload()} />}
         <div className="mt-3"><PushStatus push={push} /></div>
-        {city.office.phone && <a href={`tel:${city.office.phone}`} className="btn-ghost mt-3 w-full">Call {city.office.short_name} support</a>}
+        <p className="flex flex-wrap justify-center gap-x-4 gap-y-2 py-2 text-xs text-ink-3"><LegalLink doc="terms" className="py-2 underline-offset-2 hover:underline" /><LegalLink doc="privacy" className="py-2 underline-offset-2 hover:underline" /><LegalLink doc="eula" className="py-2 underline-offset-2 hover:underline">EULA</LegalLink></p>
       </Modal>
       {panel === 'id' && me && <IdCard me={me} onClose={() => setPanel(null)} />}
       {panel === 'history' && <History onClose={() => setPanel(null)} />}
@@ -320,20 +324,20 @@ function Idle({ me, online, toggling, onToggle, push }: { me: Me | null; online:
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-xl font-semibold">{online ? 'You are online' : 'You are offline'}</h2>
+        <h2 className="t-headline">{online ? 'You are online' : 'You are offline'}</h2>
         <p className="text-sm text-night-mute">{online ? 'Waiting for booking requests nearby.' : 'Go online to appear on the passenger map.'}</p>
       </div>
       {!me.eligible && (
-        <div className="rounded-xl border-l-[3px] border-l-sos bg-night-2 px-3.5 py-2.5 text-sm" role="alert">
+        <div className="rounded-xl border-l-[3px] border-l-sos bg-night-2 px-4 py-2.5 text-sm" role="alert">
           <p className="font-semibold">You cannot go online</p>
           <ul className="mt-0.5 text-night-mute">{me.issues.map((i) => <li key={i}>{i}</li>)}</ul>
-          <p className="mt-1.5 text-night-mute">Visit the city office to renew, then sign in again.</p>
+          <p className="mt-2 text-night-mute">Renew your documents, then send them to LazeePH and sign in again.</p>
         </div>
       )}
       <dl className="grid grid-cols-3 divide-x divide-night-line rounded-xl border border-night-line text-center">
         <div className="px-2 py-3"><dt className="text-xs text-night-mute">Trips today</dt><dd className="mt-0.5 text-xl font-semibold tnum">{me.today.completed}</dd></div>
         <div className="px-2 py-3"><dt className="text-xs text-night-mute">Distance</dt><dd className="mt-0.5 text-xl font-semibold tnum">{km(me.today.distance_m)}</dd></div>
-        <div className="px-2 py-3"><dt className="text-xs text-night-mute">Rating</dt><dd className="mt-0.5 text-xl font-semibold tnum">{me.profile.rating_count ? `${me.profile.rating_avg.toFixed(1)}★` : '—'}</dd></div>
+        <div className="px-2 py-3"><dt className="text-xs text-night-mute">Rating</dt><dd className="mt-0.5 text-xl font-semibold tnum">{me.profile.rating_count ? <span className="inline-flex items-center gap-1">{me.profile.rating_avg.toFixed(1)}<IconStar filled size={16} className="text-amber-300" /></span> : '—'}</dd></div>
       </dl>
       <PushPrompt push={push} tone="dark" what="booking requests and passenger messages" />
       <button onClick={onToggle} disabled={toggling || (!online && !me.eligible)} className={`${online ? 'btn-night' : 'btn-light'} w-full text-base`}>
@@ -358,10 +362,16 @@ function PassengerWhere({ b }: { b: DBooking }) {
   )
 }
 
-function Request({ b, onAccept, onDecline, busy, sabay }: { b: DBooking; onAccept: () => void; onDecline: () => void; busy: boolean; sabay?: boolean }) {
+function Request({ b, onAccept, onDecline, onAskFee, busy, sabay, fix }: { b: DBooking; onAccept: () => void; onDecline: () => void; onAskFee: (n: number) => void; busy: boolean; sabay?: boolean; fix: Fix | null }) {
   const { city } = useConfig()
   const now = useNow(250)
-  const total = city.booking.accept_timeout_seconds
+  const rule = city.rides?.pickup_fee
+  const asked = b.pickup_fee?.asked ?? null
+  const [feeOpen, setFeeOpen] = useState(false)
+  // A hint only: the server checks the distance and the amount again.
+  const away = fix ? Math.round(haversine(fix, b.pickup)) : null
+  const canAsk = !!rule && !sabay && asked == null && away != null && away >= rule.min_distance_m
+  const total = asked != null && rule ? rule.answer_seconds : city.booking.accept_timeout_seconds
   const left = b.expires_at ? Math.max(0, (new Date(b.expires_at).getTime() - now) / 1000) : 0
   const R = 26, C = 2 * Math.PI * R
   return (
@@ -369,7 +379,7 @@ function Request({ b, onAccept, onDecline, busy, sabay }: { b: DBooking; onAccep
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <p className="eyebrow text-brand-300">{sabay ? 'Sabay: a passenger on your way' : b.scheduled_at ? `Booked ride for ${dateTime(b.scheduled_at)}` : 'New booking request'}</p>
-          <h2 className="mt-1 truncate text-xl font-semibold">{b.passenger.name}</h2>
+          <h2 className="t-headline mt-1 truncate">{b.passenger.name}</h2>
           <p className="text-sm text-night-mute">{b.passenger.is_guest ? 'Guest passenger' : 'Registered passenger'} · <span className="tnum">{mins(b.duration_s)} · {km(b.distance_m)}</span></p>
         </div>
         <div className="relative h-16 w-16 shrink-0" aria-label={`${Math.ceil(left)} seconds to respond`}>
@@ -388,9 +398,38 @@ function Request({ b, onAccept, onDecline, busy, sabay }: { b: DBooking; onAccep
       {b.fare_estimate != null && (
         <p className="flex items-baseline justify-between border-t border-night-line pt-3 text-sm text-night-mute">Estimated fare, paid by the passenger <span className="text-xl font-semibold text-night-text tnum">{peso(b.fare_to_pay ?? b.fare_estimate)}</span></p>
       )}
-      <div className="grid grid-cols-2 gap-2">
-        <button onClick={onDecline} disabled={busy} className="btn-night text-base"><IconX size={19} />Decline</button>
-        <button onClick={onAccept} disabled={busy || left <= 0} className="btn-light text-base">{busy ? <Spinner /> : <><IconCheck size={19} />Accept</>}</button>
+      {asked != null ? (
+        <>
+          <p className="rounded-xl bg-brand-500/15 px-3 py-2.5 text-sm text-night-text" role="status">You asked <span className="font-semibold tnum">{peso(asked)}</span> extra to go get them. Waiting for {b.passenger.name} to agree. If they decline, the ride closes.</p>
+          <button onClick={onDecline} disabled={busy} className="btn-night w-full text-base"><IconX size={19} />Withdraw and decline</button>
+        </>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-2">
+            <button onClick={onDecline} disabled={busy} className="btn-night text-base"><IconX size={19} />Decline</button>
+            <button onClick={onAccept} disabled={busy || left <= 0} className="btn-light text-base">{busy ? <Spinner /> : <><IconCheck size={19} />Accept</>}</button>
+          </div>
+          {canAsk && (
+            <button onClick={() => setFeeOpen(true)} disabled={busy || left <= 0} className="w-full rounded-xl border border-night-line py-3 text-sm font-semibold text-night-text">
+              Pickup is {km(away)} away. Ask for a pickup fee
+            </button>
+          )}
+        </>
+      )}
+      <Modal open={feeOpen} onClose={() => setFeeOpen(false)} title="Ask for a pickup fee">
+        {rule && <FeePicker rule={rule} away={away} onPick={(n) => { setFeeOpen(false); onAskFee(n) }} />}
+      </Modal>
+    </div>
+  )
+}
+
+function FeePicker({ rule, away, onPick }: { rule: { max: number; step: number }; away: number | null; onPick: (n: number) => void }) {
+  const options = Array.from({ length: Math.floor(rule.max / rule.step) }, (_, i) => (i + 1) * rule.step)
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-ink-3">The passenger sees your distance{away != null ? ` (${km(away)})` : ''} and the amount. They can agree or decline. If they decline, the ride closes and it does not count against either of you.</p>
+      <div className="grid grid-cols-4 gap-2">
+        {options.map((n) => <button key={n} onClick={() => onPick(n)} className="min-h-[48px] rounded-xl border-2 border-ink-3/40 bg-paper font-semibold tnum text-ink hover:border-brand hover:bg-brand-50 active:scale-[0.97]">{peso(n)}</button>)}
       </div>
     </div>
   )
@@ -398,11 +437,11 @@ function Request({ b, onAccept, onDecline, busy, sabay }: { b: DBooking; onAccep
 
 function TripStops({ pickup, drop, active, via = [] }: { pickup: string | null; drop: string | null; active?: 'pickup' | 'drop'; via?: { address?: string | null }[] }) {
   return (
-    <div className="relative space-y-3 rounded-xl border border-night-line p-3.5 text-sm">
+    <div className="relative space-y-3 rounded-xl border border-night-line p-4 text-sm">
       <span className="absolute left-[19px] top-[26px] h-[calc(100%-52px)] w-px bg-night-3" aria-hidden />
-      <p className={`relative flex gap-3 ${active === 'drop' ? 'text-night-mute' : ''}`}><span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-400" aria-hidden /><span><span className="block text-xs text-night-mute">Pickup</span>{pickup ?? 'See map'}</span></p>
-      {via.map((s, i) => <p key={i} className="relative flex gap-3"><span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-night-mute" aria-hidden /><span><span className="block text-xs text-night-mute">Stop {i + 1}</span>{s.address || 'See map'}</span></p>)}
-      <p className={`relative flex gap-3 ${active === 'pickup' ? 'text-night-mute' : ''}`}><span className="mt-1.5 h-2 w-2 shrink-0 bg-night-text" aria-hidden /><span><span className="block text-xs text-night-mute">Drop-off</span>{drop ?? 'See map'}</span></p>
+      <p className={`relative flex gap-3 ${active === 'drop' ? 'text-night-mute' : ''}`}><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand-400" aria-hidden /><span><span className="block text-xs text-night-mute">Pickup</span>{pickup ?? 'See map'}</span></p>
+      {via.map((s, i) => <p key={i} className="relative flex gap-3"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-night-mute" aria-hidden /><span><span className="block text-xs text-night-mute">Stop {i + 1}</span>{s.address || 'See map'}</span></p>)}
+      <p className={`relative flex gap-3 ${active === 'pickup' ? 'text-night-mute' : ''}`}><span className="mt-2 h-2 w-2 shrink-0 bg-night-text" aria-hidden /><span><span className="block text-xs text-night-mute">Drop-off</span>{drop ?? 'See map'}</span></p>
     </div>
   )
 }
@@ -423,7 +462,7 @@ function ActiveTrip({ b, busy, onAct, onChat, unread, navEta }: { b: DBooking; b
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="eyebrow text-brand-300">{BOOKING_LABEL[b.status]}</p>
-          <h2 className="mt-1 text-xl font-semibold leading-snug">{b.status === 'in_progress' ? 'Drop off at ' : 'Pick up at '}{target.address ?? 'the pin on the map'}</h2>
+          <h2 className="t-headline mt-1">{b.status === 'in_progress' ? 'Drop off at ' : 'Pick up at '}{target.address ?? 'the pin on the map'}</h2>
           {navEta && <p className="text-sm text-night-mute tnum">{mins(navEta.duration_s)} · {km(navEta.distance_m)} away</p>}
         </div>
       </div>
@@ -439,12 +478,12 @@ function ActiveTrip({ b, busy, onAct, onChat, unread, navEta }: { b: DBooking; b
       {action && <button onClick={() => onAct(action)} disabled={busy} className="btn-light w-full text-base">{busy ? <Spinner /> : <><ActIcon size={20} />{label}</>}</button>}
       {b.status !== 'in_progress' && <button onClick={() => setCancelOpen(true)} className="flex w-full items-center justify-center gap-1.5 py-1 text-sm font-semibold text-night-mute hover:text-red-300"><IconX size={15} />Cancel trip</button>}
       <Modal open={cancelOpen} onClose={() => setCancelOpen(false)} title="Cancel this trip?">
-        <p className="mb-3 text-sm text-ink-3">Cancellations are recorded and reviewed by the city office.</p>
+        <p className="mb-3 text-sm text-ink-3">Cancellations are recorded and reviewed by LazeePH.</p>
         {b.status === 'arrived' && b.no_show_after && (Date.parse(b.no_show_after) <= Date.now()
           ? <button className="btn-primary mb-3 w-full" onClick={() => { setCancelOpen(false); onAct('no-show') }}>Passenger didn't show up</button>
           : <p className="mb-3 rounded-xl bg-paper px-3 py-2 text-sm text-ink-3">Passenger not here? Wait at the pickup point until {new Date(b.no_show_after).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}, then report a no-show. It is checked by your GPS.</p>)}
         <div className="divide-y divide-line overflow-hidden rounded-xl border border-line">{['Passenger not at pickup point', 'Passenger asked to cancel', 'Vehicle problem', 'Unsafe situation'].map((r) => (
-          <button key={r} className="block w-full px-4 py-3.5 text-left font-medium hover:bg-paper" onClick={() => { setCancelOpen(false); onAct('cancel', r) }}>{r}</button>
+          <button key={r} className="block w-full px-4 py-4 text-left font-medium hover:bg-paper" onClick={() => { setCancelOpen(false); onAct('cancel', r) }}>{r}</button>
         ))}</div>
       </Modal>
     </div>
@@ -477,22 +516,22 @@ function IdCard({ me, onClose }: { me: Me; onClose: () => void }) {
     <Modal open onClose={onClose} title="Driver identification">
       <div className="overflow-hidden rounded-2xl border border-line">
         <div className="border-b border-line bg-paper px-4 py-3">
-          <p className="eyebrow">{city.office.name}</p>
-          <p className="mt-0.5 font-semibold">{city.name} · Accredited tricycle driver</p>
+          <p className="eyebrow">LazeePH verified driver</p>
+          <p className="mt-0.5 font-semibold">{city.name} · Verified tricycle driver</p>
         </div>
         <div className="flex gap-4 p-4">
           <Avatar name={p.name} src={p.photo_url} size={84} className="rounded-xl" />
           <div className="min-w-0 text-sm">
             <p className="text-lg font-semibold leading-tight">{p.name}</p>
             <p className="font-mono font-semibold text-brand-700">{p.driver_code}</p>
-            <p className="mt-1.5">Plate <span className="plate">{p.plate_no}</span>{p.body_no && <> · Body #{p.body_no}</>}</p>
+            <p className="mt-2">Plate <span className="plate">{p.plate_no}</span>{p.body_no && <> · Body #{p.body_no}</>}</p>
             <p className="mt-1">Franchise {p.franchise_no}</p>
             <p className="text-ink-3">License valid to {p.license_expiry}</p>
           </div>
         </div>
         <div className="flex flex-col items-center border-t border-line p-4">
-          {qr ? <img src={qr} alt={`Verification QR code for ${p.driver_code}`} className="keep-white h-48 w-48 rounded-lg bg-white p-1" /> : <Spinner className="h-5 w-5 text-ink-3" />}
-          <p className="mt-2 text-center text-xs text-ink-3">Passengers scan this to check your status live with {city.office.short_name}. Screenshots are not accepted as proof.</p>
+          {qr ? <img src={qr} alt={`Verification QR code for ${p.driver_code}`} width={192} height={192} decoding="async" className="keep-white h-48 w-48 rounded-lg bg-white p-1" /> : <Spinner className="h-5 w-5 text-ink-3" />}
+          <p className="mt-2 text-center text-xs text-ink-3">Passengers scan this to check your status live with LazeePH. Screenshots are not accepted as proof.</p>
         </div>
       </div>
     </Modal>

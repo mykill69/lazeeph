@@ -11,7 +11,7 @@ class User extends Authenticatable
     use HasApiTokens;
 
     protected $guarded = ['id'];
-    protected $hidden = ['password', 'remember_token', 'google_sub', 'apple_sub', 'two_factor_secret'];
+    protected $hidden = ['password', 'remember_token', 'avatar_path', 'google_sub', 'apple_sub', 'facebook_sub', 'two_factor_secret'];
 
     /** Display name from its parts: "Liza M. Ramos" (the middle initial is optional). */
     public static function composeName(string $first, ?string $middleInitial, string $last): string
@@ -21,7 +21,7 @@ class User extends Authenticatable
     protected $attributes = ['status' => 'active', 'role' => 'passenger', 'is_guest' => false];
     protected $casts = [
         'is_guest' => 'boolean',
-        'birthdate' => 'date:Y-m-d', 'marketing_opt_in' => 'boolean', 'terms_accepted_at' => 'datetime', 'inbox_seen_at' => 'datetime', 'google_linked_at' => 'datetime', 'apple_linked_at' => 'datetime', 'email_verified_at' => 'datetime',
+        'birthdate' => 'date:Y-m-d', 'marketing_opt_in' => 'boolean', 'terms_accepted_at' => 'datetime', 'inbox_seen_at' => 'datetime', 'google_linked_at' => 'datetime', 'apple_linked_at' => 'datetime', 'email_verified_at' => 'datetime', 'avatar_at' => 'datetime',
         'emergency_contact' => 'array',
         'auto_share_night' => 'boolean',
         'saved_places' => 'array',
@@ -46,7 +46,7 @@ class User extends Authenticatable
     {
         $perms = config("trike.roles.{$this->role}", []);
         if (in_array($permission, $perms, true)) return true;
-        // '*' is everything except the permissions that stay with their office (CTRAMO, rider group owners).
+        // '*' is everything except the permissions that stay with their office (CTRAMO).
         return in_array('*', $perms, true) && ! in_array($permission, config('trike.owner_only', []), true);
     }
 

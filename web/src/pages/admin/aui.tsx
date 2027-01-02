@@ -1,14 +1,21 @@
 import { ConsoleSkeleton } from '../../components/Skeleton'
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { api } from '../../lib/api'
 
-export type Staff = { id: number; name: string; email: string; role: string; city: { id: number; slug: string; name: string } | null; permissions: string[]; on_duty?: boolean; badge_no?: string | null; rider_group?: { id: number; name: string; color: string } | null }
+export type Staff = { id: number; name: string; email: string; role: string; city: { id: number; slug: string; name: string } | null; permissions: string[]; on_duty?: boolean; badge_no?: string | null }
 export const StaffCtx = createContext<Staff | null>(null)
 export const useStaff = () => useContext(StaffCtx)!
 export const can = (s: Staff, p: string) => s.permissions.includes(p)
 
 export const aget = <T = any,>(path: string) => api<T>(path, { scope: 'admin' })
-export const apost = <T = any,>(path: string, body?: any, method = 'POST') => api<T>(path, { scope: 'admin', body: body ?? {}, method })
+/** A save. While any save is in flight, a thin bar runs along the top of the console (see Toasts). */
+export const apost = <T = any,>(path: string, body?: any, method = 'POST') => {
+  saving(1)
+  return api<T>(path, { scope: 'admin', body: body ?? {}, method }).finally(() => saving(-1))
+}
+let inflight = 0
+const busySubs = new Set<() => void>()
+function saving(d: number) { inflight = Math.max(0, inflight + d); busySubs.forEach((f) => f()) }
 
 /** Fetch once (and on demand) for admin pages. */
 export function useLoad<T>(path: string | null) {
@@ -96,4 +103,86 @@ export function ErrorNote({ error }: { error: string | null }) {
 
 export function Loading() {
   return <ConsoleSkeleton />
+}
+
+/* ---------- Feedback: every save says what happened, at once ---------- */
+
+type Note = { id: number; tone: 'ok' | 'err'; text: string }
+let notes: Note[] = []
+let seq = 0
+const subs = new Set<() => void>()
+const emit = () => subs.forEach((f) => f())
+
+/** Console-wide toasts (bottom right). ok: 3.5 s; err: 7 s, so there is time to read why. */
+export const toast = {
+  show(tone: Note['tone'], text: string) {
+    const id = ++seq
+    notes = [...notes.filter((n) => n.text !== text).slice(-2), { id, tone, text }]
+    emit()
+    setTimeout(() => toast.drop(id), tone === 'err' ? 7000 : 3500)
+    return id
+  },
+  ok: (text: string) => toast.show('ok', text),
+  err: (text: string) => toast.show('err', text),
+  drop(id: number) { notes = notes.filter((n) => n.id !== id); emit() },
+}
+
+export function Toasts() {
+  const list = useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f) } }, () => notes)
+  const busy = useSyncExternalStore((f) => { busySubs.add(f); return () => { busySubs.delete(f) } }, () => inflight > 0)
+  return (
+    <>
+    {busy && <div className="saving-bar fixed inset-x-0 top-0 z-[80] h-0.5" role="progressbar" aria-label="Saving" />}
+    <div className="pointer-events-none fixed bottom-20 right-4 z-[70] flex w-[min(92vw,380px)] flex-col gap-2" aria-live="polite">
+      {list.map((n) => (
+        <div key={n.id} role={n.tone === 'err' ? 'alert' : 'status'}
+          className={`toast-in pointer-events-auto flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm shadow-2xl backdrop-blur ${n.tone === 'ok' ? 'border-emerald-500/40 bg-console-panel/95 text-console-text' : 'border-red-500/50 bg-console-panel/95 text-console-text'}`}>
+          <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white ${n.tone === 'ok' ? 'bg-emerald-500' : 'bg-sos'}`} aria-hidden>{n.tone === 'ok' ? '✓' : '!'}</span>
+          <span className="min-w-0 flex-1">{n.text}</span>
+          <button className="text-console-mute hover:text-console-text" onClick={() => toast.drop(n.id)} aria-label="Dismiss">×</button>
+        </div>
+      ))}
+    </div>
+    </>
+  )
+}
+
+/**
+ * Optimistic save: the screen changes and says so at once, the server is asked in the background, and if it refuses
+ * the change is put back and the reason shown. `after` runs either way (usually a quiet reload).
+ * Use it for one-click actions; forms with fields the server checks keep their own "Saving..." button instead.
+ */
+export async function act<T>(save: () => Promise<T>, o: { done: string; apply?: () => void | (() => void); after?: () => void }): Promise<T | undefined> {
+  const undo = o.apply?.()
+  const shown = toast.ok(o.done)
+  try { return await save() }
+  catch (e: any) { if (typeof undo === 'function') undo(); toast.drop(shown); toast.err(`Not saved. ${e?.message ?? 'Try again.'}`); return undefined }
+  finally { o.after?.() }
+}
+
+/** Changes a page's loaded data (useLoad's setData) on screen now; returns the undo. */
+export function change<D>(setData: (f: (d: D | null) => D | null) => void, f: (d: D) => D) {
+  let prev: D | null = null
+  setData((d) => { prev = d; return d && f(d) })
+  return () => setData(() => prev)
+}
+const swap = <R extends { id: number }>(list: R[], id: number, p: Partial<R>) => list.map((x) => (x.id === id ? { ...x, ...p } : x))
+export { swap }
+
+/**
+ * Rows changed on screen before the server answers. `set` returns its own undo; an entry lapses after 20 s,
+ * by when the reload has the server's copy (so a later change by someone else is never hidden).
+ */
+export function usePatch<T>(key: (r: T) => string | number) {
+  const [m, setM] = useState<Record<string, { p: Partial<T>; at: number }>>({})
+  const view = useCallback((r: T): T => {
+    const e = m[String(key(r))]
+    return e && Date.now() - e.at < 20000 ? { ...r, ...e.p } : r
+  }, [m]) // eslint-disable-line react-hooks/exhaustive-deps
+  const set = (r: T, p: Partial<T>) => {
+    const k = String(key(r))
+    setM((x) => ({ ...x, [k]: { p, at: Date.now() } }))
+    return () => setM((x) => { const y = { ...x }; delete y[k]; return y })
+  }
+  return { view, set }
 }

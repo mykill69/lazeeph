@@ -15,6 +15,7 @@ import { api, ApiError, auth } from '../../lib/api'
 import { useConfig } from '../../lib/config'
 import { usePoll } from '../../lib/hooks'
 import { DeleteAccount } from '../passenger/Account'
+import { LegalLink } from '../../components/LegalSheet'
 import { ago, peso } from '../../lib/format'
 import { unlinkPush, useAppManifest, usePush } from '../../lib/push'
 import type { FoodOrder, MenuItem, MerchantCard, StallPhoto } from '../../lib/food'
@@ -81,13 +82,13 @@ function Store({ me, reload, onLogout }: { me: StoreMe; reload: () => void; onLo
 
   return (
     <div className="flex h-full flex-col bg-paper">
-      <header className="bg-white px-4 pb-0 pt-[max(0.9rem,env(safe-area-inset-top))] shadow-[0_1px_0_rgba(17,20,24,0.06)]">
+      <header className="border-b border-line bg-white px-4 pb-0 pt-[max(1rem,env(safe-area-inset-top))]">
         <div className="mx-auto flex max-w-3xl items-center gap-3">
           <span className="icon-tile h-11 w-11 text-white" style={{ background: m.brand_color }}><IconStore size={22} /></span>
           <div className="min-w-0 flex-1"><p className="truncate text-lg font-bold leading-tight">{m.name}</p><p className="text-sm text-ink-3">{m.store_type === 'pharmacy' ? 'Pharmacy' : m.store_type === 'grocery' ? 'Grocery' : 'Kaon store'}</p></div>
           <DemoBadge env={platform.env} />
           <button role="switch" aria-checked={open} onClick={toggleOpen} disabled={m.status !== 'active'}
-            className={`flex h-10 items-center gap-2 rounded-full pl-1.5 pr-3.5 text-sm font-semibold transition-colors ${open ? 'bg-brand text-white' : 'bg-paper text-ink-2'}`}>
+            className={`flex h-10 items-center gap-2 rounded-full pl-1.5 pr-4 text-sm font-semibold transition-colors ${open ? 'bg-brand text-white' : 'bg-paper text-ink-2'}`}>
             <span className={`grid h-7 w-7 place-items-center rounded-full ${open ? 'bg-white text-brand' : 'bg-white text-ink-4'}`}><span className={`h-2.5 w-2.5 rounded-full ${open ? 'bg-brand' : 'bg-ink-4'}`} /></span>
             {open ? 'Open' : 'Closed'}
           </button>
@@ -101,7 +102,7 @@ function Store({ me, reload, onLogout }: { me: StoreMe; reload: () => void; onLo
           ))}
         </nav>
       </header>
-      {m.status !== 'active' && <div className="mx-auto w-full max-w-3xl px-4 pt-3"><Banner tone="error">Your store is suspended. Contact the city business office.</Banner></div>}
+      {m.status !== 'active' && <div className="mx-auto w-full max-w-3xl px-4 pt-3"><Banner tone="error">Your store is suspended. Contact LazeePH support.</Banner></div>}
       {m.billing_hold && m.status === 'active' && <div className="mx-auto w-full max-w-3xl px-4 pt-3"><Banner tone="error">Customers can't order: you have an overdue LazeePH bill. <button className="font-semibold underline" onClick={() => setTab('money')}>See the bill</button></Banner></div>}
       {!open && m.status === 'active' && tab === 'orders' && <div className="mx-auto w-full max-w-3xl px-4 pt-3"><Banner tone="warn">You're closed. Customers can see your menu but can't order. Switch to Open when the kitchen is ready.</Banner></div>}
       {orders.error && tab === 'orders' && <div className="mx-auto w-full max-w-3xl px-4 pt-3"><Banner tone="warn">Connection lost. Retrying… New orders may not show until it's back.</Banner></div>}
@@ -109,7 +110,7 @@ function Store({ me, reload, onLogout }: { me: StoreMe; reload: () => void; onLo
         <div className="mx-auto max-w-3xl px-4 py-4">
           {tab === 'orders' ? <Orders list={list} loading={!orders.data} reload={orders.reload} onToast={setToast} />
             : tab === 'menu' ? <Menu onToast={setToast} pharmacy={m.store_type === 'pharmacy'} />
-            : tab === 'deals' ? <PromoManager path="/merchant/promos" scope="merchant" owner="store" />
+            : tab === 'deals' ? <PromoManager path="/merchant/promos" scope="merchant" />
             : tab === 'money' ? <LedgerView path="/merchant/billing" scope="merchant" who="store" />
             : <StoreSettings me={me} reload={reload} onLogout={onLogout} onToast={setToast} />}
         </div>
@@ -146,7 +147,7 @@ function Orders({ list, loading, reload, onToast }: { list: FoodOrder[]; loading
         if (!rows.length) return null
         return (
           <section key={status}>
-            <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-eyebrow text-ink-3">{title}<span className="rounded-full bg-ink px-1.5 text-xs text-white">{rows.length}</span></h2>
+            <h2 className="eyebrow mb-2 flex items-center gap-2">{title}<span className="rounded-full bg-ink px-1.5 text-xs text-white">{rows.length}</span></h2>
             <ul className="space-y-3">
               {rows.map((o) => (
                 <li key={o.id} className={`rounded-2xl bg-white p-4 shadow-card ${status === 'placed' ? 'ring-2 ring-brand' : ''}`}>
@@ -198,7 +199,7 @@ function Prescription({ o }: { o: FoodOrder }) {
       <p className="flex items-center gap-2 font-semibold"><IconPill size={16} />Prescription attached</p>
       <p className="text-xs">Check it matches the Rx items before you accept. Decline if it doesn't.</p>
       {open ? <div className="mt-2"><PrivateImage path={`/merchant/orders/${o.id}/prescription`} scope="merchant" alt="Customer's prescription" className="max-h-96 w-full rounded-lg object-contain" /></div>
-        : <button className="mt-1.5 font-semibold underline underline-offset-4" onClick={() => setOpen(true)}>View prescription</button>}
+        : <button className="mt-2 font-semibold underline underline-offset-4" onClick={() => setOpen(true)}>View prescription</button>}
     </div>
   )
 }
@@ -237,23 +238,23 @@ function Menu({ onToast, pharmacy }: { onToast: (s: string) => void; pharmacy?: 
     .filter((g) => g.id !== null || g.items.length)
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="flex gap-2">
         <button className="btn-brand flex-1" onClick={() => setEdit('new')}><IconPlus size={18} />Add item</button>
         <button className="btn-ghost" onClick={() => setSection(true)}><IconList size={18} />Add section</button>
       </div>
       {groups.map((g) => (
         <section key={g.id ?? 'other'}>
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-eyebrow text-ink-3">{g.name}</h2>
+          <h2 className="eyebrow mb-2">{g.name}</h2>
           {g.items.length ? (
             <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-white shadow-card">
               {g.items.map((i) => {
                 const on = i.switched_on ?? i.available
                 return (
                 <li key={i.id} className="flex items-center gap-3 px-4 py-3">
-                  {i.photo_url ? <img src={i.photo_url} alt="" className="h-12 w-12 rounded-lg object-cover" /> : <span className="grid h-12 w-12 place-items-center rounded-lg bg-paper text-ink-4"><IconBowl size={20} /></span>}
+                  {i.photo_url ? <img src={i.photo_url} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 rounded-lg object-cover" /> : <span className="grid h-12 w-12 place-items-center rounded-lg bg-paper text-ink-4"><IconBowl size={20} /></span>}
                   <button className="min-w-0 flex-1 text-left" onClick={() => setEdit(i)}>
-                    <p className={`truncate font-semibold ${i.available ? '' : 'text-ink-3 line-through'}`}>{i.name}{i.is_popular && <span className="ml-2 rounded bg-amber-100 px-1.5 text-[11px] font-bold text-amber-800 no-underline">Popular</span>}{i.requires_rx && <span className="ml-2 rounded bg-sky-100 px-1.5 text-[11px] font-bold text-sky-800">Rx</span>}{i.unit && <span className="ml-2 text-xs font-normal text-ink-3">per {i.unit}</span>}</p>
+                    <p className={`truncate font-semibold ${i.available ? '' : 'text-ink-3 line-through'}`}>{i.name}{i.is_popular && <span className="ml-2 rounded bg-amber-100 px-1.5 t-caption font-bold text-amber-800 no-underline">Popular</span>}{i.requires_rx && <span className="ml-2 rounded bg-sky-100 px-1.5 t-caption font-bold text-sky-800">Rx</span>}{i.unit && <span className="ml-2 text-xs font-normal text-ink-3">per {i.unit}</span>}</p>
                     <p className="text-sm text-ink-3 tnum">{peso(i.price)}
                       {i.sold_out ? <span className="ml-2 font-semibold text-sos">Sold out{i.daily_stock ? ' · refills tomorrow' : ''}</span>
                         : i.stock != null && <span className={`ml-2 font-semibold ${i.stock <= 5 ? 'text-amber-700' : 'text-ink-2'}`}>{i.stock} left{i.daily_stock ? ` of ${i.daily_stock}` : ''}</span>}
@@ -332,8 +333,8 @@ function ItemEditor({ item, categories, onClose, onSaved, onToast, pharmacy }: {
           )}
           {item?.sold_out && <p className="mt-2 text-sm font-semibold text-sos">Sold out now. Set a new amount to sell more.</p>}
         </fieldset>
-        <label className="flex items-center gap-2.5 text-sm"><input type="checkbox" name="is_popular" defaultChecked={item?.is_popular} className="h-5 w-5 accent-[rgb(var(--brand))]" />Show under “Popular”</label>
-        {pharmacy && <label className="flex items-start gap-2.5 text-sm"><input type="checkbox" name="requires_rx" defaultChecked={item?.requires_rx} className="mt-0.5 h-5 w-5 accent-[rgb(var(--brand))]" /><span>Prescription needed (Rx)<span className="block text-xs text-ink-3">Customers must add a photo of their prescription to order this.</span></span></label>}
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="is_popular" defaultChecked={item?.is_popular} className="h-5 w-5 accent-[rgb(var(--brand))]" />Show under “Popular”</label>
+        {pharmacy && <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="requires_rx" defaultChecked={item?.requires_rx} className="mt-0.5 h-5 w-5 accent-[rgb(var(--brand))]" /><span>Prescription needed (Rx)<span className="block text-xs text-ink-3">Customers must add a photo of their prescription to order this.</span></span></label>}
         {err && <Banner tone="error">{err}</Banner>}
         <div className="flex gap-2">
           {item && <button type="button" className="btn-quiet text-sos" onClick={remove}>Remove</button>}
@@ -381,12 +382,12 @@ function StoreSettings({ me, reload, onLogout, onToast }: { me: StoreMe; reload:
     <div className="space-y-4">
       <section className="grid grid-cols-3 gap-2">
         {[['Orders today', me.today.orders], ['Delivered', me.today.delivered], ['Sales today', peso(me.today.sales)]].map(([l, v]) => (
-          <div key={l as string} className="rounded-2xl bg-white p-3.5 shadow-card"><p className="text-xs text-ink-3">{l}</p><p className="mt-1 text-xl font-bold tnum">{v}</p></div>
+          <div key={l as string} className="rounded-2xl bg-white p-4 shadow-card"><p className="text-xs text-ink-3">{l}</p><p className="mt-1 text-xl font-bold tnum">{v}</p></div>
         ))}
       </section>
       <form onSubmit={save} className="space-y-4 rounded-2xl bg-white p-4 shadow-card">
         <h2 className="section-title">Store details</h2>
-        {m.cover_url && <img src={m.cover_url} alt="" className="aspect-[16/7] w-full rounded-xl object-cover" />}
+        {m.cover_url && <img src={m.cover_url} alt="" loading="lazy" decoding="async" className="aspect-[16/7] w-full rounded-xl object-cover" />}
         <div><label className="label" htmlFor="st-cover">Cover photo</label><input id="st-cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-sm file:mr-3 file:rounded-xl file:border-0 file:bg-paper file:px-3 file:py-2 file:font-semibold" /></div>
         <div><label className="label" htmlFor="st-tag">Tagline</label><input id="st-tag" name="tagline" className="field" maxLength={120} defaultValue={m.tagline ?? ''} /></div>
         <div className="grid grid-cols-3 gap-3">
@@ -404,6 +405,7 @@ function StoreSettings({ me, reload, onLogout, onToast }: { me: StoreMe; reload:
         <p className="text-sm text-ink-3">Rated {m.rating_avg.toFixed(1)} by {m.rating_count} customers</p>
         <button className="btn-quiet w-full" onClick={onLogout}>Sign out</button>
         <DeleteAccount scope="merchant" onDeleted={() => window.location.reload()} />
+        <p className="flex flex-wrap justify-center gap-x-4 gap-y-2 py-2 text-xs text-ink-3"><LegalLink doc="terms" className="py-2 underline-offset-2 hover:underline" /><LegalLink doc="privacy" className="py-2 underline-offset-2 hover:underline" /><LegalLink doc="eula" className="py-2 underline-offset-2 hover:underline">EULA</LegalLink></p>
       </section>
     </div>
   )
@@ -432,7 +434,7 @@ function StallPhotos({ photos, max, reload, onToast }: { photos: StallPhoto[]; m
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {photos.map((p) => (
             <li key={p.id} className="relative">
-              <img src={p.url} alt={p.caption ?? 'Stall photo'} className="aspect-[4/3] w-full rounded-xl object-cover" />
+              <img src={p.url} alt={p.caption ?? 'Stall photo'} loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-xl object-cover" />
               {p.caption && <p className="mt-1 truncate text-xs text-ink-3">{p.caption}</p>}
               <button onClick={() => remove(p)} className="absolute right-1.5 top-1.5 rounded-full bg-black/60 px-2 py-0.5 text-xs font-semibold text-white" aria-label="Remove photo">Remove</button>
             </li>

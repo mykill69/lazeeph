@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Exceptions\DomainException;
+use App\Http\Controllers\Api\Concerns\Tabular;
 use App\Http\Controllers\Api\Controller;
 use App\Models\Audit\SosLog;
 use App\Models\Barangay;
@@ -19,6 +20,8 @@ use Illuminate\Validation\Rule;
  */
 class TeamController extends Controller
 {
+    use Tabular;
+
     /** Actions on an incident that count as "took action" (views and passenger events are excluded). */
     private const SOS_ACTIONS = ['status', 'assigned', 'note'];
 
@@ -64,6 +67,8 @@ class TeamController extends Controller
         $actor = $request->user();
         if (! $user->isStaff()) abort(404);
         if (! $actor->isSuperAdmin()) $this->ensureCity($actor, $user->city_id);
+        // Only staff in the actor's own chain of command (never a higher rank, e.g. an emergency admin editing a city admin).
+        if ($user->id !== $actor->id && ! in_array($user->role, ManagementController::roleList($actor), true)) abort(403);
         $d = $request->validate([
             'badge_no' => 'nullable|string|max:30',
             'post_name' => 'nullable|string|max:80',
@@ -105,7 +110,12 @@ class TeamController extends Controller
         $page = SosLog::whereIn('action', self::SOS_ACTIONS)->whereNotNull('actor_id')
             ->when($cityId, fn ($q) => $q->where('city_id', $cityId))
             ->when($request->integer('actor_id'), fn ($q, $id) => $q->where('actor_id', $id))
-            ->orderByDesc('id')->paginate(30);
+            ->orderByDesc('id');
+        // Logs live in the audit database: officer names and incident references are looked up first, then matched by id.
+        $page = $this->tablePage($request, $page, ['at' => 'created_at', 'action' => 'action'], fn ($q, $s, $like) => $q->where(fn ($w) => $w
+            ->where('notes', 'like', $like)
+            ->orWhereIn('actor_id', User::where('name', 'like', $like)->limit(200)->pluck('id'))
+            ->orWhereIn('sos_incident_id', SosIncident::where('reference', 'like', $like)->limit(200)->pluck('id'))), 30);
 
         $names = User::whereIn('id', $page->pluck('actor_id')->unique())->pluck('name', 'id');
         $refs = SosIncident::whereIn('id', $page->pluck('sos_incident_id')->unique())->pluck('reference', 'id');

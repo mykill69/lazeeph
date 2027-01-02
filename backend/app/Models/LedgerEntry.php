@@ -19,7 +19,7 @@ class LedgerEntry extends Model
     public function merchant() { return $this->belongsTo(Merchant::class); }
     public function statement() { return $this->belongsTo(Statement::class); }
 
-    /** One row of a ledger, as stores, groups, riders and staff see it. No customer details. */
+    /** One row of a ledger, as stores, riders and staff see it. No customer details. */
     public function view(): array
     {
         return [
@@ -27,7 +27,7 @@ class LedgerEntry extends Model
             'type' => $this->order_type, 'kind' => $this->kind,
             'rider' => $this->rider_id ? ['id' => $this->rider_id, 'name' => $this->rider?->user?->name, 'code' => $this->rider?->rider_code] : null,
             'store' => $this->merchant?->name ?? $this->order?->store_name,
-            'earned' => $this->base, 'rate' => $this->rate, 'fee' => $this->amount,
+            'earned' => $this->base, 'rate' => $this->rate, 'fee' => $this->amount, 'promo_credit' => (float) $this->promo_credit,
             'statement' => $this->statement?->number, 'billed' => (bool) $this->statement_id,
         ];
     }

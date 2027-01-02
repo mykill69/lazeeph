@@ -2,8 +2,10 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ErrorNote, Loading, PageHead, can, useLoad, useStaff } from './aui'
 import { NAV } from './nav'
+import * as I from '../../components/icons'
 import { BAR, BarChart, Delta, PRESETS, RangeBar, money, type By } from './charts'
 import { RateCard, type Rate } from './Ads'
+import DataTable, { type Col } from './DataTable'
 
 type Period = { trips: number; trips_lost: number; fares: number; ride_customers: number; orders_placed: number; orders_delivered: number; orders_failed: number
   pabakal: number; kaon: number; gmv: number; courier_fees: number; food_customers: number; ad_revenue: number; sos: number }
@@ -12,16 +14,37 @@ type Data = {
   range: { from: string; to: string; by: 'day' | 'week' | 'month' }
   period: Period; previous: Period
   now: { trips_active: number; drivers_online: number; riders_online: number; orders_open: number; orders_waiting_rider: number; stores_open: number; sos_open: number }
-  attention: { driver_applications: number; rider_applications: number; safety_reports: number; expiring_permits: number; ads_unpaid: number; ads_in_review: number }
+  attention: { driver_applications: number; rider_applications: number; safety_reports: number; expiring_permits: number; ads_unpaid: number; ads_in_review: number; promo_payouts?: number }
   ads: { billed: number; collected: number; outstanding: number; in_review: number; live: Record<'all' | 'home' | 'food', number>
     by_type: { type: string; label: string; ads: number; billed: number; paid: number }[]; owing: { advertiser: string; ads: number; due: number; since: string }[]
     types: Record<string, string>; placements: Record<string, string>; rate_city: { id: number; name: string } | null; rates: Rate[] }
-  people: { passengers: number; passengers_new: number; drivers: number; riders: number; rider_groups: number; stores: number; stores_new: number; staff: number; ads_running: number }
+  people: { passengers: number; passengers_new: number; drivers: number; riders: number; stores: number; stores_new: number; staff: number; ads_running: number }
   series: ({ key: string; label: string; trips: number; fares: number; orders: number; gmv: number; courier_fees: number })[]
   cities: { id: number; name: string; trips: number; fares: number; orders: number; gmv: number; courier_fees: number; drivers_online: number; riders_online: number; sos_open: number }[]
   top_stores: { id: number; name: string; color: string; orders: number; sales: number }[]
-  top_groups: { id: number; name: string; color: string; jobs: number; fees: number }[]
+  insights: Insights
 }
+
+type Insights = {
+  service: { delivery_minutes: number | null; order_value: number | null; repeat_customers_pct: number | null; trip_completion_pct: number | null }
+  hours: { hour: number; trips: number; orders: number }[]
+  promos: { orders: number; given: number; new_customers: number; owed_now: number; covered_by_fees: number }
+  bills: { billed: number; collected: number; open_now: number; overdue_now: number }
+  wallet: { live: boolean; cash_in: number; cash_ins: number; by_method: { method: string; count: number; amount: number }[]
+    held_now: number; wallets_now: number; pending_now: number; rider_credit_now: number }
+}
+
+type CityRow = Data['cities'][number]
+const CITY_COLS: Col<CityRow>[] = [
+  { key: 'name', label: 'City', render: (c) => c.name, sort: (c) => c.name, className: 'font-semibold text-white' },
+  { key: 'trips', label: 'Trips', render: (c) => c.trips, sort: (c) => c.trips, align: 'right', className: 'tabular-nums' },
+  { key: 'fares', label: 'Fares', render: (c) => money(c.fares), sort: (c) => c.fares, align: 'right', className: 'tabular-nums' },
+  { key: 'orders', label: 'Deliveries', render: (c) => c.orders, sort: (c) => c.orders, align: 'right', className: 'tabular-nums' },
+  { key: 'gmv', label: 'Food sales', render: (c) => money(c.gmv), sort: (c) => c.gmv, align: 'right', className: 'tabular-nums' },
+  { key: 'fees', label: 'Rider fees', render: (c) => money(c.courier_fees), sort: (c) => c.courier_fees, align: 'right', className: 'tabular-nums' },
+  { key: 'online', label: 'Online now', render: (c) => `${c.drivers_online} drivers · ${c.riders_online} riders`, sort: (c) => c.drivers_online + c.riders_online, text: () => '', align: 'right', className: 'tabular-nums' },
+  { key: 'sos', label: 'SOS open', render: (c) => <span className={c.sos_open ? 'font-semibold text-red-300' : ''}>{c.sos_open}</span>, sort: (c) => c.sos_open, align: 'right', className: 'tabular-nums' },
+]
 
 /** Super admin: every service across every city on one page. */
 export default function Platform() {
@@ -33,7 +56,8 @@ export default function Platform() {
 
   return (
     <>
-      <PageHead title="Universal dashboard" subtitle={`Rides, Kaon food, Pabakal, riders, stores, ads and safety · ${d?.scope.city?.name ?? 'all cities'}`} />
+      <PageHead title="Universal dashboard" subtitle={`Rides, Kaon food, Pabakal, riders, stores, ads and safety · ${d?.scope.city?.name ?? 'all cities'}`}
+        actions={<Link to="/admin/lazee-promos" className="c-btn-soft"><I.IconGift size={16} />LazeePH promos</Link>} />
       <RangeBar preset={preset} setPreset={setPreset} by={by} setBy={setBy} from={from} to={to}>
         {d && d.scope.cities.length > 1 && (
           <select aria-label="City" className="c-field w-auto min-w-[180px]" value={city} onChange={(e) => setCity(e.target.value)}>
@@ -54,11 +78,12 @@ function Body({ d }: { d: Data }) {
     { k: 'SOS alerts open', v: n.sos_open, to: '/admin/sos', urgent: true },
     { k: 'Orders waiting for a rider', v: n.orders_waiting_rider, to: '/admin/food-orders', urgent: true },
     { k: 'Driver applications (CTRAMO reviews)', v: a.driver_applications, to: '/admin/drivers' },
-    { k: 'Rider applications (group owners review)', v: a.rider_applications, to: '/admin/riders' },
+    { k: 'Rider applications to review', v: a.rider_applications, to: '/admin/riders' },
     { k: 'Safety reports', v: a.safety_reports, to: '/admin/moderation' },
     { k: 'Permits expiring in 30 days', v: a.expiring_permits, to: '/admin/drivers' },
     { k: 'Ads waiting for your approval', v: a.ads_in_review, to: '/admin/ads', urgent: true },
     { k: 'Running ads not yet paid', v: a.ads_unpaid, to: '/admin/ads' },
+    { k: 'Riders to pay back for LazeePH promos', v: a.promo_payouts ?? 0, to: '/admin/lazee-promos' },
   ].filter((t) => t.v > 0)
 
   return (
@@ -80,7 +105,7 @@ function Body({ d }: { d: Data }) {
             <Kpi label="Fares (estimated)" v={money(p.fares)} now={p.fares} before={q.fares} sub="paid in cash to drivers" />
             <Kpi label="Food and Pabakal delivered" v={p.orders_delivered.toLocaleString()} now={p.orders_delivered} before={q.orders_delivered} sub={`${p.kaon} Kaon · ${p.pabakal} Pabakal · ${p.orders_failed} failed`} />
             <Kpi label="Food and goods sales" v={money(p.gmv)} now={p.gmv} before={q.gmv} sub="what customers paid for items" />
-            <Kpi label="Delivery fees to riders" v={money(p.courier_fees)} now={p.courier_fees} before={q.courier_fees} sub={<Link to="/admin/delivery" className="text-console-link hover:underline">By rider and group →</Link>} />
+            <Kpi label="Delivery fees to riders" v={money(p.courier_fees)} now={p.courier_fees} before={q.courier_fees} sub={<Link to="/admin/delivery" className="text-console-link hover:underline">By rider →</Link>} />
             <Kpi label="Ad revenue (paid)" v={money(p.ad_revenue)} now={p.ad_revenue} before={q.ad_revenue} sub={`${d.people.ads_running} ads running`} />
           </div>
           <div className="mt-4">
@@ -108,14 +133,13 @@ function Body({ d }: { d: Data }) {
             <dl className="mt-2 space-y-1.5 text-sm">
               <Row k="Passengers" v={d.people.passengers} sub={d.people.passengers_new ? `+${d.people.passengers_new} new` : undefined} />
               <Row k="Tricycle drivers" v={d.people.drivers} />
-              <Row k="Delivery riders" v={d.people.riders} sub={`${d.people.rider_groups} groups`} />
+              <Row k="Delivery riders" v={d.people.riders} />
               <Row k="Stores and stalls" v={d.people.stores} sub={d.people.stores_new ? `+${d.people.stores_new} new` : undefined} />
               <Row k="Staff accounts" v={d.people.staff} />
             </dl>
             <div className="mt-3 grid gap-1.5 border-t border-console-line pt-3 text-sm">
               <p className="text-xs font-semibold uppercase tracking-eyebrow text-console-mute">Create</p>
               <Link className="text-console-link hover:underline" to="/admin/merchants">Store or stall owner account →</Link>
-              <Link className="text-console-link hover:underline" to="/admin/riders">Rider group and its owner →</Link>
               <Link className="text-console-link hover:underline" to="/admin/team">Staff account (any role) →</Link>
               <Link className="text-console-link hover:underline" to="/admin/settings">City settings →</Link>
             </div>
@@ -123,33 +147,87 @@ function Body({ d }: { d: Data }) {
         </aside>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4">
         <Ranked title="Top stores by sales" rows={d.top_stores.map((s) => ({ id: s.id, name: s.name, color: s.color, value: s.sales, sub: `${s.orders} orders` }))} link="/admin/merchants" />
-        <Ranked title="Rider groups by fees earned" rows={d.top_groups.map((g) => ({ id: g.id, name: g.name, color: g.color, value: g.fees, sub: `${g.jobs} deliveries` }))} link="/admin/delivery" />
       </div>
 
+      <InsightsPanels i={d.insights} />
       <AdsBilling ads={d.ads} />
       <AllTools />
 
       {d.cities.length > 1 && (
-        <section className="mt-4 c-panel overflow-x-auto">
-          <table className="w-full min-w-[720px] text-sm">
-            <thead><tr className="text-left text-xs text-console-mute">
-              <th className="px-3 py-2.5 font-medium">City</th><th className="px-3 text-right font-medium">Trips</th><th className="px-3 text-right font-medium">Fares</th>
-              <th className="px-3 text-right font-medium">Deliveries</th><th className="px-3 text-right font-medium">Food sales</th><th className="px-3 text-right font-medium">Rider fees</th>
-              <th className="px-3 text-right font-medium">Online now</th><th className="px-3 text-right font-medium">SOS open</th>
-            </tr></thead>
-            <tbody>{d.cities.map((c) => (
-              <tr key={c.id}>
-                <td className="c-td font-semibold text-white">{c.name}</td><td className="c-td text-right tabular-nums">{c.trips}</td><td className="c-td text-right tabular-nums">{money(c.fares)}</td>
-                <td className="c-td text-right tabular-nums">{c.orders}</td><td className="c-td text-right tabular-nums">{money(c.gmv)}</td><td className="c-td text-right tabular-nums">{money(c.courier_fees)}</td>
-                <td className="c-td text-right tabular-nums">{c.drivers_online} drivers · {c.riders_online} riders</td>
-                <td className={`c-td text-right tabular-nums ${c.sos_open ? 'font-semibold text-red-300' : ''}`}>{c.sos_open}</td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </section>
+        <div className="mt-4">
+          <DataTable title="Cities" rows={d.cities} columns={CITY_COLS} rowKey={(c) => c.id} defaultSort={{ k: 'trips', dir: 'desc' }} searchPlaceholder="Search city" />
+        </div>
       )}
+    </>
+  )
+}
+
+const hourLabel = (h: number) => (h === 0 ? '12a' : h < 12 ? `${h}a` : h === 12 ? '12p' : `${h - 12}p`)
+const orDash = (v: number | null, f: (n: number) => string) => (v == null ? '—' : f(v))
+
+/** Service quality, busy hours, LazeePH promos, weekly bills and the e-wallet, over the chosen range. */
+function InsightsPanels({ i }: { i: Insights }) {
+  const hours = i.hours.map((h) => ({ key: String(h.hour), label: hourLabel(h.hour), trips: h.trips, orders: h.orders }))
+  const w = i.wallet
+  return (
+    <>
+      <section className="mt-4 c-panel p-4" aria-labelledby="svc-h">
+        <h2 id="svc-h" className="font-semibold text-white">Service quality</h2>
+        <dl className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Fig k="Average delivery time" v={orDash(i.service.delivery_minutes, (n) => `${n} min`)} sub="order placed to delivered" />
+          <Fig k="Average order" v={orDash(i.service.order_value, money)} sub="items plus delivery fee" />
+          <Fig k="Customers who ordered again" v={orDash(i.service.repeat_customers_pct, (n) => `${n}%`)} sub="2 or more orders in this period" />
+          <Fig k="Trips completed" v={orDash(i.service.trip_completion_pct, (n) => `${n}%`)} sub="of all trip requests" warn={i.service.trip_completion_pct != null && i.service.trip_completion_pct < 70} />
+        </dl>
+      </section>
+
+      <div className="mt-4">
+        <BarChart title="busiest hours of the day" series={hours} metrics={[{ k: 'trips', label: 'Trip requests' }, { k: 'orders', label: 'Orders placed' }]} />
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        <section className="c-panel p-4" aria-labelledby="promo-h">
+          <div className="flex items-baseline justify-between gap-2"><h2 id="promo-h" className="font-semibold text-white">LazeePH promos</h2>
+            <Link to="/admin/lazee-promos" className="text-xs text-console-link hover:underline">Open →</Link></div>
+          <dl className="mt-3 grid grid-cols-2 gap-3">
+            <Fig k="Given to customers" v={money(i.promos.given)} sub={`${i.promos.orders} orders`} />
+            <Fig k="First-order customers" v={String(i.promos.new_customers)} sub="joined with a promo" />
+            <Fig k="Still owed to riders" v={money(i.promos.owed_now)} sub="now" warn={i.promos.owed_now > 0} />
+            <Fig k="Paid back by fees" v={money(i.promos.covered_by_fees)} sub="all time" />
+          </dl>
+        </section>
+
+        <section className="c-panel p-4" aria-labelledby="bill-h">
+          <div className="flex items-baseline justify-between gap-2"><h2 id="bill-h" className="font-semibold text-white">Weekly bills</h2>
+            <Link to="/admin/billing" className="text-xs text-console-link hover:underline">Open →</Link></div>
+          <dl className="mt-3 grid grid-cols-2 gap-3">
+            <Fig k="Billed this period" v={money(i.bills.billed)} sub="stores and riders" />
+            <Fig k="Collected this period" v={money(i.bills.collected)} />
+            <Fig k="Unpaid now" v={money(i.bills.open_now)} warn={i.bills.open_now > 0} />
+            <Fig k="Overdue bills" v={String(i.bills.overdue_now)} sub="now" warn={i.bills.overdue_now > 0} />
+          </dl>
+        </section>
+
+        <section className="c-panel p-4" aria-labelledby="wallet-h">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 id="wallet-h" className="font-semibold text-white">E-wallet and cash-ins {!w.live && <span className="ml-1 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-medium text-amber-300 ring-1 ring-amber-500/30">Not live yet</span>}</h2>
+            <Link to="/admin/wallet" className="text-xs text-console-link hover:underline">Open →</Link></div>
+          <dl className="mt-3 grid grid-cols-2 gap-3">
+            <Fig k="Cashed in this period" v={money(w.cash_in)} sub={`${w.cash_ins} cash-ins`} />
+            <Fig k="Held in wallets" v={money(w.held_now)} sub="now" />
+            <Fig k="Waiting to confirm" v={String(w.pending_now)} sub="cash-ins, now" warn={w.pending_now > 0} />
+            <Fig k="Wallets in use" v={String(w.wallets_now)} sub="riders, now" />
+          </dl>
+          {w.by_method.length > 0 && (
+            <ul className="mt-3 space-y-1 text-sm">
+              {w.by_method.map((m) => <li key={m.method} className="flex justify-between"><span className="text-console-mute">{m.method} <span className="text-xs">({m.count})</span></span><span className="tabular-nums text-white">{money(m.amount)}</span></li>)}
+            </ul>
+          )}
+          {!w.live && <p className="mt-3 text-xs text-console-mute">No payment provider is connected, so these stay at zero until cash-ins go live.</p>}
+        </section>
+      </div>
     </>
   )
 }
@@ -251,7 +329,7 @@ function Ranked({ title, rows, link }: { title: string; rows: { id: number; name
 /** Every console page in one place, by section: nothing is more than one click from here. */
 function AllTools() {
   const staff = useStaff()
-  const items = NAV.filter((n) => n.to !== 'platform' && n.group !== 'My group' && can(staff, n.perm))
+  const items = NAV.filter((n) => n.to !== 'platform' && can(staff, n.perm))
   const groups = [...new Set(items.map((n) => n.group))]
   return (
     <section className="mt-4 c-panel p-4" aria-labelledby="tools-h">

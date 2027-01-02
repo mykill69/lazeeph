@@ -1,6 +1,6 @@
-# Scene worker brief - KLIK spatial film
+# Scene worker brief - LazeePH spatial film
 
-PROJECT_DIR = `C:/xampp/htdocs/tricycle-platform/promo/klik-film`   SKILL = `C:/Users/Myk/.claude/skills/bo-spatial-film`
+PROJECT_DIR = `C:/xampp/htdocs/tricycle-platform/promo/lazee-film`   SKILL = `C:/Users/Myk/.claude/skills/bo-spatial-film`
 Canvas 1920x1080, rendered at 60fps. Captions: disabled.
 
 ## Read, in this order (nothing else unless your block names it)
@@ -9,8 +9,8 @@ Canvas 1920x1080, rendered at 60fps. Captions: disabled.
    `## Decisions` and `## Locked`.
 2. `frame.md` - design truth: tokens, type, camera rig, **smoothness law**, **seam frames**, assets.
 3. `references/scene-starter.html` - the known-good scene skeleton. Start your file from it. NOTE: replace its two
-   Poppins @font-face lines with the single Instrument Sans line from frame.md and use `font-family:'Instrument Sans'`.
-4. `assets/kit.css` + `references/snippets.html` - the shared kit (iPhone, KLIK UI, markers, map). Copy its markup.
+   Poppins @font-face lines with the single Nunito line from frame.md and use `font-family:'Nunito'`.
+4. `assets/kit.css` + `references/snippets.html` - the shared kit (iPhone, LazeePH UI, markers, map). Copy its markup.
 5. Look at the real captures you use (`assets/captures/*.png`) once, so the phone screen matches them.
 6. GSAP 3 core API knowledge is enough; there is no packet/role file and no storyboard.html in this project.
 7. Extra references your block names. Any file in `~/.claude/skills/hyperframes-animation/` is fair game.

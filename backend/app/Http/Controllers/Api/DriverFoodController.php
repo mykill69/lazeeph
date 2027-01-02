@@ -70,7 +70,7 @@ class DriverFoodController extends Controller
     public function history(Request $request)
     {
         $d = $this->driver($request);
-        return FoodOrder::where('driver_id', $d->id)->where('status', 'delivered')->latest('delivered_at')->paginate(15)
+        return FoodOrder::with(FoodOrderView::WITH)->where('driver_id', $d->id)->where('status', 'delivered')->latest('delivered_at')->paginate(15)
             ->through(fn ($o) => FoodOrderView::make($o, 'driver'));
     }
 }

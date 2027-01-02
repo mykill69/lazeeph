@@ -131,7 +131,7 @@ export function SosButton({ onTrigger, disabled, compact = false }: { onTrigger:
         <span className="absolute inset-y-0 left-0 bg-white/25" style={{ width: holding ? '100%' : '0%', transition: holding ? 'width 1.5s linear' : 'none' }} aria-hidden />
         <span className="relative font-bold tracking-wide">SOS emergency</span>
       </button>
-      <p id="sos-help" className="mt-1.5 text-center text-[11px] text-ink-3">Hold, or tap to confirm. Alerts the city emergency team with your location.</p>
+      <p id="sos-help" className="mt-2 text-center t-caption text-ink-3">Hold, or tap to confirm. Alerts the LazeePH safety monitor on duty with your location.</p>
       {dialog}
     </div>
   )
@@ -156,19 +156,19 @@ export default function SosPanel({ sos, onRetry }: { sos: ReturnType<typeof useS
         </div>
         {!inc && sos.failed ? (
           <>
-            <h1 id="sos-title" className="text-2xl font-semibold">Your SOS was not sent</h1>
+            <h1 id="sos-title" className="t-title">Your SOS was not sent</h1>
             <p className="mt-2 max-w-xs text-white/90">{sos.failed}</p>
             <p className="mt-4 max-w-xs text-sm font-semibold">If you are in danger, call the emergency hotline below now.</p>
           </>
         ) : !inc ? (
           <>
-            <h1 id="sos-title" className="text-2xl font-semibold">Sending emergency alert…</h1>
-            <p className="mt-2 flex items-center gap-2 text-white/90">{sos.sending && <Spinner className="h-4 w-4" />}{sos.lastError ?? 'Contacting the city emergency team'}</p>
+            <h1 id="sos-title" className="t-title">Sending emergency alert…</h1>
+            <p className="mt-2 flex items-center gap-2 text-white/90">{sos.sending && <Spinner className="h-4 w-4" />}{sos.lastError ?? 'Contacting the LazeePH safety monitor'}</p>
             <p className="mt-4 max-w-xs text-sm text-white/80">If you are in immediate danger, call the emergency hotline now.</p>
           </>
         ) : (
           <>
-            <h1 id="sos-title" className="text-2xl font-semibold">{done ? (inc.passenger_cancelled ? 'Alert cancelled' : 'Incident resolved') : cancelled ? 'You marked yourself safe' : 'Help has been alerted'}</h1>
+            <h1 id="sos-title" className="t-title">{done ? (inc.passenger_cancelled ? 'Alert cancelled' : 'Incident resolved') : cancelled ? 'You marked yourself safe' : 'Help has been alerted'}</h1>
             <p className="mt-1 text-white/90">Reference <b className="font-mono">{inc.reference}</b></p>
             <p className="mt-3 rounded-full bg-white/15 px-4 py-1.5 text-sm font-semibold" aria-live="assertive">Status: {SOS_LABEL[inc.status]}</p>
             {cancelled && <p className="mt-3 max-w-xs text-sm">Responders may still call you to confirm you are safe, then they will close the incident.</p>}
@@ -176,9 +176,8 @@ export default function SosPanel({ sos, onRetry }: { sos: ReturnType<typeof useS
           </>
         )}
       </div>
-      <div className="space-y-2 rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-ink">
+      <div className="space-y-2 rounded-t-3xl bg-white p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-ink">
         {contacts.map((c) => <a key={c.number} href={`tel:${c.number}`} className="btn-sos w-full text-base">Call {c.label} · {c.number}</a>)}
-        {city.office.phone && <a href={`tel:${city.office.phone}`} className="btn-ghost w-full">Call {city.office.short_name} · {city.office.phone}</a>}
         {!inc && sos.failed && (
           <div className="grid grid-cols-2 gap-2">
             <button className="btn-ink" onClick={onRetry}>Try again</button>
@@ -193,12 +192,12 @@ export default function SosPanel({ sos, onRetry }: { sos: ReturnType<typeof useS
         {inc && !done && !cancelled && cancelLeft === 0 && <p className="text-center text-xs text-ink-3">Responders will confirm with you before closing the incident.</p>}
         {(done || cancelled) && <button className="btn-ink w-full" onClick={sos.dismiss}>Close</button>}
         {sos.lastError && inc && <p role="alert" className="text-center text-sm text-sos">{sos.lastError}</p>}
-        <p className="pt-1 text-center text-[11px] leading-snug text-ink-3">This SOS alerts the {city.office.short_name} monitoring team. It does not replace calling emergency services directly.</p>
+        <p className="pt-1 text-center t-caption leading-snug text-ink-3">This SOS alerts the LazeePH safety monitor on duty. It does not replace calling emergency services directly.</p>
       </div>
       <Modal open={reasonOpen} onClose={() => setReasonOpen(false)} title="Why are you cancelling?">
         <div className="divide-y divide-line overflow-hidden rounded-xl border border-line">
           {['Pressed by mistake', 'The situation is resolved', 'I am safe now'].map((r) => (
-            <button key={r} className="block w-full px-4 py-3.5 text-left font-medium hover:bg-paper" onClick={() => { setReasonOpen(false); sos.cancel(r) }}>{r}</button>
+            <button key={r} className="block w-full px-4 py-4 text-left font-medium hover:bg-paper" onClick={() => { setReasonOpen(false); sos.cancel(r) }}>{r}</button>
           ))}
         </div>
       </Modal>

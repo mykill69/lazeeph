@@ -15,11 +15,10 @@ const THEMES = {
 type Theme = typeof THEMES.light
 
 /**
- * Promos run (and paid for) by a store or a rider group. Store promos take money off the food; rider-group promos
- * take it off the delivery fee. A referral reward gives a friend's first order a discount and the friend who
+ * Promos run (and paid for) by a store; they take money off the food. A referral reward gives a friend's first order a discount and the friend who
  * shared the code a voucher. The server enforces the caps; the Business office can switch any promo off.
  */
-export default function PromoManager({ path, scope, owner, dark = false }: { path: string; scope: Scope; owner: 'store' | 'group'; dark?: boolean }) {
+export default function PromoManager({ path, scope, dark = false }: { path: string; scope: Scope; dark?: boolean }) {
   const t = dark ? THEMES.console : THEMES.light
   const [data, setData] = useState<{ promos: Promo[]; limits: Limits } | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -32,11 +31,10 @@ export default function PromoManager({ path, scope, owner, dark = false }: { pat
   }
   if (!data) return err ? <Banner tone="error">{err}</Banner> : <div className="grid place-items-center py-10"><Spinner className="h-5 w-5 text-ink-3" /></div>
   const hasReferral = data.promos.some((p) => p.kind === 'referral')
-  const on = (owner === 'store' ? 'the food' : 'the delivery fee')
 
   return (
     <div className="space-y-4">
-      <p className={`text-sm ${t.mute}`}>Discounts come off {on} and are paid by {owner === 'store' ? 'your store' : 'your group'}. Up to {data.limits.max_active_per_owner} at once, {data.limits.max_percent}% or {peso(data.limits.max_fixed)} off at most.</p>
+      <p className={`text-sm ${t.mute}`}>Discounts come off the food and are paid by your store. Up to {data.limits.max_active_per_owner} at once, {data.limits.max_percent}% or {peso(data.limits.max_fixed)} off at most.</p>
       {err && <Banner tone="error">{err}</Banner>}
       <div className="flex flex-wrap gap-2">
         <button className={t.primary} onClick={() => setEdit('new-code')}><IconPlus size={18} />New promo code</button>

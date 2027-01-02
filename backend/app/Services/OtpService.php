@@ -46,7 +46,10 @@ class OtpService
         $review = $this->reviewCode($phone);
         $code = $review ?? str_pad((string) random_int(0, 10 ** $len - 1), $len, '0', STR_PAD_LEFT);
 
-        OtpCode::where('phone', $phone)->whereNull('consumed_at')->update(['consumed_at' => now()]);
+        // The newest earlier code stays valid until it expires (all older ones end now): someone who only knows the
+        // number can't cancel the code the owner is typing by asking for another one. At most two codes are live.
+        $keep = OtpCode::where('phone', $phone)->whereNull('consumed_at')->latest('id')->value('id');
+        OtpCode::where('phone', $phone)->whereNull('consumed_at')->when($keep, fn ($q) => $q->where('id', '!=', $keep))->update(['consumed_at' => now()]);
         OtpCode::create([
             'phone' => $phone,
             'code_hash' => Hash::make($code),
@@ -78,12 +81,22 @@ class OtpService
 
     public function verify(string $phone, string $code): bool
     {
-        $otp = OtpCode::where('phone', $phone)->whereNull('consumed_at')->latest('id')->first();
-        if (! $otp || $otp->expires_at->isPast()) return false;
+        // The two live codes (see issue()), newest first: the one the owner just got, or the one before it.
+        foreach (OtpCode::where('phone', $phone)->whereNull('consumed_at')->where('expires_at', '>', now())->latest('id')->limit(2)->get() as $otp) {
+            if ($this->tryCode($otp, $code)) {
+                OtpCode::where('phone', $phone)->whereNull('consumed_at')->update(['consumed_at' => now()]);   // signed in: every other code ends
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function tryCode(OtpCode $otp, string $code): bool
+    {
         // Count the try BEFORE checking, in one atomic step: many guesses sent at the same instant can't all slip
         // under the limit (each one has to win a try first). Guesses from another network than the one that asked
         // for the code have their own count, so a stranger who knows the number can't use up the owner's tries.
-        // Worst case 2 x max_attempts guesses at a 6-digit code: about 1 in 100,000.
+        // Worst case 2 x max_attempts guesses on each of the two live codes at a 6-digit code: about 1 in 50,000.
         $col = $otp->ip && $otp->ip === request()?->ip() ? 'attempts' : 'foreign_attempts';
         $won = OtpCode::whereKey($otp->id)->whereNull('consumed_at')->where($col, '<', config('trike.otp.max_attempts'))->increment($col);
         if (! $won || ! Hash::check($code, $otp->code_hash)) return false;

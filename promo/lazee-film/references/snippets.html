@@ -2,8 +2,8 @@
      All copy below is the app's real wording (web/src). People, plates and stores are fictional. -->
 
 <!-- ===================== iPHONE (1x 430x884). Wrap in .kit-zoom for size: --z:1.15 => ~495x1017 on screen =====
-     --sb = status-bar color matching the top of the screen: Home #EE6A12 (white text), Pabakal/Padala/Sakay #FFFFFF
-     with --sb-ink:#2B170C. --hi = home-indicator color. NEVER put 3D content inside .kit-iphone-screen (overflow:hidden).
+     --sb = status-bar color matching the top of the screen: Home #C24B06 (white text), Pabakal/Padala/iLista the orange
+     gradient (white text), Sakay #FFFFFF with --sb-ink:#2B170C. --hi = home-indicator color. NEVER put 3D content inside .kit-iphone-screen (overflow:hidden).
      To swap screens: stack two <img>/divs inside .kit-iphone-view and crossfade/slide the leaves (opacity/x only). -->
 <div class="kit-zoom" style="--z:1.15">
   <div class="kit-iphone">
@@ -28,15 +28,16 @@
 </div>
 
 <!-- ===================== CAPTURES (3x PNG, 1170x2289 = 390x763 at 1x; fill .kit-iphone-view exactly; the 34px .kit-iphone-safe strip sits under it) =====
-     home.png    : LazeePH Home. 1x coords: header blue 0..153; search bar x16 y78 w358 h46 ("Where to? Book a Sakay");
-                   service tiles (58px circles, label under): Sakay cx70 cy194, Pabakal cx195 cy194, Padala cx320 cy194 (circles 58px),
-                   Kaon (SOON tag, greyed) cx70 cy297, Deals cx195 cy297, Hotlines cx320 cy297; labels 22px under each circle; ad carousel y390..600;
-                   safety line ~y636..688 "Every driver and rider is CTRAMO-accredited or approved by their group.
-                   SOS on every ride reaches the city emergency team."; tab bar y707..763.
-     pabakal.png : Pabakal form ("Pabakal · A rider buys it for you"), "Where should we buy?", "What to buy" box,
-                   "Open to all riders nearby", bottom "Cash on delivery". Status bar: white.
-     padala.png  : Padala form ("Padala · A rider brings your parcel"), Pick up from / Deliver to, Receiver,
-                   "What are you sending?", Size: Small. Accent violet-700. Status bar: white. -->
+     home.png    : LazeePH Home (2027-01). 1x coords: header #C24B06 0..160; search bar x16 y80 w358 h48 ("Where to? Book a Sakay");
+                   service tiles (58px circles, label under): Sakay cx70 cy200, Pabakal cx195 cy200, Padala cx320 cy200,
+                   Kaon (SOON tag, greyed) cx70 cy302, iLista cx195 cy302, Deals cx320 cy302; "More services · Hotlines" y375..420;
+                   ad carousel y447..660; tab bar y707..763.
+     sakay.png   : Sakay map + sheet ("Maayong aga, Liza", Where to?, Ride now / Book for later, "Tricycles near you · 4 online" y604..763).
+     pabakal.png : orange hero "What should we buy for you, Liza?", Buy from / Deliver to, Shopping list box x28..362 y352..514,
+                   fare card "Cash on delivery · receipt + fee". Status bar: linear-gradient(90deg,#F58A3D,#F37F2A 50%,#F89520), white ink.
+     padala.png  : orange hero "Ready to send something, Liza?", Pick up from / Deliver to, Item type chips, Package info,
+                   fare card "Padala · Small · The nearest free rider takes it". Status bar as Pabakal. All orange (no violet).
+     ilista.png / ilista-tasks.png : iLista Today / Tasks (orange hero, same status bar). -->
 
 <!-- ===================== SERVICE ART (the app's own illustrations, 48x48 viewBox; size freely, they are vector) ===== -->
 <img src="assets/art/art-sakay.svg" style="width:120px; height:120px" alt="">   <!-- also art-pabakal, art-padala, art-kaon -->
@@ -62,7 +63,7 @@
 <div class="kit-zoom" style="--z:1.6">
   <div class="kit-app" style="width:340px">
     <div class="kit-btn-sos"><i class="kit-sos-fill"></i><b>SOS emergency</b></div>
-    <div style="margin-top:8px; text-align:center; font:500 12px 'Nunito'; color:var(--ink-faint)">Hold, or tap to confirm. Alerts the city emergency team with your location.</div>
+    <div style="margin-top:8px; text-align:center; font:500 12px 'Nunito'; color:var(--ink-faint)">Hold, or tap to confirm. Alerts our safety monitor on duty with your location.</div>
   </div>
 </div>
 <!-- after send, the app's red screen reads: "Help has been alerted" / "Reference SOS-…" / "Stay on this screen if you can.
@@ -81,7 +82,7 @@
 
 <!-- ===================== PADALA (real copy, Padala.tsx) =====
      sizes: Small "Fits in a bag: papers, keys, phone" / Medium "Shoebox, a few kilos" / Large "Box or sack, up to what a
-     motorbike can carry". Hand-over: "The receiver tells the rider a 4-digit code" -> show code "4 8 2 7". Accent var(--padala). -->
+     motorbike can carry". Hand-over: "The receiver tells the rider a 4-digit code" -> code "4 8 2 7". Size picker: S / M / L 56px circles, chosen = hero fill. Orange only. -->
 
 <!-- ===================== MAP MARKERS (1:1 with Map.tsx) ===================== -->
 <div class="kit-trike"><svg viewBox="0 0 32 32" width="24" height="24"><rect x="8.5" y="4" width="7" height="24" rx="3.5" fill="#fff"/><rect x="5" y="8" width="14" height="2.6" rx="1.3" fill="#fff"/><rect x="17" y="10.5" width="9.5" height="15" rx="3.2" fill="#fff" opacity=".7"/><circle cx="12" cy="16" r="2" fill="#EE6A12"/></svg></div>

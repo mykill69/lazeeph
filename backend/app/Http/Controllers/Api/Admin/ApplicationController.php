@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Exceptions\DomainException;
+use App\Http\Controllers\Api\Concerns\Tabular;
 use App\Http\Controllers\Api\Controller;
 use App\Models\Booking;
 use App\Models\Driver;
@@ -18,6 +19,8 @@ use Illuminate\Support\Str;
 
 class ApplicationController extends Controller
 {
+    use Tabular;
+
     public function index(Request $request)
     {
         $q = DriverApplication::visibleTo($request->user(), $request->integer('city_id') ?: null)->with('barangay');
@@ -26,7 +29,9 @@ class ApplicationController extends Controller
             $q->where(fn ($w) => $w->where('full_name', 'like', "%{$term}%")->orWhere('plate_no', 'like', "%{$term}%")
                 ->orWhere('reference', 'like', "%{$term}%")->orWhere('phone', 'like', "%{$term}%"));
         }
-        return $q->latest()->paginate(20);
+        // Search stays the endpoint's own `q` above; the table adds rows per page and sorting.
+        return $this->tablePage($request, $q->latest(), ['reference' => 'reference', 'applicant' => 'full_name', 'plate' => 'plate_no',
+            'franchise' => 'franchise_no', 'license_expiry' => 'license_expiry', 'submitted' => 'created_at', 'status' => 'status'], null, 20);
     }
 
     public function show(Request $request, DriverApplication $application)
@@ -71,6 +76,10 @@ class ApplicationController extends Controller
         if ($existing && $existing->role !== 'passenger') {
             throw new DomainException("This phone number already belongs to a {$existing->role} account.", 'phone_taken', 409);
         }
+        // The form doesn't prove the phone is the applicant's: never revive a suspended account through it.
+        if ($existing && $existing->status !== 'active') {
+            throw new DomainException('This phone number belongs to a passenger account that is not active. Resolve that account first.', 'phone_taken', 409);
+        }
         if ($existing && Booking::where('active_passenger_id', $existing->id)->exists()) {
             throw new DomainException('The applicant has an active passenger booking. Try again after it ends.', 'active_booking', 409);
         }
@@ -100,7 +109,7 @@ class ApplicationController extends Controller
         });
 
         Audit::log('application.approved', $application, ['driver_code' => $driver->driver_code]);
-        $notifier->notify($driver->user_id, 'accreditation.approved', 'Accreditation approved',
+        $notifier->notify($driver->user_id, 'accreditation.approved', 'Driver application approved',
             "Your driver ID is {$driver->driver_code}. You can now sign in to the driver app.");
         return ['driver_id' => $driver->id, 'driver_code' => $driver->driver_code];
     }

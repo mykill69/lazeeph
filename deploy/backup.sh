@@ -14,7 +14,7 @@ APP=/var/www/klik/backend
 mkdir -p "$DIR"
 chmod 700 "$DIR"
 STAMP=$(date +%F)
-for db in trike_main trike_transactions trike_audit trike_rides trike_pasugo trike_food; do
+for db in trike_main trike_transactions trike_audit trike_rides trike_pasugo trike_food trike_ilista; do
   mysqldump --defaults-extra-file=/root/.klik-backup.cnf --single-transaction --quick --routines "$db" | gzip > "$DIR/$db-$STAMP.sql.gz.part"
   mv "$DIR/$db-$STAMP.sql.gz.part" "$DIR/$db-$STAMP.sql.gz"
 done

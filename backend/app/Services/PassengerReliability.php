@@ -28,7 +28,7 @@ class PassengerReliability
     {
         if ($u->red_flag_at) {
             throw new DomainException('Booking is on hold: your account is being reviewed because of repeated cancellations or no-shows. '
-                .'Please contact the CTRAMO office.', 'account_under_review', 423);
+                .'Please contact LazeePH support in the app.', 'account_under_review', 423);
         }
         if ($u->booking_paused_until && $u->booking_paused_until->isFuture()) {
             throw new DomainException('Booking is paused until '.$u->booking_paused_until->format('g:i A').' because of recent cancellations.',
@@ -121,7 +121,7 @@ class PassengerReliability
             $this->notifier->notifyStaff($b->city_id, 'bookings.manage', 'passenger.red_flag', 'Passenger flagged for review',
                 "{$u->name}: {$month} cancellations or no-shows in {$s['flag_window_days']} days.", ['user_id' => $u->id]);
             $this->notifier->notify($u, 'account.review', 'Booking on hold',
-                'Your account is being reviewed because of repeated cancellations or no-shows. Please contact the CTRAMO office.');
+                'Your account is being reviewed because of repeated cancellations or no-shows. Please contact LazeePH support in the app.');
             return;
         }
         $until = match (true) {
@@ -167,7 +167,7 @@ class PassengerReliability
             $u->forceFill(['red_flag_at' => now(), 'red_flag_reason' => "Fake GPS used {$n} times in a day"])->save();
             $this->notifier->notifyStaff($cityId, 'bookings.manage', 'passenger.red_flag', 'Passenger flagged: fake GPS',
                 "{$u->name} tried to book with a fake location {$n} times today.", ['user_id' => $u->id]);
-            throw new DomainException('Booking is on hold: your phone kept reporting a fake location. Please contact the CTRAMO office.', 'account_under_review', 423);
+            throw new DomainException('Booking is on hold: your phone kept reporting a fake location. Please contact LazeePH support in the app.', 'account_under_review', 423);
         }
         throw new DomainException('Your phone is using a fake location app. Turn it off to book a ride, so drivers are not sent to the wrong place.', 'fake_location', 422);
     }

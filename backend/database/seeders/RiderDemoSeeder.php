@@ -4,52 +4,31 @@ namespace Database\Seeders;
 
 use App\Models\City;
 use App\Models\Rider;
-use App\Models\RiderGroup;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Rider groups that operate in Kabankalan, plus DEMO riders (0921000000N).
- * The group list is only a starting point: confirm each group's name and contact person before go-live.
- * Safe to run again (php artisan db:seed --class=RiderDemoSeeder).
+ * DEMO riders in Kabankalan (0921000000N), freelance, reviewed by LazeePH staff, with about 60 days of finished jobs.
+ * Local and testing only. Safe to run again (php artisan db:seed --class=RiderDemoSeeder).
  */
 class RiderDemoSeeder extends Seeder
 {
-    public const GROUPS = [
-        ['Pasugo', '#DC2626'],
-        ['Kab 6111', '#2563EB'],
-        ['Quick - Kabankalan Food Delivery', '#EA580C'],
-        ['G Delivers', '#16A34A'],
-        ['Kabankalan Food Delivery (KFD)', '#9333EA'],
-        ['Go Kab Delivery', '#0891B2'],
-    ];
-
     public function run()
     {
+        if (! app()->environment(['local', 'testing'])) return; // demo data: never on a server
         $city = City::where('slug', 'kabankalan')->firstOrFail();
-        $groups = [];
-        foreach (self::GROUPS as [$name, $color]) {
-            $groups[] = RiderGroup::firstOrCreate(['city_id' => $city->id, 'name' => $name], ['color' => $color, 'status' => 'active']);
-        }
-        if (! app()->environment(['local', 'testing'])) return; // demo data with known passwords: never on a server
 
-        $demo = [['Demo Rider Jun', 0, 'motorcycle', 'active'], ['Demo Rider Mae', 1, 'motorcycle', 'active'],
-            ['Demo Rider Paolo', 3, 'bicycle', 'active'], ['Demo Rider Lito', 0, 'motorcycle', 'pending']]; // pending in Pasugo: pasugo@demo.local approves him
-        foreach ($demo as $i => [$name, $g, $vehicle, $status]) {
+        $demo = [['Demo Rider Jun', 'motorcycle', 'active'], ['Demo Rider Mae', 'motorcycle', 'active'],
+            ['Demo Rider Paolo', 'bicycle', 'active'], ['Demo Rider Lito', 'motorcycle', 'pending']]; // pending: staff approve him in Riders
+        foreach ($demo as $i => [$name, $vehicle, $status]) {
             $user = User::firstOrCreate(['phone' => sprintf('0921000%04d', $i + 1)], ['name' => $name, 'role' => 'rider', 'city_id' => $city->id, 'is_guest' => false]);
             $rider = Rider::firstOrCreate(['user_id' => $user->id], [
-                'city_id' => $city->id, 'rider_group_id' => $groups[$g]->id, 'status' => $status, 'vehicle_type' => $vehicle,
+                'city_id' => $city->id, 'status' => $status, 'vehicle_type' => $vehicle,
                 'plate_no' => $vehicle === 'bicycle' ? null : sprintf('DEMO %03d', $i + 1), 'id_type' => "Driver's license", 'id_number' => 'DEMO-'.($i + 1),
             ]);
             if ($status === 'active' && ! $rider->rider_code) {
                 $rider->update(['rider_code' => strtoupper($city->code).'-R'.str_pad((string) $rider->id, 5, '0', STR_PAD_LEFT), 'reviewed_at' => now()->subDays(70)]);
             }
-        }
-
-        // Group in-charges (see only their own group's riders and income).
-        foreach ([['pasugo@demo.local', 'Demo Pasugo In-charge', 0], ['kab6111@demo.local', 'Demo Kab 6111 In-charge', 1]] as [$email, $name, $g]) {
-            User::firstOrCreate(['email' => $email], ['name' => $name, 'role' => 'group_admin', 'city_id' => $city->id,
-                'rider_group_id' => $groups[$g]->id, 'password' => bcrypt(DemoSeeder::PASSWORD)]);
         }
         $this->history($city);
     }

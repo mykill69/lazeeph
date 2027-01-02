@@ -34,6 +34,10 @@ npx cap open android    # Android Studio -> Build -> Generate Signed App Bundle 
 
 For the Partner app, prefix the `cap` command with `cross-env KLIK_APP=partner`.
 
+`app:sync` and `partner:sync` also switch plain http **off** (https only). `npm run local:android` / `local:partner` build a
+test app for the laptop (XAMPP, plain http) and switch it **on**: never upload or commit after one of those. To reset by
+hand: `node scripts/cleartext.mjs off android` and `node scripts/cleartext.mjs off android-partner`.
+
 **iPhone builds need a Mac** with Xcode. If you don't have one, use a cloud Mac: Codemagic (free tier), or GitHub Actions `macos` runners.
 - On Windows, `cap add ios` stops at a symlink step. Run `npx cap sync ios` on the Mac to finish it.
 - In Xcode, turn on the *Push Notifications* and *Sign in with Apple* capabilities. `App.entitlements` is already linked.

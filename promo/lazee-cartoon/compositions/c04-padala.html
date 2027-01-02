@@ -3,48 +3,56 @@
 <style>
 #root { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; font-family: 'Nunito', sans-serif; }
 .c04-padala-iris { position: absolute; inset: 0; overflow: hidden; clip-path: circle(0px at 50% 50%); }
-.c04-padala-cap { position: absolute; left: 60px; right: 60px; top: 1640px; display: flex; justify-content: center; }
-.c04-padala-cap span { display: inline-block; max-width: 960px; padding: 18px 34px; border-radius: 999px; background: #4A2511; color: #FFF4E2;
-  font: 900 50px/1.15 'Nunito', sans-serif; text-align: center; text-wrap: balance; }
 .c04-padala-abs { position: absolute; left: 0; top: 0; }
+.c04-padala-cam { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+.c04-padala-cap { position: absolute; left: 50px; right: 50px; bottom: 140px; display: flex; justify-content: center; align-items: flex-end; }
+.c04-padala-cap span { display: inline-block; max-width: 980px; padding: 18px 34px; border-radius: 44px; background: #4A2511; color: #FFF4E2;
+  font: 900 46px/1.2 'Nunito', sans-serif; text-align: center; text-wrap: balance; box-shadow: 0 8px 0 rgba(43,23,12,.25); }
 
 </style>
 <div id="root" data-composition-id="c04-padala" data-width="1080" data-height="1920">
-  <div id="c04-padala-seam" class="clip ck-seam" data-start="0" data-duration="7.5" data-track-index="0"></div>
-  <div id="c04-padala-iris" class="clip c04-padala-iris" data-start="0" data-duration="7.5" data-track-index="1">
+  <div id="c04-padala-seam" class="clip ck-seam" data-start="0" data-duration="10.32" data-track-index="0"></div>
+  <div id="c04-padala-iris" class="clip c04-padala-iris" data-start="0" data-duration="10.32" data-track-index="1">
     
     <div class="c04-padala-abs" style="width:1080px; height:880px; background:#FFE1BE;"></div>
+    <div class="c04-padala-abs" style="top:0; width:1080px; height:880px; background:repeating-linear-gradient(90deg, transparent 0 118px, rgba(74,37,17,.07) 118px 126px);"></div>
     <div class="c04-padala-abs" style="top:720px; width:1080px; height:160px; background:#C89B62; border-top:8px solid #4A2511;"></div>
-    <div id="c04-padala-nwin" style="position:absolute; left:70px; top:370px; transform:scale(.8); transform-origin:0 0"><svg width="340" height="320" viewBox="0 0 340 320" overflow="visible" style="display:block">
-  <rect x="4" y="4" width="332" height="312" rx="22" fill="#8E9AAF" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-  <clipPath id="c04-padala-n-winclip"><rect x="10" y="10" width="320" height="300" rx="16"/></clipPath>
-  <g clip-path="url(#c04-padala-n-winclip)"><g id="c04-padala-n-drops" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"><path d="M30 -300 l-10 34 M180 0 l-10 34"/><path d="M127 -280 l-10 34 M277 20 l-10 34"/><path d="M224 -260 l-10 34 M64 40 l-10 34"/><path d="M321 -240 l-10 34 M161 60 l-10 34"/><path d="M118 -220 l-10 34 M268 80 l-10 34"/><path d="M215 -200 l-10 34 M55 100 l-10 34"/><path d="M312 -180 l-10 34 M152 120 l-10 34"/><path d="M109 -160 l-10 34 M259 140 l-10 34"/><path d="M206 -140 l-10 34 M46 160 l-10 34"/><path d="M303 -120 l-10 34 M143 180 l-10 34"/><path d="M100 -100 l-10 34 M250 200 l-10 34"/><path d="M197 -80 l-10 34 M37 220 l-10 34"/><path d="M294 -60 l-10 34 M134 240 l-10 34"/><path d="M91 -40 l-10 34 M241 260 l-10 34"/><path d="M188 -20 l-10 34 M28 280 l-10 34"/><path d="M285 0 l-10 34 M125 300 l-10 34"/><path d="M82 20 l-10 34 M232 320 l-10 34"/><path d="M179 40 l-10 34 M329 340 l-10 34"/><path d="M276 60 l-10 34 M116 360 l-10 34"/><path d="M73 80 l-10 34 M223 380 l-10 34"/><path d="M170 100 l-10 34 M320 400 l-10 34"/><path d="M267 120 l-10 34 M107 420 l-10 34"/><path d="M64 140 l-10 34 M214 440 l-10 34"/><path d="M161 160 l-10 34 M311 460 l-10 34"/><path d="M258 180 l-10 34 M98 480 l-10 34"/><path d="M55 200 l-10 34 M205 500 l-10 34"/><path d="M152 220 l-10 34 M302 520 l-10 34"/><path d="M249 240 l-10 34 M89 540 l-10 34"/><path d="M46 260 l-10 34 M196 560 l-10 34"/><path d="M143 280 l-10 34 M293 580 l-10 34"/></g></g>
-  <path d="M170 8 v304 M8 160 h324" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg></div>
-    <div id="c04-padala-shelf" style="position:absolute; left:760px; top:420px; "><svg width="260" height="340" viewBox="0 0 260 340" overflow="visible" style="display:block"><rect x="10" y="90" width="240" height="24" rx="8" fill="#8B4A22" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="70" cy="62" rx="46" ry="30" fill="#FFB627" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="180" cy="62" rx="46" ry="30" fill="#FFB627" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="40" y="220" width="180" height="120" rx="14" fill="#8B4A22" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
-    <div class="ck-chip" style="left:60px; top:150px;" data-layout-allow-overlap>Tita Mely's house</div>
-    <div id="c04-padala-nanay" style="position:absolute; left:440px; top:110px; "><svg width="360" height="775" viewBox="0 0 260 560" overflow="visible" style="display:block">
-    <path d="M96 420 h30 v96 h-28 z M136 420 h30 l-2 96 h-28 z" fill="#C98552"/>
-    <path d="M84 510 h46 q6 18 -8 22 h-42 q-10 -10 4 -22z M138 510 h46 q10 12 4 22 h-42 q-14 -4 -8 -22z" fill="#8B4A22" stroke="#4A2511" stroke-width="4"/>
-    <path d="M82 340 h96 l22 100 q-70 18 -140 0 z" fill="#4A2511"/>
-    <path d="M78 214 q52 -26 104 0 l10 140 q-62 14 -124 0 z" fill="#E58FA6" stroke="#4A2511" stroke-width="5" stroke-linejoin="round"/>
-    <path d="M84 222 Q 20 250 56 170" stroke="#E58FA6" stroke-width="28" fill="none" stroke-linecap="round"/><circle cx="58" cy="166" r="16" fill="#C98552"/>
-    <path d="M176 222 Q 232 190 226 120" stroke="#E58FA6" stroke-width="28" fill="none" stroke-linecap="round"/><circle cx="226" cy="114" r="16" fill="#C98552"/>
-    <rect x="118" y="172" width="24" height="30" fill="#B57746"/>
-    <circle cx="130" cy="42" r="30" fill="#6B5A52" stroke="#4A2511" stroke-width="5"/>
-    <ellipse cx="130" cy="120" rx="62" ry="66" fill="#C98552" stroke="#4A2511" stroke-width="5"/>
-    <path d="M68 118 C 60 56, 104 46, 130 50 C 170 44, 200 70, 192 118 C 176 86, 150 78, 130 80 C 104 80, 80 92, 68 118 Z" fill="#6B5A52"/>
-    <path d="M96 100 q14 -12 28 -8 M164 100 q-14 -12 -28 -8" stroke="#1E0F07" stroke-width="6" fill="none" stroke-linecap="round"/>
-    <circle cx="110" cy="122" r="7" fill="#1E0F07"/><circle cx="150" cy="122" r="7" fill="#1E0F07"/>
-    <ellipse cx="96" cy="144" rx="11" ry="7" fill="#E58FA6"/><ellipse cx="164" cy="144" rx="11" ry="7" fill="#E58FA6"/>
-    <g id="c04-padala-nmsmile"><path d="M114 160 q16 -10 32 0" stroke="#4A2511" stroke-width="5" fill="none" stroke-linecap="round"/></g>
-    <g id="c04-padala-nmopen" style="opacity:0"><ellipse cx="130" cy="156" rx="14" ry="13" fill="#4A2511"/></g></svg></div>
-    <div id="c04-padala-nkeys" style="position:absolute; left:707px; top:225px; transform-origin:50% 20%"><svg width="130" height="130" viewBox="0 0 100 110" overflow="visible" style="display:block"><circle cx="50" cy="28" r="20" fill="none" stroke="#4A2511" stroke-width="9"/>
-    <g stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="#FFB627"><g transform="rotate(20 50 46)"><circle cx="40" cy="58" r="14"/><path d="M34 68 h11 v30 h-11 z M45 82 h9"/></g><g transform="rotate(-24 50 46)"><circle cx="62" cy="58" r="14"/><path d="M57 68 h11 v30 h-11 z M68 84 h9"/></g></g></svg></div>
-    <div id="c04-padala-mk" class="ck-bubble ck-tail-r" style="left:150px; top:250px; opacity:0" data-layout-allow-overlap>My keys!</div>
+    <div id="c04-padala-door" style="position:absolute; left:150px; top:252px; "><svg width="240" height="470" viewBox="0 0 240 470" style="display:block;overflow:visible"><rect x="6" y="6" width="228" height="458" rx="14" fill="#C24B06" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="36" y="40" width="168" height="150" rx="10" fill="none" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="36" y="230" width="168" height="200" rx="10" fill="none" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><g id="c04-padala-knob"><circle cx="200" cy="250" r="14" fill="#FFB627" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M186 290 h28 v30 h-28 z" fill="#4A2511"/></svg></div>
+    <div class="ck-chip" style="left:560px; top:770px;" data-layout-allow-overlap><span data-layout-allow-overlap>Home, locked out</span></div>
+    <div id="c04-padala-pot" style="position:absolute; left:880px; top:560px; "><svg width="150" height="170" viewBox="0 0 150 170" style="display:block;overflow:visible"><path d="M20 90 h110 l-14 76 h-82 z" fill="#C24B06" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><g id="c04-padala-leaves"><path d="M75 92 q-50 -40 -40 -86 q30 30 40 86 q10 -60 50 -80 q0 50 -50 80" fill="#9BCB6B" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg></div>
+    <div id="c04-padala-nanay" style="position:absolute; left:440px; top:100px; "><div id="c04-padala-nanay-b" style="transform-origin:50% 100%"><svg width="300" height="646" style="display:block;overflow:visible" viewBox="0 0 260 560">
+  <g id="c04-padala-ny-all">
+    <path d="M100 400 h24 l-2 112 h-22 z M136 400 h24 l2 112 h-22 z" fill="#C98552"/>
+    <path d="M86 508 h40 q6 16 -6 20 h-38 q-8 -10 4 -20z M134 508 h40 q10 10 2 20 h-38 q-12 -4 -4 -20z" fill="#6B3516" stroke="#4A2511" stroke-width="4"/>
+    <g id="c04-padala-ny-body">
+      <path d="M72 330 h116 l18 90 q-76 16 -152 0 z" fill="#6B3516" stroke="#4A2511" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M78 214 q52 -26 104 0 l8 124 q-60 12 -120 0 z" fill="#E58FA6" stroke="#4A2511" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M112 208 q18 16 36 0" stroke="#4A2511" stroke-width="5" fill="none"/>
+    </g>
+    <g id="c04-padala-ny-armL"><path d="M84 222 q-30 60 -24 120" stroke="#E58FA6" stroke-width="28" fill="none" stroke-linecap="round"/><circle cx="60" cy="346" r="15" fill="#C98552"/></g>
+    <g id="c04-padala-ny-armR"><path d="M176 222 q30 60 24 120" stroke="#E58FA6" stroke-width="28" fill="none" stroke-linecap="round"/><circle cx="200" cy="346" r="15" fill="#C98552"/>
+      <g id="c04-padala-ny-phone" style="opacity:0"><rect x="186" y="318" width="32" height="54" rx="7" fill="#2B170C"/><rect x="190" y="324" width="24" height="40" rx="4" fill="#EE6A12"/></g></g>
+    <g id="c04-padala-ny-head">
+      <rect x="118" y="172" width="24" height="30" fill="#B57746"/>
+      <circle cx="130" cy="40" r="26" fill="#6E6A66" stroke="#4A2511" stroke-width="5"/>
+      <ellipse cx="130" cy="120" rx="60" ry="64" fill="#C98552" stroke="#4A2511" stroke-width="5"/>
+      <path d="M70 118 C 64 64, 110 50, 130 54 C 160 50, 198 70, 190 116 C 178 90, 150 80, 130 84 C 110 80, 82 92, 70 118 Z" fill="#6E6A66"/>
+      <g id="c04-padala-ny-eyes"><circle cx="110" cy="124" r="6.5" fill="#1E0F07"/><circle cx="150" cy="124" r="6.5" fill="#1E0F07"/></g>
+      <ellipse cx="98" cy="142" rx="10" ry="6" fill="#F49A6A" opacity=".6"/><ellipse cx="162" cy="142" rx="10" ry="6" fill="#F49A6A" opacity=".6"/>
+      <g id="c04-padala-ny-mouth-smile"><path d="M116 152 q14 12 28 0" stroke="#4A2511" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+      <g id="c04-padala-ny-mouth-open" style="opacity:0"><ellipse cx="130" cy="156" rx="12" ry="10" fill="#4A2511"/></g>
+    </g>
+  </g>
+</svg></div></div>
+    <div id="c04-padala-thought" style="position:absolute; left:730px; top:120px; opacity:0; transform-origin:10% 100%"><svg width="330" height="300" viewBox="0 0 330 300" style="display:block;overflow:visible"><g fill="#fff" stroke="#4A2511" stroke-width="7"><path d="M60 150 q-50 -10 -40 -60 q10 -50 70 -40 q20 -50 80 -40 q50 -30 100 10 q60 0 50 60 q30 50 -20 80 q-10 50 -70 40 q-40 30 -90 0 q-60 10 -70 -30 q-20 0 -10 -20z"/><circle cx="40" cy="250" r="16"/><circle cx="14" cy="286" r="9"/></g>
+  <text x="165" y="100" text-anchor="middle" font-family="Nunito" font-weight="1000" font-size="34" fill="#C24B06">Tita Mely's</text></svg><div style="position:absolute;left:105px;top:120px"><svg width="110" height="121.00000000000001" viewBox="0 0 100 110" style="display:block;overflow:visible"><circle cx="50" cy="28" r="20" fill="none" stroke="#4A2511" stroke-width="9"/>
+    <g stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="#FFB627"><g transform="rotate(20 50 46)"><circle cx="40" cy="58" r="14"/><path d="M34 68 h11 v30 h-11 z M45 82 h9"/></g><g transform="rotate(-24 50 46)"><circle cx="62" cy="58" r="14"/><path d="M57 68 h11 v30 h-11 z M68 84 h9"/></g></g></svg></div></div>
+    <div id="c04-padala-bubNy" class="ck-bubble ck-tail-d" style="left:120px; top:40px; opacity:0; transform-origin:20% 100%" data-layout-allow-overlap><span data-layout-allow-overlap>Totoy!</span></div>
+    <div id="c04-padala-bubNy2" class="ck-bubble ck-tail-d" style="left:110px; top:40px; opacity:0; transform-origin:20% 100%" data-layout-allow-overlap><span data-layout-allow-overlap>My keys!</span></div>
     <div class="c04-padala-abs" style="top:880px; width:1080px; height:1040px; background:#FFF4E2;"></div>
     <div class="c04-padala-abs" style="top:1436px; width:1080px; height:484px; background:#FBE3C4; border-top:8px solid #4A2511;"></div>
     <div class="c04-padala-abs" style="left:140px; top:420px; width:1080px; height:1920px; transform:scale(.8); transform-origin:0 0;">
-      <div id="c04-padala-sofa" style="position:absolute; left:20px; top:850px; transform-origin:50% 100%"><svg width="800" height="580" viewBox="0 0 800 580" overflow="visible" style="display:block">
+      <div id="c04-padala-sofa" style="position:absolute; left:20px; top:850px; transform-origin:50% 100%"><svg width="800" height="580" viewBox="0 0 800 580" style="display:block;overflow:visible">
   <ellipse cx="400" cy="560" rx="410" ry="22" fill="rgba(74,37,17,.18)"/>
   <path d="M60 520 l-6 40 h46 l6 -40 z M696 520 l6 40 h46 l-6 -40 z" fill="#2B170C"/>
   <rect x="50" y="30" width="700" height="340" rx="80" fill="#8B4A22" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
@@ -52,11 +60,11 @@
   <rect x="60" y="380" width="680" height="150" rx="30" fill="#7A3F1C" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
   <rect x="80" y="315" width="640" height="90" rx="40" fill="#A65F2E" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
   <rect x="8" y="200" width="125" height="330" rx="55" fill="#8B4A22" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-  <rect x="667" y="200" width="125" height="330" rx="55" fill="#8B4A22" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></svg></div><div id="c04-padala-nnw" style="position:absolute; left:300px; top:636px; transform-origin:200px 554px"><svg width="400" height="862" overflow="visible" viewBox="0 0 260 560">
+  <rect x="667" y="200" width="125" height="330" rx="55" fill="#8B4A22" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></svg></div><div id="c04-padala-nnw" style="position:absolute; left:300px; top:636px; transform-origin:200px 554px"><svg width="400" height="862" style="display:block;overflow:visible" viewBox="0 0 260 560">
   <g id="c04-padala-nn-all">
     <g id="c04-padala-nn-legL"><path d="M96 356 h34 l-4 160 h-30 z" fill="#2E3A59"/><path d="M84 510 h46 q6 18 -8 22 h-42 q-10 -10 4 -22z" fill="#FFF1DF" stroke="#4A2511" stroke-width="4"/></g>
     <g id="c04-padala-nn-legR"><path d="M132 356 h34 l4 160 h-30 z" fill="#2E3A59"/><path d="M138 510 h46 q10 12 4 22 h-42 q-14 -4 -8 -22z" fill="#FFF1DF" stroke="#4A2511" stroke-width="4"/></g>
-    <!-- shirt -->
+    
     <path d="M78 214 q52 -26 104 0 l10 150 q-62 14 -124 0 z" fill="#FFB627" stroke="#4A2511" stroke-width="5" stroke-linejoin="round"/>
     <path d="M110 206 q20 18 40 0" stroke="#4A2511" stroke-width="5" fill="none"/>
     <g id="c04-padala-nn-armL"><path d="M84 222 q-30 60 -24 130" stroke="#FFB627" stroke-width="30" fill="none" stroke-linecap="round"/><circle cx="60" cy="356" r="16" fill="#C98552"/></g>
@@ -64,42 +72,42 @@
       <path d="M176 222 q30 60 24 130" stroke="#FFB627" stroke-width="30" fill="none" stroke-linecap="round"/><circle cx="200" cy="356" r="16" fill="#C98552"/>
       <g id="c04-padala-nn-phone" style="opacity:0"><rect x="186" y="318" width="34" height="58" rx="7" fill="#2B170C"/><rect x="190" y="324" width="26" height="44" rx="4" fill="#EE6A12"/></g>
     </g>
-    <!-- head -->
+    
     <g id="c04-padala-nn-head">
       <rect x="118" y="172" width="24" height="30" fill="#B57746"/>
       <ellipse cx="130" cy="120" rx="62" ry="66" fill="#C98552" stroke="#4A2511" stroke-width="5"/>
       <path d="M68 116 C 62 60, 110 42, 140 50 C 170 44, 200 70, 192 112 C 180 92, 150 84, 120 90 C 100 94, 80 100, 68 116 Z" fill="#1E0F07"/>
       <g id="c04-padala-nn-brows"><path d="M98 104 q12 -8 24 -2 M162 104 q-12 -8 -24 -2" stroke="#1E0F07" stroke-width="6" fill="none" stroke-linecap="round"/></g>
-      <circle cx="110" cy="124" r="7" fill="#1E0F07"/><circle cx="150" cy="124" r="7" fill="#1E0F07"/>
+      <g id="c04-padala-nn-eyes"><circle cx="110" cy="124" r="7" fill="#1E0F07"/><circle cx="150" cy="124" r="7" fill="#1E0F07"/></g>
       <g id="c04-padala-nn-mouth-smile"><path d="M114 152 q16 14 32 0" stroke="#4A2511" stroke-width="5" fill="none" stroke-linecap="round"/></g>
       <g id="c04-padala-nn-mouth-open" style="opacity:0"><ellipse cx="130" cy="156" rx="14" ry="11" fill="#4A2511"/></g>
     </g>
   </g>
 </svg></div>
-      <div id="c04-padala-table" style="position:absolute; left:20px; top:1330px; "><svg width="230" height="200" viewBox="0 0 230 200" overflow="visible" style="display:block">
+      <div id="c04-padala-table" style="position:absolute; left:20px; top:1330px; "><svg width="230" height="200" viewBox="0 0 230 200" style="display:block;overflow:visible">
   <path d="M40 60 l-14 130 M190 60 l14 130" stroke="#4A2511" stroke-width="16" stroke-linecap="round"/>
   <rect x="6" y="40" width="218" height="34" rx="14" fill="#C89B62" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M90 40 l-6 -44 h56 l-6 44 z" fill="#FFF4E2" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M138 6 q30 4 0 24" fill="none" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
-      <div id="c04-padala-ring" style="position:absolute; left:640px; top:990px; opacity:0"><svg width="190" height="180" viewBox="0 0 190 180" overflow="visible" style="display:block"><path d="M20 50 q-18 34 0 68 M150 40 q30 36 6 84 M170 14 q48 60 10 136" fill="none" stroke="#EE6A12" stroke-width="10" stroke-linecap="round"/></svg></div>
+      <div id="c04-padala-ring" style="position:absolute; left:640px; top:990px; opacity:0"><svg width="190" height="180" viewBox="0 0 190 180" style="display:block;overflow:visible"><path d="M20 50 q-18 34 0 68 M150 40 q30 36 6 84 M170 14 q48 60 10 136" fill="none" stroke="#EE6A12" stroke-width="10" stroke-linecap="round"/></svg></div>
     </div>
-    <div id="c04-padala-lzw" style="position:absolute; left:745px; top:1115px; "><svg width="340" height="391" overflow="visible" viewBox="0 0 400 460">
+    <div id="c04-padala-lzw" style="position:absolute; left:745px; top:1115px; "><svg width="340" height="391" style="display:block;overflow:visible" viewBox="0 0 400 460">
   <g id="c04-padala-lz-all">
-    <!-- legs -->
+    
     <g id="c04-padala-lz-legs">
       <path d="M120 400 q-10 45 30 52 q34 4 36 -34 z" fill="#8B4A22" stroke="#4A2511" stroke-width="6" stroke-linejoin="round"/>
       <path d="M280 400 q10 45 -30 52 q-34 4 -36 -34 z" fill="#8B4A22" stroke="#4A2511" stroke-width="6" stroke-linejoin="round"/>
     </g>
-    <!-- body -->
+    
     <g id="c04-padala-lz-body">
       <ellipse cx="200" cy="340" rx="118" ry="100" fill="#A65F2E" stroke="#4A2511" stroke-width="7"/>
       <ellipse cx="200" cy="356" rx="70" ry="62" fill="#C98A55"/>
     </g>
-    <!-- left arm (viewer's left), pivot at shoulder 112,300 -->
+    
     <g id="c04-padala-lz-armL">
       <path d="M118 286 C 70 300, 58 360, 92 392 C 110 408, 136 396, 132 376 C 126 346, 140 318, 150 304 Z" fill="#A65F2E" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/>
       <path d="M84 388 l-6 22 M98 396 l-2 22 M112 398 l4 20" stroke="#FFF1DF" stroke-width="7" stroke-linecap="round"/>
     </g>
-    <!-- right arm holding phone, pivot 288,300 -->
+    
     <g id="c04-padala-lz-armR">
       <g id="c04-padala-lz-phone">
         <rect x="282" y="196" width="62" height="104" rx="12" fill="#2B170C" transform="rotate(14 313 248)"/>
@@ -107,13 +115,13 @@
       </g>
       <path d="M282 288 C 318 280, 340 262, 338 236 C 336 214, 312 214, 306 232 C 300 250, 280 262, 252 270 Z" fill="#A65F2E" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/>
     </g>
-    <!-- head, pivot at neck 200,250 -->
+    
     <g id="c04-padala-lz-head">
       <path d="M182 64 q6 -26 24 -30 M206 62 q14 -22 32 -18" stroke="#4A2511" stroke-width="7" fill="none" stroke-linecap="round"/>
       <ellipse cx="200" cy="160" rx="140" ry="118" fill="#A65F2E" stroke="#4A2511" stroke-width="8"/>
-      <!-- cream face mask -->
+      
       <path d="M200 92 C 270 80, 322 120, 318 170 C 314 222, 262 250, 200 250 C 138 250, 86 222, 82 170 C 78 120, 130 80, 200 92 Z" fill="#FBE3C4"/>
-      <!-- eye patches -->
+      
       <path d="M96 150 C 110 124, 160 126, 172 150 C 180 168, 160 180, 134 178 C 110 176, 90 168, 96 150 Z" fill="#6B3516"/>
       <path d="M304 150 C 290 124, 240 126, 228 150 C 220 168, 240 180, 266 178 C 290 176, 310 168, 304 150 Z" fill="#6B3516"/>
       <g id="c04-padala-lz-eyes-shut">
@@ -132,26 +140,30 @@
     </g>
   </g>
 </svg></div>
-    <div id="c04-padala-pad" class="ck-bubble ck-orange ck-tail-d" style="left:720px; top:985px; opacity:0" data-layout-allow-overlap>Padala!</div>
     <div class="c04-padala-abs" style="top:868px; width:1080px; height:24px; background:#4A2511;"></div>
     <div id="c04-padala-map" class="c04-padala-abs" style="width:1080px; height:1920px; opacity:0;">
-      <svg width="1080" height="1920" viewBox="0 0 1080 1920" overflow="visible" style="display:block">
+     <div id="c04-padala-mcam" class="c04-padala-abs" style="width:1080px; height:1920px; transform-origin:480px 900px">
+      <svg width="1080" height="1920" viewBox="0 0 1080 1920" style="display:block;overflow:visible">
     <rect width="1080" height="1920" fill="#FBE3C4"/>
-    <rect x="330" y="610" width="200" height="220" rx="24" fill="#FFE1BE" stroke="#4A2511" stroke-width="6"/><rect x="670" y="600" width="340" height="220" rx="24" fill="#9BCB6B" stroke="#4A2511" stroke-width="6"/><rect x="40" y="980" width="150" height="190" rx="24" fill="#9BCB6B" stroke="#4A2511" stroke-width="6"/><rect x="330" y="980" width="200" height="190" rx="24" fill="#FFE1BE" stroke="#4A2511" stroke-width="6"/><rect x="670" y="970" width="150" height="150" rx="24" fill="#FFE1BE" stroke="#4A2511" stroke-width="6"/><rect x="860" y="980" width="180" height="190" rx="24" fill="#FFF4E2" stroke="#4A2511" stroke-width="6"/><rect x="330" y="1320" width="200" height="230" rx="24" fill="#9BCB6B" stroke="#4A2511" stroke-width="6"/><rect x="670" y="1320" width="340" height="230" rx="24" fill="#FFE1BE" stroke="#4A2511" stroke-width="6"/><rect x="40" y="1320" width="150" height="230" rx="24" fill="#FFE1BE" stroke="#4A2511" stroke-width="6"/>
+    <rect x="330" y="610" width="200" height="220" rx="24" fill="#FFE1BE" stroke="#4A2511" stroke-width="6"/><rect x="670" y="600" width="340" height="220" rx="24" fill="#9BCB6B" stroke="#4A2511" stroke-width="6"/><rect x="40" y="980" width="150" height="190" rx="24" fill="#9BCB6B" stroke="#4A2511" stroke-width="6"/><rect x="330" y="980" width="200" height="190" rx="24" fill="#FFE1BE" stroke="#4A2511" stroke-width="6"/><rect x="670" y="970" width="150" height="150" rx="24" fill="#FFE1BE" stroke="#4A2511" stroke-width="6"/><rect x="330" y="1320" width="200" height="230" rx="24" fill="#9BCB6B" stroke="#4A2511" stroke-width="6"/><rect x="670" y="1320" width="340" height="230" rx="24" fill="#FFE1BE" stroke="#4A2511" stroke-width="6"/><rect x="40" y="1320" width="150" height="230" rx="24" fill="#FFE1BE" stroke="#4A2511" stroke-width="6"/>
     <path d="M1100 700 C 880 760, 900 1010, 760 1120 S 500 1300, 420 1500 S 200 1760, -30 1780" fill="none" stroke="#8CC8E4" stroke-width="96" stroke-linecap="round"/>
     <path d="M-20 900 H1100 M-20 1240 H1100 M-20 530 H1100 M260 500 V1940 M600 -20 V1940" fill="none" stroke="#4A2511" stroke-width="76"/><path d="M-20 900 H1100 M-20 1240 H1100 M-20 530 H1100 M260 500 V1940 M600 -20 V1940" fill="none" stroke="#8A7F78" stroke-width="62"/>
     <path d="M-20 900 H1100 M-20 1240 H1100 M-20 530 H1100 M260 500 V1940 M600 -20 V1940" fill="none" stroke="#FFF4E2" stroke-width="6" stroke-dasharray="26 30"/>
     <circle cx="740" cy="660" r="34" fill="#9BCB6B" stroke="#4A2511" stroke-width="6"/><circle cx="840" cy="740" r="34" fill="#9BCB6B" stroke="#4A2511" stroke-width="6"/><circle cx="940" cy="670" r="34" fill="#9BCB6B" stroke="#4A2511" stroke-width="6"/><circle cx="115" cy="1040" r="34" fill="#9BCB6B" stroke="#4A2511" stroke-width="6"/><circle cx="120" cy="1120" r="34" fill="#9BCB6B" stroke="#4A2511" stroke-width="6"/><circle cx="430" cy="1430" r="34" fill="#9BCB6B" stroke="#4A2511" stroke-width="6"/>
-    <g transform="translate(70 660)"><rect x="0" y="50" width="160" height="110" rx="10" fill="#FFF4E2" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-18 62 L80 -14 L178 62 z" fill="#EE6A12" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="60" y="90" width="44" height="70" rx="8" fill="#8B4A22" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(820 1090)"><rect x="0" y="50" width="160" height="110" rx="10" fill="#FFF4E2" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-18 62 L80 -14 L178 62 z" fill="#C24B06" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="60" y="90" width="44" height="70" rx="8" fill="#8B4A22" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg>
-      <div id="c04-padala-dot0" style="position:absolute; left:247px; top:767px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot1" style="position:absolute; left:247px; top:807px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot2" style="position:absolute; left:247px; top:847px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot3" style="position:absolute; left:247px; top:887px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot4" style="position:absolute; left:285px; top:887px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot5" style="position:absolute; left:323px; top:887px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot6" style="position:absolute; left:360px; top:887px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot7" style="position:absolute; left:398px; top:887px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot8" style="position:absolute; left:436px; top:887px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot9" style="position:absolute; left:474px; top:887px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot10" style="position:absolute; left:511px; top:887px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot11" style="position:absolute; left:549px; top:887px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot12" style="position:absolute; left:587px; top:887px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot13" style="position:absolute; left:587px; top:925px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot14" style="position:absolute; left:587px; top:963px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot15" style="position:absolute; left:587px; top:1000px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot16" style="position:absolute; left:587px; top:1038px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot17" style="position:absolute; left:587px; top:1076px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot18" style="position:absolute; left:587px; top:1114px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot19" style="position:absolute; left:587px; top:1151px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot20" style="position:absolute; left:587px; top:1189px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot21" style="position:absolute; left:587px; top:1227px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot22" style="position:absolute; left:630px; top:1227px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot23" style="position:absolute; left:674px; top:1227px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot24" style="position:absolute; left:717px; top:1227px; width:26px; height:26px; border-radius:13px; background:#6D28D9; border:4px solid #fff; box-sizing:border-box; opacity:0"></div>
-      <div class="ck-chip" style="left:40px; top:830px;" data-layout-allow-overlap>Tita Mely's</div>
-      <div class="ck-chip" style="left:720px; top:1262px;" data-layout-allow-overlap>Totoy's house</div>
-      <div id="c04-padala-pbox" style="position:absolute; left:300px; top:640px; "><svg width="170" height="150" viewBox="0 0 170 150" overflow="visible" style="display:block"><rect x="10" y="40" width="150" height="104" rx="14" fill="#C89B62" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 74 h150" stroke="#4A2511" stroke-width="6"/></svg></div>
-      <div id="c04-padala-pkeys" style="position:absolute; left:335px; top:660px; "><svg width="100" height="100" viewBox="0 0 100 110" overflow="visible" style="display:block"><circle cx="50" cy="28" r="20" fill="none" stroke="#4A2511" stroke-width="9"/>
+    <g transform="translate(70 660)"><rect x="0" y="50" width="160" height="110" rx="10" fill="#FFF4E2" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-18 62 L80 -14 L178 62 z" fill="#EE6A12" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="60" y="90" width="44" height="70" rx="8" fill="#8B4A22" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(860 1090)"><rect x="0" y="50" width="160" height="110" rx="10" fill="#FFF4E2" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-18 62 L80 -14 L178 62 z" fill="#C24B06" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="60" y="90" width="44" height="70" rx="8" fill="#8B4A22" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg>
+      <div id="c04-padala-dot0" style="position:absolute; left:247px; top:585px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot1" style="position:absolute; left:247px; top:623px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot2" style="position:absolute; left:247px; top:660px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot3" style="position:absolute; left:247px; top:698px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot4" style="position:absolute; left:247px; top:736px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot5" style="position:absolute; left:247px; top:774px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot6" style="position:absolute; left:247px; top:811px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot7" style="position:absolute; left:247px; top:849px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot8" style="position:absolute; left:247px; top:887px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot9" style="position:absolute; left:285px; top:887px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot10" style="position:absolute; left:323px; top:887px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot11" style="position:absolute; left:360px; top:887px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot12" style="position:absolute; left:398px; top:887px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot13" style="position:absolute; left:436px; top:887px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot14" style="position:absolute; left:474px; top:887px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot15" style="position:absolute; left:511px; top:887px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot16" style="position:absolute; left:549px; top:887px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot17" style="position:absolute; left:587px; top:887px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot18" style="position:absolute; left:587px; top:925px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot19" style="position:absolute; left:587px; top:963px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot20" style="position:absolute; left:587px; top:1000px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot21" style="position:absolute; left:587px; top:1038px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot22" style="position:absolute; left:587px; top:1076px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot23" style="position:absolute; left:587px; top:1114px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot24" style="position:absolute; left:587px; top:1151px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot25" style="position:absolute; left:587px; top:1189px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot26" style="position:absolute; left:587px; top:1227px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot27" style="position:absolute; left:620px; top:1227px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot28" style="position:absolute; left:654px; top:1227px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div><div id="c04-padala-dot29" style="position:absolute; left:687px; top:1227px; width:26px; height:26px; border-radius:13px; background:#EE6A12; border:4px solid #fff; box-sizing:border-box; opacity:0"></div>
+      <div class="ck-chip" style="left:40px; top:830px;" data-layout-allow-overlap><span data-layout-allow-overlap>Tita Mely's</span></div>
+      <div class="ck-chip" style="left:800px; top:1262px;" data-layout-allow-overlap><span data-layout-allow-overlap>Home</span></div>
+      <div id="c04-padala-r1" style="position:absolute; left:220px; top:520px; opacity:0"><svg width="80" height="80" viewBox="0 0 80 80" style="display:block;overflow:visible"><circle cx="40" cy="40" r="34" fill="#EE6A12" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 44 C 16 14, 64 14, 62 44 q-22 -8 -44 0z" fill="#FFF4E2" stroke="#4A2511" stroke-width="5"/></svg></div><div id="c04-padala-r2" style="position:absolute; left:820px; top:860px; opacity:0"><svg width="80" height="80" viewBox="0 0 80 80" style="display:block;overflow:visible"><circle cx="40" cy="40" r="34" fill="#EE6A12" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 44 C 16 14, 64 14, 62 44 q-22 -8 -44 0z" fill="#FFF4E2" stroke="#4A2511" stroke-width="5"/></svg></div><div id="c04-padala-r3" style="position:absolute; left:560px; top:1520px; opacity:0"><svg width="80" height="80" viewBox="0 0 80 80" style="display:block;overflow:visible"><circle cx="40" cy="40" r="34" fill="#EE6A12" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 44 C 16 14, 64 14, 62 44 q-22 -8 -44 0z" fill="#FFF4E2" stroke="#4A2511" stroke-width="5"/></svg></div>
+      <div id="c04-padala-r1ring" style="position:absolute;left:190px;top:490px;width:140px;height:140px;border-radius:50%;border:12px solid #EE6A12;box-sizing:border-box;opacity:0"></div>
+      <div id="c04-padala-near" class="ck-chip ck-ok" style="left:330px; top:440px; opacity:0; transform-origin:0 50%" data-layout-allow-overlap><span data-layout-allow-overlap>2 min away</span></div>
+      <div id="c04-padala-pbox" style="position:absolute; left:300px; top:640px; "><svg width="170" height="150" viewBox="0 0 170 150" style="display:block;overflow:visible"><rect x="10" y="40" width="150" height="104" rx="14" fill="#C89B62" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 74 h150" stroke="#4A2511" stroke-width="6"/></svg></div>
+      <div id="c04-padala-pkeys" style="position:absolute; left:335px; top:660px; opacity:0"><svg width="100" height="110.00000000000001" viewBox="0 0 100 110" style="display:block;overflow:visible"><circle cx="50" cy="28" r="20" fill="none" stroke="#4A2511" stroke-width="9"/>
     <g stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="#FFB627"><g transform="rotate(20 50 46)"><circle cx="40" cy="58" r="14"/><path d="M34 68 h11 v30 h-11 z M45 82 h9"/></g><g transform="rotate(-24 50 46)"><circle cx="62" cy="58" r="14"/><path d="M57 68 h11 v30 h-11 z M68 84 h9"/></g></g></svg></div>
-      <div id="c04-padala-plid" style="position:absolute; left:300px; top:655px; opacity:0"><svg width="170" height="60" viewBox="0 0 170 60" overflow="visible" style="display:block"><rect x="4" y="10" width="162" height="40" rx="10" fill="#C89B62" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M85 12 v36" stroke="#EE6A12" stroke-width="30"/></svg></div>
-      <div id="c04-padala-bike" style="position:absolute; left:150px; top:555px; opacity:0"><svg width="250" height="221" viewBox="0 0 340 300" overflow="visible" style="display:block">
+      <div id="c04-padala-plid" style="position:absolute; left:300px; top:655px; opacity:0"><svg width="170" height="60" viewBox="0 0 170 60" style="display:block;overflow:visible"><rect x="4" y="10" width="162" height="40" rx="10" fill="#C89B62" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M85 12 v36" stroke="#EE6A12" stroke-width="30"/></svg></div>
+      <div id="c04-padala-bike" style="position:absolute; left:150px; top:555px; opacity:0"><div id="c04-padala-bike-in"><svg width="250" height="221" viewBox="0 0 340 300" style="display:block;overflow:visible">
   <ellipse cx="170" cy="292" rx="165" ry="10" fill="rgba(74,37,17,.18)"/>
+  <g id="c04-padala-bk-body">
   <rect x="14" y="120" width="96" height="86" rx="14" fill="#C89B62" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M62 122 v82" stroke="#EE6A12" stroke-width="16"/>
   <path d="M40 232 q10 -40 60 -36 h90 l30 30 h40 l8 -40 h24 l-10 62 h-200 z" fill="#C24B06" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M262 236 l-22 -116 M224 122 h40" stroke="#4A2511" stroke-width="12" stroke-linecap="round" fill="none"/>
@@ -160,124 +172,276 @@
   <circle cx="178" cy="68" r="36" fill="#A86A3E" stroke="#4A2511" stroke-width="5"/>
   <path d="M138 66 C 134 4, 222 4, 216 62 q-38 -14 -78 4 z" fill="#8B4A22" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
   <circle cx="196" cy="72" r="5" fill="#1E0F07"/><path d="M186 88 q10 8 20 0" stroke="#4A2511" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <path d="M176 126 q36 30 66 0" stroke="#EE6A12" stroke-width="24" fill="none" stroke-linecap="round"/><circle cx="244" cy="124" r="13" fill="#A86A3E"/>
-  <g id="c04-padala-wh1"><circle cx="70" cy="240" r="48" fill="#2B170C"/><circle cx="70" cy="240" r="20" fill="#E8D9C4"/><path d="M70 200 v80 M30 240 h80" stroke="#2B170C" stroke-width="6"/></g><g id="c04-padala-wh2"><circle cx="270" cy="240" r="48" fill="#2B170C"/><circle cx="270" cy="240" r="20" fill="#E8D9C4"/><path d="M270 200 v80 M230 240 h80" stroke="#2B170C" stroke-width="6"/></g></svg></div>
-      <div id="c04-padala-drop" style="position:absolute; left:852px; top:1178px; opacity:0"><svg width="100" height="90" viewBox="0 0 100 90" overflow="visible" style="display:block"><rect x="6" y="14" width="88" height="68" rx="10" fill="#C89B62" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 14 v68" stroke="#EE6A12" stroke-width="18"/></svg></div>
-      <div id="c04-padala-card" class="ck-card" style="left:240px; top:1362px; width:600px; box-sizing:border-box; text-align:center; border-color:#6D28D9; opacity:0" data-layout-allow-overlap><span class="ck-eyebrow" style="color:#6D28D9" data-layout-allow-overlap>Hand-over code</span><b data-layout-allow-overlap style="display:block; font-size:120px; line-height:1.05; letter-spacing:.08em">4 8 2 7</b></div>
-      <div id="c04-padala-ava" style="position:absolute; left:110px; top:340px; opacity:0"><svg width="170" height="170" viewBox="0 0 170 170" overflow="visible" style="display:block"><circle cx="85" cy="85" r="80" fill="#FBE3C4" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-30.5 -7) scale(0.89)">
-    <circle cx="130" cy="42" r="30" fill="#6B5A52" stroke="#4A2511" stroke-width="5"/>
-    <ellipse cx="130" cy="120" rx="62" ry="66" fill="#C98552" stroke="#4A2511" stroke-width="5"/>
-    <path d="M68 118 C 60 56, 104 46, 130 50 C 170 44, 200 70, 192 118 C 176 86, 150 78, 130 80 C 104 80, 80 92, 68 118 Z" fill="#6B5A52"/>
-    <path d="M96 100 q14 -12 28 -8 M164 100 q-14 -12 -28 -8" stroke="#1E0F07" stroke-width="6" fill="none" stroke-linecap="round"/>
-    <circle cx="110" cy="122" r="7" fill="#1E0F07"/><circle cx="150" cy="122" r="7" fill="#1E0F07"/>
-    <ellipse cx="96" cy="144" rx="11" ry="7" fill="#E58FA6"/><ellipse cx="164" cy="144" rx="11" ry="7" fill="#E58FA6"/><path d="M112 152 q18 22 36 0 z" fill="#4A2511"/></g></svg></div>
-      <div id="c04-padala-wow" class="ck-bubble ck-tail-l" style="left:320px; top:370px; opacity:0" data-layout-allow-overlap>Wow, fast!</div>
+  <path d="M176 126 q36 30 66 0" stroke="#EE6A12" stroke-width="24" fill="none" stroke-linecap="round"/><circle cx="244" cy="124" r="13" fill="#A86A3E"/></g>
+  <g id="c04-padala-bw1"><circle cx="70" cy="240" r="48" fill="#2B170C"/><circle cx="70" cy="240" r="20" fill="#E8D9C4"/><path d="M70 200 v80 M30 240 h80" stroke="#2B170C" stroke-width="6"/></g><g id="c04-padala-bw2"><circle cx="270" cy="240" r="48" fill="#2B170C"/><circle cx="270" cy="240" r="20" fill="#E8D9C4"/><path d="M270 200 v80 M230 240 h80" stroke="#2B170C" stroke-width="6"/></g></svg></div></div>
+      <div id="c04-padala-mnanay" style="position:absolute; left:800px; top:940px; "><div id="c04-padala-mnanay-b" style="transform-origin:50% 100%"><svg width="150" height="323" style="display:block;overflow:visible" viewBox="0 0 260 560">
+  <g id="c04-padala-ny2-all">
+    <path d="M100 400 h24 l-2 112 h-22 z M136 400 h24 l2 112 h-22 z" fill="#C98552"/>
+    <path d="M86 508 h40 q6 16 -6 20 h-38 q-8 -10 4 -20z M134 508 h40 q10 10 2 20 h-38 q-12 -4 -4 -20z" fill="#6B3516" stroke="#4A2511" stroke-width="4"/>
+    <g id="c04-padala-ny2-body">
+      <path d="M72 330 h116 l18 90 q-76 16 -152 0 z" fill="#6B3516" stroke="#4A2511" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M78 214 q52 -26 104 0 l8 124 q-60 12 -120 0 z" fill="#E58FA6" stroke="#4A2511" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M112 208 q18 16 36 0" stroke="#4A2511" stroke-width="5" fill="none"/>
+    </g>
+    <g id="c04-padala-ny2-armL"><path d="M84 222 q-30 60 -24 120" stroke="#E58FA6" stroke-width="28" fill="none" stroke-linecap="round"/><circle cx="60" cy="346" r="15" fill="#C98552"/></g>
+    <g id="c04-padala-ny2-armR"><path d="M176 222 q30 60 24 120" stroke="#E58FA6" stroke-width="28" fill="none" stroke-linecap="round"/><circle cx="200" cy="346" r="15" fill="#C98552"/>
+      <g id="c04-padala-ny2-phone" style="opacity:0"><rect x="186" y="318" width="32" height="54" rx="7" fill="#2B170C"/><rect x="190" y="324" width="24" height="40" rx="4" fill="#EE6A12"/></g></g>
+    <g id="c04-padala-ny2-head">
+      <rect x="118" y="172" width="24" height="30" fill="#B57746"/>
+      <circle cx="130" cy="40" r="26" fill="#6E6A66" stroke="#4A2511" stroke-width="5"/>
+      <ellipse cx="130" cy="120" rx="60" ry="64" fill="#C98552" stroke="#4A2511" stroke-width="5"/>
+      <path d="M70 118 C 64 64, 110 50, 130 54 C 160 50, 198 70, 190 116 C 178 90, 150 80, 130 84 C 110 80, 82 92, 70 118 Z" fill="#6E6A66"/>
+      <g id="c04-padala-ny2-eyes"><circle cx="110" cy="124" r="6.5" fill="#1E0F07"/><circle cx="150" cy="124" r="6.5" fill="#1E0F07"/></g>
+      <ellipse cx="98" cy="142" rx="10" ry="6" fill="#F49A6A" opacity=".6"/><ellipse cx="162" cy="142" rx="10" ry="6" fill="#F49A6A" opacity=".6"/>
+      <g id="c04-padala-ny2-mouth-smile"><path d="M116 152 q14 12 28 0" stroke="#4A2511" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+      <g id="c04-padala-ny2-mouth-open" style="opacity:0"><ellipse cx="130" cy="156" rx="12" ry="10" fill="#4A2511"/></g>
+    </g>
+  </g>
+</svg></div></div>
+      <div id="c04-padala-mkeys" style="position:absolute; left:760px; top:930px; opacity:0; transform-origin:50% 100%"><svg width="80" height="88" viewBox="0 0 100 110" style="display:block;overflow:visible"><circle cx="50" cy="28" r="20" fill="none" stroke="#4A2511" stroke-width="9"/>
+    <g stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="#FFB627"><g transform="rotate(20 50 46)"><circle cx="40" cy="58" r="14"/><path d="M34 68 h11 v30 h-11 z M45 82 h9"/></g><g transform="rotate(-24 50 46)"><circle cx="62" cy="58" r="14"/><path d="M57 68 h11 v30 h-11 z M68 84 h9"/></g></g></svg></div>
+      <div id="c04-padala-card" class="ck-card" style="left:190px; top:1330px; width:600px; box-sizing:border-box; text-align:center; opacity:0" data-layout-allow-overlap><span class="ck-eyebrow" data-layout-allow-overlap>Hand-over code</span><b data-layout-allow-overlap style="display:block; font-size:120px; line-height:1.05; letter-spacing:.08em">4 8 2 7</b></div>
+      <div id="c04-padala-wow" class="ck-bubble ck-tail-d" style="left:640px; top:760px; opacity:0; transform-origin:20% 100%" data-layout-allow-overlap><span data-layout-allow-overlap>Saved!</span></div>
+     </div>
     </div>
     <div id="c04-padala-title" class="ck-title" style="left:0; width:1080px; text-align:center; top:805px; opacity:0" data-layout-allow-overlap>PADALA</div>
-    <div id="c04-padala-cap0" class="c04-padala-cap" style="opacity:0"><span data-layout-allow-overlap>Mom left her keys across town?</span></div>
-    <div id="c04-padala-cap1" class="c04-padala-cap" style="opacity:0"><span data-layout-allow-overlap>Just Padala them!</span></div>
-    <div id="c04-padala-cap2" class="c04-padala-cap" style="opacity:0"><span data-layout-allow-overlap>Send anything, anywhere in the city, fast.</span></div>
+    <div id="c04-padala-clock" class="ck-chip" style="left:44px; top:770px; opacity:0; gap:12px; padding:12px 26px 12px 14px; font-size:38px; transform-origin:0 50%" data-layout-allow-overlap><svg width="50" height="50" viewBox="0 0 50 50" style="flex:none"><circle cx="25" cy="25" r="21" fill="#FFF4E2" stroke="#4A2511" stroke-width="5"/><path d="M25 25 l-8 -6" stroke="#4A2511" stroke-width="5" stroke-linecap="round"/><g id="c04-padala-mh"><path d="M25 25 v-14" stroke="#EE6A12" stroke-width="4" stroke-linecap="round"/></g><circle cx="25" cy="25" r="3.5" fill="#4A2511"/></svg><span data-layout-allow-overlap>3:00 PM</span></div>
+    <div id="c04-padala-cap0" class="c04-padala-cap" style="opacity:0"><span data-layout-allow-overlap>Then Mom calls.</span></div>
+    <div id="c04-padala-cap1" class="c04-padala-cap" style="opacity:0"><span data-layout-allow-overlap>She left her keys at Tita Mely's, across town!</span></div>
+    <div id="c04-padala-cap2" class="c04-padala-cap" style="opacity:0"><span data-layout-allow-overlap>Just Padala them.</span></div>
+    <div id="c04-padala-cap3" class="c04-padala-cap" style="opacity:0"><span data-layout-allow-overlap>The nearest free rider picks them up,</span></div>
+    <div id="c04-padala-cap4" class="c04-padala-cap" style="opacity:0"><span data-layout-allow-overlap>and Mom has them in minutes.</span></div>
   </div>
 </div>
 <script>
 (function () {
-  var P = 'c04-padala-', D = 7.5;
+  var P = 'c04-padala-', D = 10.32;
   var $ = function (id) { return '#' + P + id; };
   var tl = gsap.timeline({ paused: true });
-  var seen = {};
-  // fromTo that only pre-renders the first tween of each target/property
+  // Character animation helpers for the LazeePH cartoon. PASTE this block into your scene's <script>, above the
+  // timeline. Everything is deterministic (no random, no clock): it only adds tweens/sets to YOUR paused timeline.
+  // SVG parts: GSAP needs the pivot as svgOrigin "x y" in the SVG's own viewBox units (see characters.html comments).
+  const A = {
+    // Lip flap. `windows` = the line's `mouth` list from voice-schedule.json (scene-local seconds): the mouth only
+    // moves while there is sound. open/shut = the two mouth groups. Optional `head` gets a small talking bob.
+    talk(tl, open, shut, windows, head, headOrigin) {
+      for (const [a, b] of windows) {
+        let t = a, on = true, k = 0
+        while (t < b - 0.04) {
+          tl.set(open, { opacity: on ? 1 : 0 }, t); tl.set(shut, { opacity: on ? 0 : 1 }, t)
+          t += on ? 0.10 + (k % 3) * 0.02 : 0.07 + (k % 2) * 0.02; on = !on; k++
+        }
+        tl.set(open, { opacity: 0 }, b); tl.set(shut, { opacity: 1 }, b)
+        if (head) tl.fromTo(head, { rotation: 0 }, { rotation: 3, svgOrigin: headOrigin, duration: Math.max(0.2, (b - a) / 2), ease: 'sine.inOut', yoyo: true, repeat: 1 }, a)
+      }
+    },
+    // Blink: squash the eye group flat and back. times = scene-local seconds (every 2.5-4s, not while a big move).
+    blink(tl, eyes, origin, times) {
+      for (const t of times) {
+        tl.fromTo(eyes, { scaleY: 1 }, { scaleY: 0.1, svgOrigin: origin, duration: 0.06, ease: 'power1.in' }, t)
+        tl.fromTo(eyes, { scaleY: 0.1 }, { scaleY: 1, svgOrigin: origin, duration: 0.09, ease: 'power1.out', immediateRender: false }, t + 0.06)
+      }
+    },
+    // Idle breathing for the whole visible time (so nobody is ever frozen). el = the character's body/all group.
+    breathe(tl, el, origin, t0, t1, amt = 0.025, period = 1.6) {
+      const half = period / 2, n = Math.max(1, Math.floor((t1 - t0) / half))
+      tl.fromTo(el, { scaleY: 1 }, { scaleY: 1 + amt, svgOrigin: origin, duration: half, ease: 'sine.inOut', yoyo: true, repeat: n - 1 }, t0)
+    },
+    // Walk / run cycle: legs swing opposite, body bobs. Move the character itself (x) separately with one tween.
+    walk(tl, legL, legR, oL, oR, body, t0, t1, step = 0.26, ang = 20) {
+      const n = Math.max(1, Math.floor((t1 - t0) / step))
+      tl.fromTo(legL, { rotation: -ang }, { rotation: ang, svgOrigin: oL, duration: step, ease: 'sine.inOut', yoyo: true, repeat: n - 1 }, t0)
+      tl.fromTo(legR, { rotation: ang }, { rotation: -ang, svgOrigin: oR, duration: step, ease: 'sine.inOut', yoyo: true, repeat: n - 1 }, t0)
+      if (body) tl.fromTo(body, { y: 0 }, { y: -8, duration: step / 2, ease: 'sine.inOut', yoyo: true, repeat: n * 2 - 1 }, t0)
+      tl.set([legL, legR], { rotation: 0, svgOrigin: oL }, t1)
+    },
+    // Wave / gesture: an arm swings between two angles `times` times.
+    wave(tl, arm, origin, t0, from, to, times = 3, each = 0.18) {
+      tl.fromTo(arm, { rotation: from }, { rotation: to, svgOrigin: origin, duration: each, ease: 'sine.inOut', yoyo: true, repeat: times * 2 - 1 }, t0)
+    },
+    // Wheels: full turns over a time span (linear is fine for wheels). origins = one "x y" per wheel.
+    wheels(tl, wheels, origins, t0, t1, turns) {
+      wheels.forEach((w, i) => tl.fromTo(w, { rotation: 0 }, { rotation: 360 * turns, svgOrigin: origins[i], duration: t1 - t0, ease: 'none' }, t0))
+    },
+    // Engine idle / vehicle bounce while driving.
+    bounce(tl, el, t0, t1, amp = 4, period = 0.16) {
+      const n = Math.max(1, Math.floor((t1 - t0) / period))
+      tl.fromTo(el, { y: 0 }, { y: -amp, duration: period, ease: 'sine.inOut', yoyo: true, repeat: n - 1 }, t0)
+    },
+    // Landing squash (after a jump / pop-in): quick squash then settle.
+    squash(tl, el, origin, t) {
+      tl.fromTo(el, { scaleX: 1, scaleY: 1 }, { scaleX: 1.08, scaleY: 0.9, svgOrigin: origin, duration: 0.08, ease: 'power2.out' }, t)
+      tl.fromTo(el, { scaleX: 1.08, scaleY: 0.9 }, { scaleX: 1, scaleY: 1, svgOrigin: origin, duration: 0.35, ease: 'back.out(3)', immediateRender: false }, t + 0.08)
+    },
+    // Rain / falling loop: a layer of streaks moved down by its own height, repeated (linear OK for rain).
+    loopY(tl, el, dist, t0, t1, period) {
+      const n = Math.max(1, Math.floor((t1 - t0) / period))
+      tl.fromTo(el, { y: 0 }, { y: dist, duration: period, ease: 'none', repeat: n - 1 }, t0)
+    },
+  }
+  
+  // the narrator's words (scene-local seconds) - only used to move a character's mouth when the narrator voices them
+  var WD = [[0.6,0.639],[0.651,0.836],[0.847,1.357],[1.739,1.866],[1.866,2.028],[2.028,2.109],[2.121,2.526],[2.537,2.722],[2.734,3.023],[3.023,3.533],[3.695,4.1],[4.1,4.447],[4.829,4.956],[4.968,5.361],[5.361,5.57],[5.952,6.021],[6.021,6.38],[6.38,6.565],[6.565,6.82],[6.831,7.04],[7.051,7.178],[7.178,7.352],[7.815,7.919],[7.919,8.22],[8.232,8.475],[8.475,8.59],[8.602,8.66],[8.66,9.123]];
+  function sel(id) { return id.charAt(0) === '#' ? id : $(id); }
+  // fromTo that never pre-renders (rest poses come from S(..., 0)); any from-only key is held in the TO vars too
   function F(id, from, to, at) {
-    var again = Object.keys(from).some(function (k) { return seen[id + k]; });
-    Object.keys(from).forEach(function (k) { seen[id + k] = 1; });
-    if (again) to.immediateRender = false;
-    tl.fromTo($(id), from, to, at);
+    var v = Object.assign({ immediateRender: false }, to);
+    Object.keys(from).forEach(function (k) { if (!(k in v)) v[k] = from[k]; });
+    tl.fromTo(sel(id), from, v, at);
   }
-  function pop(id, at, off) {
-    F(id, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.7)' }, at);
-    if (off) F(id, { opacity: 1 }, { opacity: 0, duration: 0.15 }, off);
+  function S(id, props, at) { tl.set(sel(id), props, at); }
+  function pop(id, at, off, dur) {
+    F(id, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: dur || 0.3, ease: 'back.out(1.8)' }, at);
+    if (off) F(id, { opacity: 1, scale: 1 }, { opacity: 0, scale: 0.7, duration: 0.15, ease: 'power2.in' }, off);
   }
-  function talk(closed, open, a, b) {
-    for (var t = a; t < b - 0.12; t += 0.24) {
-      tl.set($(open), { opacity: 1 }, t); tl.set($(closed), { opacity: 0 }, t);
-      tl.set($(open), { opacity: 0 }, t + 0.12); tl.set($(closed), { opacity: 1 }, t + 0.12);
-    }
+  function fade(id, a, b, at, dur) { F(id, { opacity: a }, { opacity: b, duration: dur || 0.2, ease: 'power1.inOut' }, at); }
+  function rot(id, origin, a, b, at, dur, ease) { F(id, { rotation: a }, { rotation: b, svgOrigin: origin, duration: dur || 0.3, ease: ease || 'back.out(1.7)' }, at); }
+  // swing between a and b n half-swings (n even ends on a)
+  function osc(id, prop, a, b, at, half, n, origin, ease) {
+    var f = {}, t = { duration: half, ease: ease || 'sine.inOut', yoyo: true, repeat: n - 1 };
+    f[prop] = a; t[prop] = b; if (origin) t.svgOrigin = origin;
+    F(id, f, t, at);
   }
-  function loop(id, from, to, half, at) {
-    var o = Object.assign({ duration: half, ease: 'sine.inOut', yoyo: true, repeat: Math.max(1, Math.floor((D - at) / half) - 1) }, to);
-    tl.fromTo($(id), from, o, at);
+  // mouth moves only while the narrator voices this character's quoted words (a..b), + a small head bob on y
+  function talkW(inst, a, b, bob) {
+    var w = WD.filter(function (x) { return x[0] >= a - 0.01 && x[0] < b; });
+    A.talk(tl, $(inst + '-mouth-open'), $(inst + '-mouth-smile'), w, null);
+    w.forEach(function (x) { F(inst + '-head', { y: 0 }, { y: -(bob || 6), duration: Math.max(0.07, (x[1] - x[0]) / 2), ease: 'sine.inOut', yoyo: true, repeat: 1 }, x[0]); });
   }
-  function breatheTotoy() { gsap.set($('nn-all'), { svgOrigin: '130 532' }); loop('nn-all', { scaleY: 1 }, { scaleY: 1.02 }, 0.8, 0); }
-  function breatheLazee() { gsap.set($('lz-body'), { svgOrigin: '200 440' }); loop('lz-body', { scaleY: 1 }, { scaleY: 1.02 }, 0.8, 0.1); }
-  function sit() {
-    gsap.set($('nn-legL'), { svgOrigin: '113 358', scaleY: 0.66, rotation: 9 });
-    gsap.set($('nn-legR'), { svgOrigin: '149 358', scaleY: 0.66, rotation: -9 });
-    gsap.set($('nn-armL'), { svgOrigin: '84 222' }); gsap.set($('nn-armR'), { svgOrigin: '176 222' }); gsap.set($('nn-head'), { svgOrigin: '130 190' });
-  }
-  function lazeeSet() { gsap.set($('lz-head'), { svgOrigin: '200 250' }); gsap.set($('lz-armL'), { svgOrigin: '112 300' }); }
+  // a held expression: mouth open (gasp / laugh / grin) from a to b
+  function mouth(inst, a, b) { S(inst + '-mouth-open', { opacity: 1 }, a); S(inst + '-mouth-smile', { opacity: 0 }, a); S(inst + '-mouth-open', { opacity: 0 }, b); S(inst + '-mouth-smile', { opacity: 1 }, b); }
+  function blink(id, origin, times) { A.blink(tl, $(id), origin, times); }
+  // Lazee's lazy nod (his eyes are shut by default)
+  function nod(inst, at, base, ang, dur) { F(inst + '-head', { rotation: base }, { rotation: base + ang, svgOrigin: '200 250', duration: dur || 0.6, ease: 'sine.inOut', yoyo: true, repeat: 1 }, at); }
+  // landing squash on an HTML wrapper (origin from its CSS transform-origin)
+  function squash(id, at, k) { k = k || 1; F(id, { scaleX: 1, scaleY: 1 }, { scaleX: 1 + 0.1 * k, scaleY: 1 - 0.12 * k, duration: 0.08, ease: 'power2.out' }, at); F(id, { scaleX: 1 + 0.1 * k, scaleY: 1 - 0.12 * k }, { scaleX: 1, scaleY: 1, duration: 0.35, ease: 'back.out(3)' }, at + 0.08); }
+  function eyesOpen(inst, a, b) { S(inst + '-eyes-shut', { opacity: 0 }, a); S(inst + '-eyes-open', { opacity: 1 }, a); S(inst + '-eyes-shut', { opacity: 1 }, b); S(inst + '-eyes-open', { opacity: 0 }, b); }
 
   // iris in / out (frame.md seams)
-  F('iris', { clipPath: 'circle(0px at 50% 50%)' }, { clipPath: 'circle(1300px at 50% 50%)', duration: 0.55, ease: 'power3.out' }, 0.10);
-  F('iris', { clipPath: 'circle(1300px at 50% 50%)' }, { clipPath: 'circle(0px at 50% 50%)', duration: 0.54, ease: 'power3.in' }, D - 0.62);
+  tl.fromTo($('iris'), { clipPath: 'circle(0px at 50% 50%)' }, { clipPath: 'circle(1300px at 50% 50%)', duration: 0.55, ease: 'power3.out' }, 0.10);
+  tl.fromTo($('iris'), { clipPath: 'circle(1300px at 50% 50%)' }, { clipPath: 'circle(0px at 50% 50%)', duration: 0.54, ease: 'power3.in', immediateRender: false }, D - 0.62);
+  // time-of-day chip: pops in, the minute hand keeps ticking round
+  F('clock', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.8)' }, 0.4);
+  F('mh', { rotation: 0 }, { rotation: 360, svgOrigin: '25 25', duration: D - 0.4, ease: 'none' }, 0.4);
+  F('clock', { opacity: 1 }, { opacity: 0, duration: 0.2, ease: 'power1.in' }, 5.5);
+  // captions = the narration in short phrases, each from its first word to just before the next phrase
+  F('cap0', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.16, ease: 'back.out(2)' }, 0.55);
+  F('cap0', { opacity: 1 }, { opacity: 0, duration: 0.1, ease: 'power1.in' }, 1.58);
+  F('cap1', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.16, ease: 'back.out(2)' }, 1.69);
+  F('cap1', { opacity: 1 }, { opacity: 0, duration: 0.1, ease: 'power1.in' }, 4.67);
+  F('cap2', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.16, ease: 'back.out(2)' }, 4.78);
+  F('cap2', { opacity: 1 }, { opacity: 0, duration: 0.1, ease: 'power1.in' }, 5.79);
+  F('cap3', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.16, ease: 'back.out(2)' }, 5.9);
+  F('cap3', { opacity: 1 }, { opacity: 0, duration: 0.1, ease: 'power1.in' }, 7.66);
+  F('cap4', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.16, ease: 'back.out(2)' }, 7.77);
+  F('cap4', { opacity: 1 }, { opacity: 0, duration: 0.1, ease: 'power1.in' }, 9.57);
 
-  // captions
-  var caps = [0.6,2.4,3.6];
-  caps.forEach(function (t, i) {
-    F('cap' + i, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.18, ease: 'back.out(2)' }, t);
-    if (i < caps.length - 1) tl.set($('cap' + i), { opacity: 0 }, caps[i + 1]);
-    else F('cap' + i, { opacity: 1 }, { opacity: 0, duration: 0.15 }, 7.1);
-  });
 
-  sit(); lazeeSet(); breatheTotoy(); breatheLazee();
-  gsap.set($('wh1'), { svgOrigin: '70 240' }); gsap.set($('wh2'), { svgOrigin: '270 240' });
-  F('n-drops', { y: 0 }, { y: 300, duration: D, ease: 'none' }, 0);
-  gsap.set($('nn-phone'), { opacity: 1 });
-  loop('nanay', { y: 0 }, { y: 7 }, 0.8, 0);
-  // 0.6 keys up, phone ringing
-  F('nkeys', { rotation: -18 }, { rotation: 18, duration: 0.11, yoyo: true, repeat: 17, ease: 'sine.inOut' }, 0.6);
-  F('nkeys', { rotation: -18 }, { rotation: 0, duration: 0.3 }, 2.6);
-  pop('mk', 0.7, 1.9);
-  talk('nmsmile', 'nmopen', 0.7, 1.9);
-  F('nn-armR', { rotation: -62 }, { rotation: -50, duration: 0.05, yoyo: true, repeat: 7 }, 0.6);
-  F('ring', { opacity: 0 }, { opacity: 1, duration: 0.05, yoyo: true, repeat: 7 }, 0.6);
-  F('nn-armR', { rotation: -62 }, { rotation: -147, duration: 0.3, ease: 'back.out(1.5)' }, 1.05);
-  F('nn-head', { rotation: 0 }, { rotation: 7, duration: 0.3 }, 1.1);
-  F('nnw', { y: 0 }, { y: -26, duration: 0.15, yoyo: true, repeat: 1, ease: 'power2.out' }, 1.15);
-  talk('nn-mouth-smile', 'nn-mouth-open', 1.45, 2.2);
-  // 2.4 Padala
-  F('lzw', { x: 360 }, { x: 0, duration: 0.8, ease: 'sine.inOut' }, 1.7);
-  F('lz-armL', { rotation: 0 }, { rotation: 62, duration: 0.45, ease: 'back.out(1.5)' }, 2.3);
-  F('title', { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'power3.in' }, 2.17);
-  F('title', { scaleY: 1 }, { scaleY: 0.82, duration: 0.08, yoyo: true, repeat: 1 }, 2.42);
-  pop('pad', 2.5, 3.4);
-  talk('lz-mouth-smile', 'lz-mouth-open', 2.5, 3.2);
-  // 3.6 town map
-  tl.set($('map'), { opacity: 1 }, 3.2);
-  F('map', { y: 1920 }, { y: 0, duration: 0.4, ease: 'power3.out' }, 3.2);
-  F('title', { y: 0 }, { y: -610, duration: 0.4, ease: 'power3.out' }, 3.25);
-  F('pkeys', { y: -260, rotation: -40, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: 0.25, ease: 'power2.in' }, 3.45);
-  F('pbox', { scaleY: 1 }, { scaleY: 0.85, duration: 0.08, yoyo: true, repeat: 1 }, 3.7);
-  F('pkeys', { opacity: 1 }, { opacity: 0, duration: 0.05 }, 3.78);
-  F('plid', { opacity: 0, y: -60 }, { opacity: 1, y: 0, duration: 0.14, ease: 'power2.in' }, 3.78);
-  tl.set($('pbox'), { opacity: 0 }, 4.0); tl.set($('plid'), { opacity: 0 }, 4.0);
-  F('bike', { opacity: 0 }, { opacity: 1, duration: 0.1 }, 3.9);
-  F('wh1', { rotation: 0 }, { rotation: 1440, duration: 1.6, ease: 'none' }, 4.0);
-  F('wh2', { rotation: 0 }, { rotation: 1440, duration: 1.6, ease: 'none' }, 4.0);
-  var route = [[260,740],[260,900],[600,900],[600,1240],[730,1240]];
+  S('nn-legL', { svgOrigin: '113 358', scaleY: 0.66, rotation: 9 }, 0);
+  S('nn-legR', { svgOrigin: '149 358', scaleY: 0.66, rotation: -9 }, 0);
+  S('nn-armL', { svgOrigin: '84 222', rotation: 0 }, 0); S('nn-armR', { svgOrigin: '176 222', rotation: 0 }, 0);
+  S('nn-head', { svgOrigin: '130 200', rotation: 0 }, 0);
+  S('ny-armR', { svgOrigin: '176 222', rotation: -142 }, 0); S('ny-phone', { opacity: 1 }, 0);
+  S('ny-armL', { svgOrigin: '84 222', rotation: 0 }, 0); S('ny-head', { svgOrigin: '130 200', rotation: 0 }, 0);
+  S('ny2-armL', { svgOrigin: '84 222', rotation: 0 }, 0); S('ny2-head', { svgOrigin: '130 200', rotation: 0 }, 0);
+  S('lz-armL', { svgOrigin: '112 300', rotation: 0 }, 0); S('lz-head', { svgOrigin: '200 250', rotation: 0 }, 0);
+  S('lzw', { x: 380 }, 0);
+  S('bw1', { svgOrigin: '70 240' }, 0); S('bw2', { svgOrigin: '270 240' }, 0);
+
+  // idle life
+  A.breathe(tl, $('ny-all'), '130 528', 0, 6.0, 0.025, 1.3);
+  A.breathe(tl, $('nn-all'), '130 532', 0, 6.0, 0.025, 1.4);
+  A.breathe(tl, $('lz-all'), '200 450', 4.4, 6.0, 0.03, 1.8);
+  A.breathe(tl, $('ny2-all'), '130 528', 5.6, D, 0.025, 1.3);
+  osc('leaves', 'rotation', -3, 3, 0, 0.8, 8, '75 92');
+  blink('ny-eyes', '130 124', [2.5, 5.0]);
+  blink('nn-eyes', '130 124', [1.2, 3.1]);
+  blink('ny2-eyes', '130 124', [7.6, 9.3]);
+
+  // "Then Mom calls." - Totoy's phone rings, he picks up; Nanay waves on the other end
+  F('ring', { opacity: 0 }, { opacity: 1, duration: 0.05, ease: 'none', yoyo: true, repeat: 5 }, 0.15);
+  osc('nn-armR', 'rotation', -56, -44, 0.15, 0.05, 6, '176 222');
+  rot('nn-armR', '176 222', -44, -147, 0.5, 0.3, 'back.out(1.5)');
+  S('nn-phone', { opacity: 1 }, 0.15);
+  F('nnw', { y: 0 }, { y: -26, duration: 0.15, ease: 'power2.out', yoyo: true, repeat: 1 }, 0.5);
+  rot('nn-head', '130 200', 0, 8, 0.55, 0.3);
+  pop('bubNy', 0.7010000000000001, 1.5390000000000001);
+  rot('ny-armL', '84 222', 0, 130, 0.651, 0.25);
+  osc('ny-armL', 'rotation', 130, 155, 0.901, 0.14, 4, '84 222');
+  F('nanay-b', { y: 0 }, { y: -30, duration: 0.14, ease: 'power2.out', yoyo: true, repeat: 1 }, 0.671);
+
+  // "She left her keys at Tita Mely's," - pats her empty pockets, thinks of the keys at Tita Mely's
+  rot('ny-armL', '84 222', 130, -20, 1.489, 0.22, 'power2.inOut');
+  osc('ny-armL', 'rotation', -20, -6, 1.739, 0.08, 6, '84 222');
+  F('ny-head', { rotation: 0 }, { rotation: -10, svgOrigin: '130 200', duration: 0.3, ease: 'power2.out' }, 1.739);
+  pop('bubNy2', 2.021, 2.934);
+  F('nn-brows', { y: 0 }, { y: -9, duration: 0.2, ease: 'back.out(2)' }, 2.121);
+  F('thought', { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(1.7)' }, 2.634);
+  osc('thought', 'y', 0, -10, 2.984, 0.3, 6);
+  // "across town!" - tries the locked door, shakes her head; Totoy facepalms
+  rot('ny-armL', '84 222', -6, -60, 3.3449999999999998, 0.3, 'power2.inOut');
+  osc('knob', 'rotation', -25, 25, 3.645, 0.08, 6, '200 250');
+  osc('ny-armL', 'rotation', -60, -52, 3.645, 0.08, 6, '84 222');
+  osc('ny-head', 'rotation', -10, 10, 4.1, 0.13, 4, '130 200');
+  F('thought', { opacity: 1 }, { opacity: 0, duration: 0.2 }, 4.547);
+  rot('nn-armL', '84 222', 0, -150, 3.5949999999999998, 0.25);
+  osc('nnw', 'x', 0, 4, 3.8449999999999998, 0.06, 8);
+  rot('nn-armL', '84 222', -150, 0, 4.529, 0.3, 'power2.inOut');
+  rot('ny-armL', '84 222', -60, 0, 4.647, 0.3, 'power2.inOut');
+
+  // "Just Padala them." - Lazee slides in and points; PADALA stamps in
+  F('lzw', { x: 380 }, { x: 0, duration: 0.5, ease: 'power2.out' }, 4.428999999999999);
+  rot('lz-armL', '112 300', 0, 62, 4.868, 0.4, 'back.out(1.5)');
+  F('title', { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'power3.in' }, 4.868);
+  F('title', { scaleY: 1 }, { scaleY: 0.82, duration: 0.08, ease: 'power2.out', yoyo: true, repeat: 1 }, 5.118);
+  nod('lz', 5.311, 0, 6, 0.3);
+  rot('nn-head', '130 200', 8, -14, 4.968, 0.3);                      // Totoy looks at Lazee
+  F('nn-brows', { y: -9 }, { y: 0, duration: 0.3 }, 4.968);
+
+  // "The nearest free rider picks them up," - the town map
+  S('map', { opacity: 1 }, 5.552);
+  F('map', { y: 1920 }, { y: 0, duration: 0.4, ease: 'power3.out' }, 5.552);
+  F('title', { y: 0 }, { y: -615, duration: 0.4, ease: 'power3.out' }, 5.602);
+  pop('r1', 5.952); pop('r2', 6.022); pop('r3', 6.092);
+  tl.fromTo($('r1ring'), { scale: 0.5, opacity: 1 }, { scale: 1.6, opacity: 0, duration: 0.4, ease: 'power2.out', repeat: 1, immediateRender: false }, 6.38);
+  F('near', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.8)' }, 6.565);
+  F('r2', { opacity: 1 }, { opacity: 0, duration: 0.3 }, 6.565); F('r3', { opacity: 1 }, { opacity: 0, duration: 0.3 }, 6.565);
+  F('pkeys', { y: -260, rotation: -40, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: 0.25, ease: 'power2.in' }, 6.731000000000001);
+  F('pbox', { scaleY: 1 }, { scaleY: 0.85, duration: 0.08, ease: 'power2.out', yoyo: true, repeat: 1 }, 6.981000000000001);
+  F('pkeys', { opacity: 1 }, { opacity: 0, duration: 0.05 }, 7.061000000000001);
+  F('plid', { opacity: 0, y: -60 }, { opacity: 1, y: 0, duration: 0.14, ease: 'power2.in' }, 7.061000000000001);
+  F('mcam', { scale: 1 }, { scale: 1.07, duration: 3.6, ease: 'sine.inOut' }, 6.0);
+  // the rider zips along the route (wheels + bounce), dotted trail behind
+  var T0 = 7.228, TR = 1.0;
+  S('r1', { opacity: 0 }, T0);
+  F('near', { opacity: 1 }, { opacity: 0, duration: 0.2 }, T0);
+  F('bike', { opacity: 0 }, { opacity: 1, duration: 0.1 }, T0 - 0.05);
+  S('pbox', { opacity: 0 }, T0 + 0.15); S('plid', { opacity: 0 }, T0 + 0.15);
+  A.wheels(tl, [$('bw1'), $('bw2')], ['70 240', '270 240'], T0, T0 + TR, 5);
+  A.bounce(tl, $('bike-in'), T0, T0 + TR, 4, 0.1);
+  var route = [[260,560],[260,900],[600,900],[600,1240],[700,1240]];
   var lens = route.slice(1).map(function (b, i) { return Math.hypot(b[0] - route[i][0], b[1] - route[i][1]); });
-  var total = lens.reduce(function (a, b) { return a + b; }, 0), t = 4.0;
+  var total = lens.reduce(function (a, b) { return a + b; }, 0), t = T0;
   var at = function (q) { return { x: q[0] - 150 - 125, y: q[1] - 555 - 215 }; };
   for (var i = 0; i < lens.length; i++) {
-    var dur = 1.6 * lens[i] / total;
-    var to = at(route[i + 1]); to.duration = dur; to.ease = 'none';
+    var dur = TR * lens[i] / total;
+    var to = at(route[i + 1]); to.duration = dur; to.ease = i === lens.length - 1 ? 'power2.out' : 'none';
     F('bike', at(route[i]), to, t);
     t += dur;
   }
-  var n = 25;
-  for (var j = 0; j < n; j++) tl.set($('dot' + j), { opacity: 1 }, 4.0 + 1.6 * (j + 1) / n);
-  pop('drop', 5.55);
-  pop('card', 5.7);
-  pop('ava', 5.9); pop('wow', 6.0);
-  F('ava', { y: 0 }, { y: -12, duration: 0.14, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 6.2);
+  for (var j = 0; j < 30; j++) S('dot' + j, { opacity: 1 }, T0 + TR * (j + 1) / 30);
+  A.bounce(tl, $('bike-in'), T0 + TR, D, 1.5, 0.09);
+
+  // "and Mom has them in minutes." - Nanay catches the keys, hand-over code, saved
+  F('mkeys', { opacity: 0, x: -80, y: 120, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.35, ease: 'back.out(1.7)' }, 8.181999999999999);
+  rot('ny2-armL', '84 222', 0, 150, 8.232, 0.3);
+  F('card', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(1.8)' }, 8.56);
+  mouth('ny2', 8.525, D);
+  F('mnanay-b', { y: 0 }, { y: -40, duration: 0.16, ease: 'power2.out', yoyo: true, repeat: 1 }, 8.575);
+  F('mkeys', { y: 0 }, { y: -40, duration: 0.16, ease: 'power2.out', yoyo: true, repeat: 1 }, 8.575);
+  pop('wow', 8.66);
+  osc('mkeys', 'rotation', -12, 12, 8.76, 0.12, 6);
+  osc('ny2-head', 'rotation', -6, 6, 8.76, 0.25, 4, '130 200');
 
   window.__timelines = window.__timelines || {};
   window.__timelines['c04-padala'] = tl;

@@ -1,7 +1,9 @@
 package ph.klik.partner;
 
 import android.os.Bundle;
+import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -13,5 +15,15 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WindowColorPlugin.class);       // bar colour behind the app follows light/dark
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        // Back goes to the previous screen in the app. On the first screen it only sends the app
+        // to the background (like Home), so trips and live updates keep running.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                WebView web = getBridge() == null ? null : getBridge().getWebView();
+                if (web != null && web.canGoBack()) web.goBack();
+                else moveTaskToBack(true);
+            }
+        });
     }
 }

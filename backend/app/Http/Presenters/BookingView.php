@@ -25,7 +25,10 @@ class BookingView
             'fare_estimate' => $b->fare_estimate,
             // Sabay: what this passenger saves because the tricycle is shared; fare_to_pay already has it taken off.
             'sabay_discount' => $b->pool_discount,
-            'fare_to_pay' => $b->fare_estimate !== null ? max(0, round($b->fare_estimate - (float) $b->pool_discount)) : null,
+            'fare_to_pay' => $b->fareToPay(),
+            // Extra pickup fee: asked by the driver (waiting for the passenger while pending), then the agreed amount.
+            'pickup_fee' => $b->pickup_fee_asked !== null ? ['asked' => $b->pickup_fee_asked, 'agreed' => $b->pickup_fee,
+                'driver_away_m' => $b->pickup_fee_distance_m] : null,
             'share_ok' => (bool) $b->share_ok,
             'sabay' => (bool) ($b->pool_with_id || ($b->isActive() && Booking::where('pool_with_id', $b->id)->whereIn('status', Booking::ACTIVE)->exists())),
             'stops' => $b->stops ?? [],
@@ -42,6 +45,13 @@ class BookingView
             'cancelled_by' => $b->cancelled_by,
             'cancel_reason' => $b->cancel_reason,
         ];
+    }
+
+    /** Stars this person gave; lists eager load the ratings so this is not a query per row. */
+    private static function ratingBy(Booking $b, int $userId): ?int
+    {
+        $stars = $b->relationLoaded('ratings') ? $b->ratings->firstWhere('rater_id', $userId)?->stars : $b->ratings()->where('rater_id', $userId)->value('stars');
+        return $stars === null ? null : (int) $stars;
     }
 
     private static function sharePhone(Booking $b): bool
@@ -64,7 +74,7 @@ class BookingView
                     'at' => $d->location_at?->toIso8601String(), 'stale' => ! $d->hasFreshLocation(),
                 ] : null,
             ] : null,
-            'my_rating' => $b->status === 'completed' ? $b->ratings()->where('rater_id', $b->passenger_id)->value('stars') : null,
+            'my_rating' => $b->status === 'completed' ? self::ratingBy($b, $b->passenger_id) : null,
             // Warn before confirming: cancelling now counts as a strike (fake-booking protection).
             'cancel_strike' => app(\App\Services\PassengerReliability::class)->cancelWouldStrike($b),
             'strike' => $b->passenger_strike,
@@ -91,7 +101,7 @@ class BookingView
                         'at' => $b->passenger_location_at->toIso8601String(),
                     ] : null,
             ],
-            'my_rating' => $b->status === 'completed' && $b->driver ? $b->ratings()->where('rater_id', $b->driver->user_id)->value('stars') : null,
+            'my_rating' => $b->status === 'completed' && $b->driver ? self::ratingBy($b, $b->driver->user_id) : null,
             // When the driver may report a no-show (after waiting at the pickup); the server re-checks GPS.
             'no_show_after' => $b->status === 'arrived' && $b->arrived_at
                 ? $b->arrived_at->copy()->addMinutes((int) $b->city->setting('rides.reliability.no_show_wait_minutes'))->toIso8601String() : null,

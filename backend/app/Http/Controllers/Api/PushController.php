@@ -33,7 +33,9 @@ class PushController extends Controller
             ['user_id' => $request->user()->id, 'endpoint_hash' => hash('sha256', $d['endpoint'])],
             ['endpoint' => $d['endpoint'], 'p256dh' => $d['keys']['p256dh'], 'auth' => $d['keys']['auth'],
              'user_agent' => mb_substr((string) $request->userAgent(), 0, 255)],
-        );
+        )->touch();
+        // A person has a few browsers at most: keep the newest 5, so one account can't multiply every notification.
+        PushSubscription::where('user_id', $request->user()->id)->orderByDesc('updated_at')->orderByDesc('id')->skip(5)->take(100)->get()->each->delete();
         return response()->noContent();
     }
 

@@ -5,8 +5,21 @@ import App from './App'
 import { findServer, LOCAL_SCAN, serverCandidates } from './lib/api'
 import { startNativeShell } from './lib/native'
 import './index.css'
+import { watchKeyboard } from './lib/keyboard'
 import './lib/theme'   // light/dark classes before the first frame
 
+// A new version went live while this tab was open, so the old page files it asks for are gone: reload once to get
+// the new ones (the flag stops a loop if the server itself is down).
+const UPDATED = 'lazee.reloaded-for-update'
+window.addEventListener('vite:preloadError', (e) => {
+  if (sessionStorage.getItem(UPDATED)) return
+  sessionStorage.setItem(UPDATED, '1')
+  e.preventDefault()
+  window.location.reload()
+})
+setTimeout(() => sessionStorage.removeItem(UPDATED), 15000)
+
+watchKeyboard()
 const root = createRoot(document.getElementById('root')!)
 const start = () => {
   root.render(<StrictMode><App /></StrictMode>)

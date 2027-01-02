@@ -6,7 +6,8 @@ import { privateImage } from '../../lib/api'
 import { useConfig } from '../../lib/config'
 import { ago, peso } from '../../lib/format'
 import type { FoodOrder, MerchantCard } from '../../lib/food'
-import { ErrorNote, Loading, PageHead, Pager, Pill, Stat, Table, apost, useLoad } from './aui'
+import { ErrorNote, Loading, PageHead, Pill, Stat, act, apost, change, swap, useLoad, usePatch, toast } from './aui'
+import DataTable, { type Col } from './DataTable'
 
 const money = (n: number) => `₱${Math.round(n).toLocaleString()}`
 
@@ -53,36 +54,37 @@ export function BusinessOverview() {
 
 type AdminMerchant = MerchantCard & { status: string; phone: string | null; orders_count: number; open_orders: number; owner: { name: string; phone: string } | null }
 
+const merchantCols = (setStatus: (m: AdminMerchant, status: string) => void): Col<AdminMerchant>[] => [
+  { key: 'store', label: 'Store', sort: (m) => m.name, text: (m) => `${m.name} ${m.store_type ?? ''} ${m.category} ${m.address}`,
+    render: (m) => <div className="flex items-center gap-3"><span className="h-8 w-8 shrink-0 rounded-lg" style={{ background: m.brand_color }} /><div><p className="font-semibold text-white">{m.name}</p><p className="text-xs text-console-mute">{m.store_type && m.store_type !== 'food' ? <span className="font-semibold text-console-text">{m.store_type === 'pharmacy' ? 'Pharmacy' : 'Grocery'} · </span> : null}{m.category} · {m.address}</p></div></div> },
+  { key: 'owner', label: 'Owner (Store app login)', sort: (m) => m.owner?.name, text: (m) => m.owner ? `${m.owner.name} ${m.owner.phone}` : '',
+    render: (m) => m.owner ? <><p>{m.owner.name}</p><p className="font-mono text-xs text-console-mute">{m.owner.phone}</p></> : '—' },
+  { key: 'status', label: 'Status', sort: (m) => (m.status === 'active' ? (m.is_open ? 'Open' : 'Closed') : 'Suspended'),
+    render: (m) => m.status === 'active' ? <Pill tone={m.is_open ? 'green' : 'slate'}>{m.is_open ? 'Open' : 'Closed'}</Pill> : <Pill tone="amber">Suspended</Pill> },
+  { key: 'orders', label: 'Orders', sort: (m) => m.orders_count, className: 'tabular-nums',
+    render: (m) => <>{m.orders_count}{m.open_orders > 0 && <span className="ml-2 text-xs text-console-mute">{m.open_orders} open</span>}</> },
+  { key: 'rating', label: 'Rating', sort: (m) => (m.rating_count ? m.rating_avg : null), className: 'tabular-nums',
+    render: (m) => m.rating_count ? `${m.rating_avg.toFixed(1)} (${m.rating_count})` : '—' },
+  { key: 'act', label: '', align: 'right',
+    render: (m) => m.status === 'active'
+      ? <button className="c-btn-ghost" onClick={() => setStatus(m, 'suspended')}>Suspend</button>
+      : <button className="c-btn-ghost" onClick={() => setStatus(m, 'active')}>Reactivate</button> },
+]
+
 export function Merchants() {
-  const { data, error, reload } = useLoad<{ merchants: AdminMerchant[] }>('/admin/merchants')
+  const { data, error, reload, setData } = useLoad<{ merchants: AdminMerchant[] }>('/admin/merchants')
   const [adding, setAdding] = useState(false)
-  const [err, setErr] = useState<string | null>(null)
   const setStatus = async (m: AdminMerchant, status: string) => {
     if (status === 'suspended' && !confirm(`Suspend ${m.name}? It disappears from Kaon and the owner can't take orders.`)) return
-    try { await apost(`/admin/merchants/${m.id}`, { status }, 'PATCH'); reload() } catch (e: any) { setErr(e.message) }
+    void act(() => apost(`/admin/merchants/${m.id}`, { status }, 'PATCH'), { done: status === 'suspended' ? `${m.name} suspended` : `${m.name} is active again`,
+      apply: () => change(setData, (d) => ({ ...d, merchants: swap(d.merchants, m.id, { status } as Partial<AdminMerchant>) })), after: reload })
   }
   return (
     <>
       <PageHead title="Stores" subtitle="Restaurants and shops selling on Kaon" actions={<button className="c-btn-primary" onClick={() => setAdding(true)}>Add store</button>} />
-      <ErrorNote error={error ?? err} />
-      {!data ? <Loading /> : (
-        <div className="c-panel overflow-hidden">
-          <Table head={['Store', 'Owner (Store app login)', 'Status', 'Orders', 'Rating', '']} empty={!data.merchants.length}>
-            {data.merchants.map((m) => (
-              <tr key={m.id}>
-                <td className="c-td"><div className="flex items-center gap-3"><span className="h-8 w-8 shrink-0 rounded-lg" style={{ background: m.brand_color }} /><div><p className="font-semibold text-white">{m.name}</p><p className="text-xs text-console-mute">{m.store_type && m.store_type !== 'food' ? <span className="font-semibold text-console-text">{m.store_type === 'pharmacy' ? 'Pharmacy' : 'Grocery'} · </span> : null}{m.category} · {m.address}</p></div></div></td>
-                <td className="c-td">{m.owner ? <><p>{m.owner.name}</p><p className="font-mono text-xs text-console-mute">{m.owner.phone}</p></> : '—'}</td>
-                <td className="c-td">{m.status === 'active' ? <Pill tone={m.is_open ? 'green' : 'slate'}>{m.is_open ? 'Open' : 'Closed'}</Pill> : <Pill tone="amber">Suspended</Pill>}</td>
-                <td className="c-td tabular-nums">{m.orders_count}{m.open_orders > 0 && <span className="ml-2 text-xs text-console-mute">{m.open_orders} open</span>}</td>
-                <td className="c-td tabular-nums">{m.rating_count ? `${m.rating_avg.toFixed(1)} (${m.rating_count})` : '—'}</td>
-                <td className="c-td text-right">{m.status === 'active'
-                  ? <button className="c-btn-ghost" onClick={() => setStatus(m, 'suspended')}>Suspend</button>
-                  : <button className="c-btn-ghost" onClick={() => setStatus(m, 'active')}>Reactivate</button>}</td>
-              </tr>
-            ))}
-          </Table>
-        </div>
-      )}
+      <ErrorNote error={error} />
+      <DataTable<AdminMerchant> title="Stores" rows={data?.merchants ?? null} rowKey={(m) => m.id} columns={merchantCols(setStatus)}
+        searchPlaceholder="Search store, owner, phone" defaultSort={{ k: 'store', dir: 'asc' }} />
       {adding && <AddStore onClose={() => setAdding(false)} onSaved={() => { setAdding(false); reload() }} />}
     </>
   )
@@ -103,7 +105,7 @@ function AddStore({ onClose, onSaved }: { onClose: () => void; onSaved: () => vo
     if (!pin) { setErr('Click the map to place the store.'); return }
     setBusy(true)
     const body = { ...Object.fromEntries([...new FormData(e.currentTarget).entries()].filter(([, v]) => v !== '')), lat: pin.lat, lng: pin.lng, brand_color: color }
-    try { await apost('/admin/merchants', body); onSaved() } catch (e: any) { setErr(e.message) } finally { setBusy(false) }
+    try { await apost('/admin/merchants', body); toast.ok('Store added'); onSaved() } catch (e: any) { setErr(e.message) } finally { setBusy(false) }
   }
   const field = (n: string, l: string, req = false, ph = '') => (
     <div><label htmlFor={`m-${n}`} className="mb-1 block text-console-mute">{l}</label><input id={`m-${n}`} name={n} required={req} placeholder={ph} className="c-field" autoComplete="off" /></div>
@@ -147,45 +149,41 @@ function AddStore({ onClose, onSaved }: { onClose: () => void; onSaved: () => vo
 
 const FOOD_TONE: Record<string, string> = { placed: 'amber', accepted: 'violet', ready: 'sky', picked_up: 'violet', delivered: 'green', rejected: 'red', cancelled: 'slate', expired: 'slate' }
 
+const FOOD_VIEWS = { open: 'In progress', problem: 'Declined / cancelled', all: 'All' } as const
+
 export function FoodOrders() {
-  const [view, setView] = useState<'open' | 'problem' | 'all'>('open')
-  const [page, setPage] = useState(1)
-  const [err, setErr] = useState<string | null>(null)
-  const { data, error, reload } = useLoad<{ data: FoodOrder[]; current_page: number; last_page: number }>(`/admin/food-orders?view=${view}&page=${page}`)
+  const [view, setView] = useState<keyof typeof FOOD_VIEWS>('open')
+  const [n, setN] = useState(0)
+  const reload = () => setN((x) => x + 1)
+  const rows = usePatch<FoodOrder>((o) => o.id)
   const cancel = async (o: FoodOrder) => {
     const reason = prompt(`Cancel ${o.reference}? Reason shown to the customer and the store:`)
     if (!reason) return
-    try { await apost(`/admin/food-orders/${o.id}/cancel`, { reason }); reload() } catch (e: any) { setErr(e.message) }
+    void act(() => apost(`/admin/food-orders/${o.id}/cancel`, { reason }), { done: `${o.reference} cancelled`,
+      apply: () => rows.set(o, { status: 'cancelled', status_label: 'Cancelled', cancel_reason: reason } as Partial<FoodOrder>), after: reload })
   }
   // The courier vanished after pickup and the customer says they got it: close the job (the fee is still recorded).
   const deliver = async (o: FoodOrder) => {
     const reason = prompt(`Mark ${o.reference} as delivered? Only when the customer confirms they received it. Note (e.g. "customer confirmed by phone"):`)
     if (!reason) return
-    try { await apost(`/admin/food-orders/${o.id}/deliver`, { reason }); reload() } catch (e: any) { setErr(e.message) }
+    void act(() => apost(`/admin/food-orders/${o.id}/deliver`, { reason }), { done: `${o.reference} marked delivered`,
+      apply: () => rows.set(o, { status: 'delivered', status_label: 'Delivered' } as Partial<FoodOrder>), after: reload })
   }
+  const cols: Col<FoodOrder>[] = [
+    { key: 'date', label: 'Order', sort: true, render: (o) => <><p className="font-mono text-white">{o.reference}</p><p className="text-xs text-console-mute">{ago(o.placed_at)}</p></> },
+    { key: 'store', label: 'Store', render: (o) => <>{o.type === 'pabakal' && <Pill tone="sky">Pabakal</Pill>}{o.type === 'padala' && <Pill tone="violet">Padala</Pill>} {o.merchant.name}{o.type !== 'store' && o.request_text && <p className="max-w-[220px] truncate text-xs text-console-mute" title={o.request_text}>{o.type === 'padala' ? `To ${o.parcel?.receiver_name}: ` : ''}{o.request_text}</p>}{o.needs_prescription && <p className="text-xs text-sky-300">Rx attached</p>}</> },
+    { key: 'customer', label: 'Customer', render: (o) => <><p>{o.customer?.name}</p><p className="font-mono text-xs text-console-mute">{o.customer?.phone}</p></> },
+    { key: 'rider', label: 'Rider', render: (o) => o.driver ? <><p>{o.driver.name}</p><p className="font-mono text-xs text-console-mute">{o.driver.kind === 'driver' ? 'Tricycle' : ''} {o.driver.plate_no}</p></> : <span className="text-console-mute">—</span> },
+    { key: 'status', label: 'Status', sort: true, render: (o) => <><Pill tone={FOOD_TONE[o.status]}>{o.status_label}</Pill>{o.cancel_reason && <p className="mt-1 max-w-[220px] truncate text-xs text-console-mute" title={o.cancel_reason}>{o.cancel_reason}</p>}</> },
+    { key: 'total', label: 'Total', sort: true, className: 'tabular-nums', render: (o) => <>{peso(o.total)}<p className="text-xs text-console-mute">{o.type === 'store' ? `${o.items_count} items · ` : ''}fee {peso(o.delivery_fee)}{o.discount > 0 ? ` · promo −${peso(o.discount)}` : ''}</p></> },
+    { key: 'act', label: '', align: 'right', render: (o) => <>{o.has_receipt && <ReceiptButton id={o.id} />}{o.status === 'picked_up' && <button className="c-btn-ghost" onClick={() => deliver(o)}>Mark delivered</button>}{['placed', 'accepted', 'ready', 'picked_up'].includes(o.status) && <button className="c-btn-ghost" onClick={() => cancel(o)}>Cancel</button>}</> },
+  ]
   return (
     <>
-      <PageHead title="Orders" subtitle="Every Kaon, Pabakal and Padala order in the city"
-        actions={(['open', 'problem', 'all'] as const).map((v) => <button key={v} className={`c-tab ${view === v ? 'c-tab-on' : ''}`} onClick={() => { setView(v); setPage(1) }}>{{ open: 'In progress', problem: 'Declined / cancelled', all: 'All' }[v]}</button>)} />
-      <ErrorNote error={error ?? err} />
-      {!data ? <Loading /> : (
-        <div className="c-panel overflow-hidden">
-          <Table head={['Order', 'Store', 'Customer', 'Rider', 'Status', 'Total', '']} empty={!data.data.length}>
-            {data.data.map((o) => (
-              <tr key={o.id}>
-                <td className="c-td"><p className="font-mono text-white">{o.reference}</p><p className="text-xs text-console-mute">{ago(o.placed_at)}</p></td>
-                <td className="c-td">{o.type === 'pabakal' && <Pill tone="sky">Pabakal</Pill>}{o.type === 'padala' && <Pill tone="violet">Padala</Pill>} {o.merchant.name}{o.type !== 'store' && o.request_text && <p className="max-w-[220px] truncate text-xs text-console-mute" title={o.request_text}>{o.type === 'padala' ? `To ${o.parcel?.receiver_name}: ` : ''}{o.request_text}</p>}{o.needs_prescription && <p className="text-xs text-sky-300">Rx attached</p>}</td>
-                <td className="c-td"><p>{o.customer?.name}</p><p className="font-mono text-xs text-console-mute">{o.customer?.phone}</p></td>
-                <td className="c-td">{o.driver ? <><p>{o.driver.name}</p><p className="font-mono text-xs text-console-mute">{o.driver.group ?? (o.driver.kind === 'driver' ? 'Tricycle' : '')} {o.driver.plate_no}</p></> : <span className="text-console-mute">—</span>}</td>
-                <td className="c-td"><Pill tone={FOOD_TONE[o.status]}>{o.status_label}</Pill>{o.cancel_reason && <p className="mt-1 max-w-[220px] truncate text-xs text-console-mute" title={o.cancel_reason}>{o.cancel_reason}</p>}</td>
-                <td className="c-td tabular-nums">{peso(o.total)}<p className="text-xs text-console-mute">{o.type === 'store' ? `${o.items_count} items · ` : ''}fee {peso(o.delivery_fee)}{o.discount > 0 ? ` · promo −${peso(o.discount)}` : ''}</p></td>
-                <td className="c-td text-right">{o.has_receipt && <ReceiptButton id={o.id} />}{o.status === 'picked_up' && <button className="c-btn-ghost" onClick={() => deliver(o)}>Mark delivered</button>}{['placed', 'accepted', 'ready', 'picked_up'].includes(o.status) && <button className="c-btn-ghost" onClick={() => cancel(o)}>Cancel</button>}</td>
-              </tr>
-            ))}
-          </Table>
-          <Pager page={data.current_page} last={data.last_page} onPage={setPage} />
-        </div>
-      )}
+      <PageHead title="Orders" subtitle="Every Kaon, Pabakal and Padala order in the city" />
+      <DataTable<FoodOrder> title="Orders" source={`/admin/food-orders?view=${view}`} reloadKey={n} patch={rows.view} rowKey={(o) => o.id} columns={cols}
+        searchPlaceholder="Search order number" defaultSort={{ k: 'date', dir: 'desc' }}
+        filters={(Object.keys(FOOD_VIEWS) as (keyof typeof FOOD_VIEWS)[]).map((v) => <button key={v} className={`c-tab ${view === v ? 'c-tab-on' : ''}`} onClick={() => setView(v)}>{FOOD_VIEWS[v]}</button>)} />
     </>
   )
 }
@@ -198,7 +196,7 @@ function ReceiptButton({ id }: { id: number }) {
   return (
     <>
       <button className="c-btn-ghost" onClick={open}>Receipt</button>
-      {src && <Modal open dark title="Receipt" onClose={() => { URL.revokeObjectURL(src); setSrc(null) }}><img src={src} alt="Receipt" className="max-h-[70vh] w-full rounded-xl object-contain" /></Modal>}
+      {src && <Modal open dark title="Receipt" onClose={() => { URL.revokeObjectURL(src); setSrc(null) }}><img src={src} alt="Receipt" loading="lazy" decoding="async" className="max-h-[70vh] w-full rounded-xl object-contain" /></Modal>}
     </>
   )
 }

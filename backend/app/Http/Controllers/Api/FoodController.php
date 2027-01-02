@@ -78,24 +78,34 @@ class FoodController extends Controller
     public function merchant(Request $request, Merchant $merchant)
     {
         if ($merchant->city_id !== $request->user()->city_id || $merchant->status !== 'active' || ! in_array($merchant->store_type ?? 'food', $request->user()->city->storeTypes(), true)) abort(404);
-        $merchant->load(['categories', 'items', 'photos']);
+        $merchant->setRelation('city', $request->user()->city);   // the same city (checked above): no second read
+        // The menu is the same for every customer: cached briefly, cleared when the store changes it (MenuItem, MenuCategory,
+        // MerchantPhoto). The TTL covers servings handed back by a cancelled order (a plain UPDATE, no model event).
+        $menu = Cache::remember(Merchant::menuKey($merchant->id), 30, function () use ($merchant) {
+            $merchant->load(['categories', 'items', 'photos']);
+            return [
+                'photos' => $merchant->photos->map->view()->values()->all(),
+                'categories' => $merchant->categories->map->only(['id', 'name'])->values()->all(),
+                // Customers see "only N left" when it runs low, not the owner's stock figures.
+                'items' => $merchant->items->map(function ($i) {
+                    $v = $i->view();
+                    $v['left'] = $v['stock'] !== null && $v['stock'] <= 10 ? $v['stock'] : null;
+                    unset($v['stock'], $v['daily_stock'], $v['switched_on']);
+                    return $v;
+                })->values()->all(),
+            ];
+        });
         $lat = $request->query('lat');
         $lng = $request->query('lng');
         $dist = is_numeric($lat) && is_numeric($lng) ? MapService::haversine((float) $lat, (float) $lng, $merchant->lat, $merchant->lng) : null;
         return [
             'merchant' => $merchant->card($dist, $dist !== null ? $this->food->estimateFee($merchant->city, $dist) : null) + ['phone' => $merchant->phone,
                 'deliverable' => $dist === null || $dist <= $merchant->city->setting('food.max_km') * 1000,
-                'photos' => $merchant->photos->map->view()->values()],
+                'photos' => $menu['photos']],
             'max_km' => (float) $merchant->city->setting('food.max_km'),
             'promos' => $this->promos->publicFor(['type' => 'store', 'merchant_id' => $merchant->id])->map->view()->values(),
-            'categories' => $merchant->categories->map->only(['id', 'name'])->values(),
-            // Customers see "only N left" when it runs low, not the owner's stock figures.
-            'items' => $merchant->items->map(function ($i) {
-                $v = $i->view();
-                $v['left'] = $v['stock'] !== null && $v['stock'] <= 10 ? $v['stock'] : null;
-                unset($v['stock'], $v['daily_stock'], $v['switched_on']);
-                return $v;
-            })->values(),
+            'categories' => $menu['categories'],
+            'items' => $menu['items'],
         ];
     }
 
@@ -154,17 +164,11 @@ class FoodController extends Controller
         return $this->food->pabakalQuote($request->user()->city, $d['store_lat'], $d['store_lng'], $d['lat'], $d['lng'], $d['extra_stores'] ?? []);
     }
 
-    /** How many free riders are near the store, overall and per group (counts only). */
+    /** How many free riders are near the store (counts only). */
     public function pabakalRiders(Request $request)
     {
         $d = $request->validate(['lat' => 'required|numeric|between:-90,90', 'lng' => 'required|numeric|between:-180,180']);
         return $this->food->ridersNear($request->user()->city, (float) $d['lat'], (float) $d['lng']);
-    }
-
-    public function openToAll(Request $request, FoodOrder $order)
-    {
-        $this->own($request, $order);
-        return ['order' => FoodOrderView::make($this->food->openToAll($order), 'customer')];
     }
 
     public function storePabakal(Request $request)
@@ -180,7 +184,7 @@ class FoodController extends Controller
             'store_lat' => 'required|numeric|between:-90,90', 'store_lng' => 'required|numeric|between:-180,180',
             'request_text' => 'required|string|min:3|max:1000', 'budget' => 'nullable|numeric|min:20',
             'lat' => 'required|numeric|between:-90,90', 'lng' => 'required|numeric|between:-180,180',
-            'address' => 'nullable|string|max:200', 'deliver_note' => 'nullable|string|max:200', 'rider_group_id' => 'nullable|integer',
+            'address' => 'nullable|string|max:200', 'deliver_note' => 'nullable|string|max:200',
             'promo_code' => 'nullable|string|max:20',
         ] + self::EXTRA_STORE_RULES);
         $d['store_name'] = strip_tags($d['store_name']);
@@ -195,13 +199,13 @@ class FoodController extends Controller
     {
         $d = $request->validate(['pickup_lat' => 'required|numeric|between:-90,90', 'pickup_lng' => 'required|numeric|between:-180,180',
             'lat' => 'required|numeric|between:-90,90', 'lng' => 'required|numeric|between:-180,180', 'parcel_size' => 'required|string|max:10',
-            'rider_group_id' => 'nullable|integer', 'promo_code' => 'nullable|string|max:20']);
+            'promo_code' => 'nullable|string|max:20']);
         $city = $request->user()->city;
         $q = $this->food->padalaQuote($city, $d['pickup_lat'], $d['pickup_lng'], $d['lat'], $d['lng'], $d['parcel_size']);
         $q['promo'] = null;
         if (filled($d['promo_code'] ?? null)) {
             $p = $this->promos->evaluate($request->user(), $city, $d['promo_code'],
-                ['type' => 'padala', 'rider_group_id' => $d['rider_group_id'] ?? null, 'subtotal' => 0, 'delivery_fee' => $q['delivery_fee']]);
+                ['type' => 'padala', 'subtotal' => 0, 'delivery_fee' => $q['delivery_fee']]);
             $q['promo'] = ['label' => $p['label'], 'discount' => $p['discount']];
         }
         $q['total'] = round($q['delivery_fee'] - ($q['promo']['discount'] ?? 0), 2);
@@ -220,10 +224,10 @@ class FoodController extends Controller
             'pickup_name' => 'required|string|min:2|max:120', 'pickup_address' => 'nullable|string|max:200',
             'pickup_lat' => 'required|numeric|between:-90,90', 'pickup_lng' => 'required|numeric|between:-180,180',
             'description' => 'required|string|min:3|max:300', 'parcel_size' => 'required|in:small,medium,large',
-            'declared_value' => 'nullable|numeric|min:0', 'fee_payer' => 'required|in:sender,receiver',
+            'declared_value' => 'nullable|numeric|min:0', 'fee_payer' => 'required|in:sender,receiver', 'weight_kg' => 'required|numeric|gt:0|max:100',
             'receiver_name' => 'required|string|min:2|max:80', 'receiver_phone' => 'required|string|max:20',
             'lat' => 'required|numeric|between:-90,90', 'lng' => 'required|numeric|between:-180,180',
-            'address' => 'nullable|string|max:200', 'deliver_note' => 'nullable|string|max:200', 'rider_group_id' => 'nullable|integer',
+            'address' => 'nullable|string|max:200', 'deliver_note' => 'nullable|string|max:200',
             'promo_code' => 'nullable|string|max:20',
             // The sender confirms the parcel holds nothing the riders are not allowed to carry.
             'no_prohibited_items' => 'accepted',
@@ -234,6 +238,14 @@ class FoodController extends Controller
         foreach (['pickup_name', 'description', 'receiver_name'] as $f) $d[$f] = strip_tags($d[$f]);
         [$order, $created] = $this->food->placePadala($user, $user->city, $d, $key);
         return response()->json(['order' => FoodOrderView::make($order, 'customer'), 'created' => $created], $created ? 201 : 200);
+    }
+
+    /** Pabakal: raise the budget so the rider may spend more (prices were higher than expected). */
+    public function raiseBudget(Request $request, FoodOrder $order)
+    {
+        $this->own($request, $order);
+        $budget = (float) $request->validate(['budget' => 'required|integer|min:1|max:100000'])['budget'];
+        return ['order' => FoodOrderView::make($this->food->raiseBudget($order, $request->user(), $budget), 'customer')];
     }
 
     /** The sender confirms the receiver got the parcel (when the code can't be used). */
@@ -266,19 +278,37 @@ class FoodController extends Controller
     public function checkPromo(Request $request)
     {
         $d = $request->validate(['code' => 'required|string|max:20', 'type' => 'required|in:store,pabakal,padala',
-            'merchant_id' => 'nullable|integer', 'rider_group_id' => 'nullable|integer', 'subtotal' => 'required|numeric|min:0|max:100000',
+            'merchant_id' => 'nullable|integer', 'subtotal' => 'required|numeric|min:0|max:100000',
             'delivery_fee' => 'required|numeric|min:0|max:10000']);
         $p = $this->promos->evaluate($request->user(), $request->user()->city, $d['code'], $d);
         return ['label' => $p['label'], 'discount' => $p['discount'], 'summary' => $p['promo']->describe(), 'owner' => $p['promo']->ownerName()];
+    }
+
+    /** The LazeePH promo this order gets by itself (e.g. free delivery on a first order), or null. Placing applies it too. */
+    public function autoPromo(Request $request)
+    {
+        $d = $request->validate(['type' => 'required|in:store,pabakal,padala', 'subtotal' => 'required|numeric|min:0|max:100000',
+            'delivery_fee' => 'required|numeric|min:0|max:10000']);
+        $p = $this->promos->best($request->user(), $request->user()->city, $d);
+        return ['promo' => $p ? ['code' => $p['promo']->code, 'label' => $p['label'], 'discount' => $p['discount'],
+            'summary' => $p['promo']->describe(), 'owner' => 'LazeePH'] : null];
+    }
+
+    /** Checkout voucher list: what each promo saves on this order, best first (see PromoService::available). */
+    public function availablePromos(Request $request)
+    {
+        $d = $request->validate(['type' => 'required|in:store,pabakal,padala', 'merchant_id' => 'nullable|integer',
+            'subtotal' => 'required|numeric|min:0|max:100000', 'delivery_fee' => 'required|numeric|min:0|max:10000']);
+        return $this->promos->available($request->user(), $request->user()->city, $d);
     }
 
     /** My vouchers (referral rewards) and my personal referral code. */
     public function vouchers(Request $request)
     {
         $user = $request->user();
-        $vouchers = Promo::with(['merchant', 'riderGroup'])->where('kind', 'voucher')->where('user_id', $user->id)
+        $vouchers = Promo::with('merchant')->where('kind', 'voucher')->where('user_id', $user->id)
             ->where('active', true)->latest()->limit(50)->get()->filter->isLive()->map->view()->values();
-        $programmes = Promo::with(['merchant', 'riderGroup'])->where('city_id', $user->city_id)->where('kind', 'referral')->where('active', true)
+        $programmes = Promo::with('merchant')->where('city_id', $user->city_id)->where('kind', 'referral')->where('active', true)
             ->get()->filter->isLive()->map(fn ($p) => ['owner' => $p->ownerName(), 'friend_gets' => $p->describe(), 'you_get' => '₱'.number_format($p->reward_value, 0)])->values();
         return ['referral_code' => $this->promos->referralCode($user), 'vouchers' => $vouchers, 'programmes' => $programmes];
     }
@@ -290,13 +320,13 @@ class FoodController extends Controller
             ->where(fn ($q) => $q->whereIn('status', FoodOrder::OPEN)
                 // Show a just-finished order once more so the customer sees the outcome (and can rate).
                 ->orWhere(fn ($r) => $r->whereIn('status', FoodOrder::TERMINAL)->where('updated_at', '>=', now()->subMinutes(30))->whereNull('customer_rating')->whereNull('rider_rating'))))
-            ->with('city')->latest()->limit(5)->get()->map(fn ($o) => $this->food->expireIfDue($o));
+            ->with(FoodOrderView::WITH)->latest()->limit(5)->get()->map(fn ($o) => $this->food->expireIfDue($o));
         return ['orders' => $orders->map(fn ($o) => FoodOrderView::make($o, 'customer'))->values()];
     }
 
     public function history(Request $request)
     {
-        return FoodOrder::both(fn ($q) => $q->where('customer_id', $request->user()->id))->latest()->paginate(15)
+        return FoodOrder::both(fn ($q) => $q->where('customer_id', $request->user()->id))->with(FoodOrderView::WITH)->latest()->paginate(15)
             ->through(fn ($o) => FoodOrderView::make($o, 'customer'));
     }
 

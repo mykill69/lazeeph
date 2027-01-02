@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Banner, Modal, Spinner } from '../../components/ui'
+import { Banner, Spinner } from '../../components/ui'
+import { LegalSheet, type LegalKey } from '../../components/LegalSheet'
 import { IconCheck, IconChevronRight } from '../../components/icons'
 import { BrandLockup } from '../../components/Brand'
 import { api } from '../../lib/api'
@@ -27,7 +28,7 @@ export function Register({ me, onDone, onLogout }: { me: Me; onDone: (m: Me) => 
   const [ecPhone, setEcPhone] = useState('')
   const [terms, setTerms] = useState(false)
   const [deals, setDeals] = useState(false) // opt-in: unticked until the person chooses (Data Privacy Act)
-  const [doc, setDoc] = useState<null | 'terms' | 'privacy'>(null)
+  const [doc, setDoc] = useState<null | LegalKey>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const app = city.app_name
@@ -97,7 +98,7 @@ export function Register({ me, onDone, onLogout }: { me: Me; onDone: (m: Me) => 
 
           <label className="flex items-start gap-3 text-sm text-ink-2">
             <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[rgb(var(--brand))]" checked={terms} onChange={(e) => setTerms(e.target.checked)} required />
-            <span>I agree to the {app} <button type="button" className="font-semibold text-brand underline-offset-2 hover:underline" onClick={() => setDoc('terms')}>Terms of Use</button> and <button type="button" className="font-semibold text-brand underline-offset-2 hover:underline" onClick={() => setDoc('privacy')}>Privacy Notice</button>.</span>
+            <span>I agree to the {app} <button type="button" className="font-semibold text-brand underline-offset-2 hover:underline" onClick={() => setDoc('terms')}>Terms of Service</button> and <button type="button" className="font-semibold text-brand underline-offset-2 hover:underline" onClick={() => setDoc('eula')}>End User License Agreement</button>, and I have read the <button type="button" className="font-semibold text-brand underline-offset-2 hover:underline" onClick={() => setDoc('privacy')}>Privacy Policy</button>.</span>
           </label>
           <label className="flex items-start gap-3 text-sm text-ink-2">
             <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[rgb(var(--brand))]" checked={deals} onChange={(e) => setDeals(e.target.checked)} />
@@ -110,22 +111,8 @@ export function Register({ me, onDone, onLogout }: { me: Me; onDone: (m: Me) => 
         <button className="btn-brand mt-7 w-full" disabled={busy || !ready}>{busy ? <Spinner /> : 'Create account'}</button>
       </form>
 
-      <Modal open={doc !== null} onClose={() => setDoc(null)} title={doc === 'privacy' ? 'Privacy Notice' : 'Terms of Use'}>
-        <div className="space-y-3 text-sm leading-relaxed text-ink-2">
-          {doc === 'privacy' ? <>
-            <p>{app} follows the Data Privacy Act of 2012 (RA 10173). We collect your mobile number, name, birthdate, optional email and emergency contact, and your location while you use a service.</p>
-            <p><b>Why:</b> to match you with a driver, rider or store, to keep a record of every trip and order for your safety, and to reach help when you press SOS.</p>
-            <p><b>Who sees it:</b> your driver or rider sees your first name and pickup point during a trip. The city office ({city.office.short_name}) keeps trip records. Your emergency contact is shared only with responders during an SOS.</p>
-            <p><b>Your rights:</b> you can see, correct or delete your data. Ask the city office, or change your details in Account.</p>
-          </> : <>
-            <p>Use {app} only for real bookings and orders. Pay your driver, rider or store directly in cash; {app} does not hold your money.</p>
-            <p>Be respectful to drivers, riders and store staff. Follow {city.name} rules for passengers.</p>
-            <p>SOS alerts go to the city emergency team. False alarms are recorded and may lead to your account being suspended.</p>
-            <p>Promo codes are offered and paid for by the store or rider group that runs them.</p>
-          </>}
-        </div>
-        <button className="btn-brand mt-5 w-full" onClick={() => setDoc(null)}>Close</button>
-      </Modal>
+      {/* The full documents, from pages/Legal.tsx (one text for the app, the website and Google Play). */}
+      <LegalSheet doc={doc} onClose={() => setDoc(null)} />
     </div>
   )
 }

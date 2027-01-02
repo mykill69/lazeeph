@@ -11,10 +11,12 @@ export type MerchantCard = {
   /** Best live promo, e.g. "10% off · min ₱300" */
   deal?: string | null
 }
-export type Promo = { id: number; kind: 'code' | 'referral' | 'voucher'; code: string | null; title: string; summary: string; discount_type: 'percent' | 'fixed'; value: number
+export type Promo = { id: number; kind: 'code' | 'referral' | 'voucher' | 'platform'; code: string | null; title: string; summary: string; discount_type: 'percent' | 'fixed'; value: number
   max_discount: number | null; reward_value: number | null; min_order: number; new_customers_only: boolean; applies_to: 'subtotal' | 'delivery_fee'; owner: string | null
-  merchant_id: number | null; rider_group_id: number | null; starts_at: string | null; ends_at: string | null; live: boolean
-  max_uses?: number | null; per_user?: number; uses_count?: number; active?: boolean; suspended_note?: string | null }
+  merchant_id: number | null; starts_at: string | null; ends_at: string | null; live: boolean
+  max_uses?: number | null; per_user?: number; uses_count?: number; active?: boolean; suspended_note?: string | null
+  /** LazeePH promos: applied at checkout without typing the code; first order only. */
+  auto_apply?: boolean; first_order_only?: boolean; max_order?: number | null }
 export const STORE_TYPES: Record<string, string> = { food: 'Food', grocery: 'Grocery', pharmacy: 'Pharmacy' }
 /** available = can be ordered now (owner switch on and not sold out). Owners also get their stock figures; customers get left when it runs low. */
 export type MenuItem = { id: number; category_id: number | null; name: string; description: string | null; price: number; available: boolean; is_popular: boolean; sort: number; photo_url: string | null
@@ -28,12 +30,12 @@ export type ExtraStore = { key: string; name: string; address: string | null; la
 
 export type FoodOrder = {
   id: number; reference: string; type: 'store' | 'pabakal' | 'padala'; status: string; status_label: string
-  /** Promo money off (funded by the store or the rider group, never the platform). */
-  discount: number; promo: { title: string; code: string | null; funded_by: 'store' | 'rider_group' } | null
+  /** Promo money off (funded by the store or LazeePH). */
+  discount: number; promo: { title: string; code: string | null; funded_by: 'store' | 'lazee' } | null
   /** Store orders: what the courier hands the store (subtotal less a store-funded discount). */
   pay_store: number | null
   /** Padala: the parcel. handover_code goes to the sender only, while the parcel is on its way. */
-  parcel: { description: string | null; size: string; declared_value: number | null; fee_payer: 'sender' | 'receiver'; receiver_name: string; receiver_phone: string | null; handover_code: string | null; has_pickup_photo: boolean } | null
+  parcel: { description: string | null; size: string; kg?: number | null; declared_value: number | null; fee_payer: 'sender' | 'receiver'; receiver_name: string; receiver_phone: string | null; handover_code: string | null; has_pickup_photo: boolean } | null
   needs_prescription: boolean
   merchant: { id: number | null; name: string; address: string | null; lat: number; lng: number; brand_color: string; cover_url: string | null; phone: string | null }
   /** Pabakal: what the customer asked the rider to buy, the cap they set, and what the rider actually paid. */
@@ -43,8 +45,7 @@ export type FoodOrder = {
   /** Pabakal at more than one store: the stores after the first, with what to buy at each, and the fee they add.
    *  A store the rider added is "pending" (no fee) until the customer OKs it. */
   extra_stores: ExtraStore[]; extra_store_fee: number
-  /** Pabakal sent to one rider group only (null = every nearby rider). */
-  rider_group: { id: number; name: string; color: string } | null
+  /** Rider only: what LazeePH bills the rider for this job. */ lazeeph_fee?: number | null
   items: { name: string; qty: number; unit_price: number; line_total: number; note: string | null }[]
   items_count: number; subtotal: number; delivery_fee: number; total: number; distance_m: number | null
   deliver: { lat: number; lng: number; address: string | null; note: string | null }; customer_note: string | null
@@ -56,7 +57,7 @@ export type FoodOrder = {
 
 export type Courier = {
   kind: 'rider' | 'driver'; name: string | null; driver_code: string | null; plate_no: string | null; photo_url: string | null; phone: string | null
-  group?: string | null; group_color?: string | null; vehicle?: string | null; rating_avg?: number; rating_count?: number
+  vehicle?: string | null; rating_avg?: number; rating_count?: number
   location: { lat: number; lng: number; heading: number | null } | null
 }
 
@@ -147,9 +148,7 @@ function padalaHeadline(o: FoodOrder): { title: string; sub: string } {
   const who = o.driver?.name ?? 'Your rider'
   const to = o.parcel?.receiver_name ?? 'the receiver'
   switch (o.status) {
-    case 'placed': return o.rider_group
-      ? { title: `Sent to ${o.rider_group.name}`, sub: 'Their riders were notified. The first to accept picks up your parcel.' }
-      : { title: 'Finding a rider', sub: `Riders near ${o.merchant.name} can see your parcel. The first to accept picks it up.` }
+    case 'placed': return { title: 'Finding a rider', sub: `Riders near ${o.merchant.name} can see your parcel. The first to accept picks it up.` }
     case 'accepted': return { title: `${who} is coming for the parcel`, sub: `Have it ready at ${o.merchant.name}.` }
     case 'picked_up': return { title: `On the way to ${to}`, sub: `${who} has the parcel. ${to} gives the rider the 4-digit code to receive it.` }
     case 'delivered': return { title: 'Delivered', sub: `${to} received the parcel.` }
@@ -161,9 +160,7 @@ function padalaHeadline(o: FoodOrder): { title: string; sub: string } {
 function pabakalHeadline(o: FoodOrder): { title: string; sub: string } {
   const who = o.driver?.name ?? 'Your rider'
   switch (o.status) {
-    case 'placed': return o.rider_group
-      ? { title: `Sent to ${o.rider_group.name}`, sub: 'Their riders were notified. The first to accept buys for you.' }
-      : { title: 'Finding a rider', sub: `Riders near ${o.merchant.name} can see your request. The first to accept buys for you.` }
+    case 'placed': return { title: 'Finding a rider', sub: `Riders near ${o.merchant.name} can see your request. The first to accept buys for you.` }
     case 'accepted': return { title: `${who} is buying your order`, sub: 'Chat to confirm items, substitutes and the total.' }
     case 'picked_up': return { title: 'On the way to you', sub: `${who} bought your order${o.items_total ? ` for ₱${Math.round(o.items_total)}` : ''}.` }
     case 'delivered': return { title: 'Delivered', sub: 'Thanks for using Pabakal.' }

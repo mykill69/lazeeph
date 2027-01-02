@@ -5,7 +5,7 @@ import { Sloth } from './Brand'
  * tone: brand (orange, passenger/store), night (rider/driver), console (admin): the calm ones show the plain mark.
  */
 export default function LogoLoader({ label = 'Signing you in', tone = 'brand' }: { label?: string; tone?: 'brand' | 'night' | 'console' }) {
-  const bg = { brand: 'bg-gradient-to-b from-brand-600 to-brand-800 text-white', night: 'bg-night text-night-text', console: 'bg-console-bg text-console-text' }[tone]
+  const bg = { brand: 'bg-brand text-white', night: 'bg-night text-night-text', console: 'bg-console-bg text-console-text' }[tone]
   const ring = tone === 'brand' ? 'rgb(255 255 255 / 0.22)' : 'rgb(255 255 255 / 0.12)'
   return (
     <div role="status" aria-live="polite" className={`fixed inset-0 z-[90] flex flex-col items-center justify-center ${bg}`}>
@@ -19,7 +19,7 @@ export default function LogoLoader({ label = 'Signing you in', tone = 'brand' }:
         </svg>
         <span className="klik-breathe block rounded-[22px] shadow-float"><Sloth size={72} /></span>
       </div>
-      <p className="mt-6 flex items-center text-[15px] font-semibold">
+      <p className="mt-6 flex items-center t-body font-semibold">
         {label}<span className="klik-dot">.</span><span className="klik-dot">.</span><span className="klik-dot">.</span>
       </p>
     </div>

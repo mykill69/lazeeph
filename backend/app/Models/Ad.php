@@ -18,6 +18,16 @@ class Ad extends Model
 
     public function stats() { return $this->hasMany(AdStat::class); }
 
+    /** The ads an app shows (AdController::index) are cached for a minute per city and placement; a change shows at once. */
+    public static function liveKey(int $cityId, string $placement): string { return "ads:{$cityId}:{$placement}"; }
+
+    protected static function booted(): void
+    {
+        $forget = function (Ad $a) { foreach (['home', 'food'] as $p) \Cache::forget(self::liveKey((int) $a->city_id, $p)); };
+        static::saved($forget);
+        static::deleted($forget);
+    }
+
     /** Running today in this city for this placement. */
     public function scopeLive(Builder $q, int $cityId, string $placement): Builder
     {

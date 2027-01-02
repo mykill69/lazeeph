@@ -5,7 +5,8 @@ import { Modal } from '../../components/ui'
 import { useConfig } from '../../lib/config'
 import { SOS_LABEL, ago, dateTime, initials } from '../../lib/format'
 import { Applications } from './Drivers'
-import { ErrorNote, Loading, PageHead, Pager, Pill, Stat, Table, apost, can, statusTone, useLoad, useStaff } from './aui'
+import { act, apost, can, ErrorNote, Loading, PageHead, Pill, Stat, statusTone, useLoad, useStaff, usePatch, toast } from './aui'
+import DataTable, { type Col } from './DataTable'
 
 type Officer = {
   id: number; name: string; email: string; phone: string | null; badge_no: string | null; role: string; status: string; city_id: number | null
@@ -15,7 +16,7 @@ type Officer = {
 }
 type TeamData = { staff: Officer[]; barangays: { id: number; name: string }[]; can_deploy: boolean; can_manage: boolean; assignable_roles: string[] }
 
-const ROLE: Record<string, string> = { ctramo_admin: 'CTRAMO admin', responder: 'Responder', city_admin: 'City admin', commerce_admin: 'Business admin', group_admin: 'Rider group owner', super_admin: 'Super admin' }
+const ROLE: Record<string, string> = { ctramo_admin: 'CTRAMO admin', responder: 'Responder', city_admin: 'City admin', commerce_admin: 'Business admin', lazee_staff: 'LazeePH staff', super_admin: 'Super admin' }
 const SHIFTS = ['06:00–14:00', '14:00–22:00', '22:00–06:00', '08:00–17:00']
 
 export default function Team() {
@@ -55,7 +56,7 @@ function Officers({ data, reload }: { data: TeamData; reload: () => void }) {
   const [deploying, setDeploying] = useState<Officer | null>(null)
   const [adding, setAdding] = useState(false)
   const [filter, setFilter] = useState<'all' | 'on' | 'off'>('all')
-  const [err, setErr] = useState<string | null>(null)
+  const rows = usePatch<Officer>((o) => o.id)
 
   const list = data.staff.filter((s) => filter === 'all' || (filter === 'on' ? s.on_duty : !s.on_duty))
   const markers: MarkerSpec[] = useMemo(() => data.staff.filter((s) => s.post.lat != null && s.status === 'active').map((s) => ({
@@ -68,8 +69,36 @@ function Officers({ data, reload }: { data: TeamData; reload: () => void }) {
 
   const toggleStatus = async (o: Officer) => {
     if (!confirm(`${o.status === 'active' ? 'Suspend' : 'Reactivate'} ${o.name}? ${o.status === 'active' ? 'They will be signed out immediately.' : ''}`)) return
-    try { await apost(`/admin/users/${o.id}`, { status: o.status === 'active' ? 'suspended' : 'active' }, 'PATCH'); reload() } catch (e: any) { setErr(e.message) }
+    const status = o.status === 'active' ? 'suspended' : 'active'
+    void act(() => apost(`/admin/users/${o.id}`, { status }, 'PATCH'), { done: status === 'suspended' ? `${o.name} suspended and signed out` : `${o.name} reactivated`,
+      apply: () => rows.set(o, { status }), after: reload })
   }
+
+  const columns: Col<Officer>[] = [
+    { key: 'officer', label: 'Officer', sort: (o) => o.name, text: (o) => `${o.name} ${o.badge_no ?? ''} ${ROLE[o.role] ?? o.role} ${o.email} ${o.phone ?? ''}`, render: (o) => (
+      <button className="flex items-center gap-3 text-left" onClick={() => setFocus(o.post.lat != null ? o.id : null)}>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-console-panel2 text-xs font-bold text-console-text">{initials(o.name)}</span>
+        <span><span className="block font-semibold text-white">{o.name}{o.id === me.id && <span className="font-normal text-console-mute"> (you)</span>}</span>
+          <span className="block text-xs text-console-mute">{ROLE[o.role] ?? o.role}{o.badge_no && <> · <span className="font-mono">{o.badge_no}</span></>}</span></span>
+      </button>
+    ) },
+    { key: 'post', label: 'Post', sort: (o) => o.post.name, text: (o) => [o.post.name, o.post.barangay, o.post.shift].filter(Boolean).join(' '),
+      render: (o) => o.post.name ? <><span className="block text-white">{o.post.name}</span><span className="block text-xs text-console-mute">{[o.post.barangay, o.post.shift].filter(Boolean).join(' · ') || '—'}</span></> : <span className="text-console-mute">Not posted</span> },
+    { key: 'duty', label: 'Duty', sort: (o) => (o.on_duty ? 1 : 0), text: (o) => (o.on_duty ? 'On duty' : 'Off duty'),
+      render: (o) => <>{o.on_duty ? <Pill tone="green">On duty</Pill> : <Pill tone="slate">Off duty</Pill>}{o.duty_changed_at && <span className="mt-1 block text-xs text-console-mute">since {ago(o.duty_changed_at)}</span>}</> },
+    { key: 'sos', label: 'SOS handled', sort: (o) => o.sos.incidents, text: () => null, className: 'tabular-nums',
+      render: (o) => o.sos.incidents ? <><span className="text-white">{o.sos.incidents}</span> <span className="text-console-mute">incidents · {o.sos.resolved} resolved</span>{o.sos.open_assigned > 0 && <span className="block text-xs text-amber-300">{o.sos.open_assigned} open assigned</span>}</> : <span className="text-console-mute">None yet</span> },
+    { key: 'login', label: 'Last sign-in', sort: (o) => o.last_login_at, text: () => null, className: 'text-console-mute', render: (o) => o.last_login_at ? dateTime(o.last_login_at) : 'Never' },
+    { key: 'status', label: 'Account', sort: (o) => o.status, render: (o) => <Pill tone={statusTone(o.status)}>{o.status}</Pill> },
+    { key: 'actions', label: '', align: 'right', className: 'whitespace-nowrap', render: (o) => <>
+      {data.can_deploy && <button className="c-btn-ghost" onClick={() => setDeploying(o)}>Deploy</button>}
+      {canEdit(o) && <button className="c-btn-ghost ml-1.5" onClick={() => toggleStatus(o)}>{o.status === 'active' ? 'Suspend' : 'Reactivate'}</button>}
+      {canEdit(o) && me.role === 'super_admin' && <button className="c-btn-ghost ml-1.5" title="Lost phone: they set up two-step sign-in again at their next sign-in" onClick={async () => {
+        if (!confirm(`Reset two-step sign-in for ${o.name}? They will be signed out and set it up again.`)) return
+        void act(() => apost(`/admin/users/${o.id}`, { reset_two_factor: true }, 'PATCH'), { done: `Two-step sign-in reset for ${o.name}`, after: reload })
+      }}>Reset 2-step</button>}
+    </> },
+  ]
 
   return (
     <div className="space-y-4">
@@ -98,42 +127,11 @@ function Officers({ data, reload }: { data: TeamData; reload: () => void }) {
         </div>
       </section>
 
-      <section className="c-panel">
-        <div className="flex flex-wrap items-center gap-2 border-b border-console-line px-4 py-3">
-          <h2 className="mr-auto font-semibold text-white">Team roster</h2>
-          {(['all', 'on', 'off'] as const).map((f) => <button key={f} onClick={() => setFilter(f)} className={`c-tab ${filter === f ? 'c-tab-on' : ''}`}>{f === 'all' ? 'All' : f === 'on' ? 'On duty' : 'Off duty'}</button>)}
-          {data.can_manage && <button className="c-btn-primary ml-2" onClick={() => setAdding(true)}>Add officer</button>}
-        </div>
-        <ErrorNote error={err} />
-        <Table head={['Officer', 'Post', 'Duty', 'SOS handled', 'Last sign-in', 'Account', '']} empty={!list.length}>
-          {list.map((o) => (
-            <tr key={o.id} className={focus === o.id ? 'bg-console-panel2' : ''}>
-              <td className="c-td">
-                <button className="flex items-center gap-3 text-left" onClick={() => setFocus(o.post.lat != null ? o.id : null)}>
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-console-panel2 text-xs font-bold text-console-text">{initials(o.name)}</span>
-                  <span><span className="block font-semibold text-white">{o.name}{o.id === me.id && <span className="font-normal text-console-mute"> (you)</span>}</span>
-                    <span className="block text-xs text-console-mute">{ROLE[o.role] ?? o.role}{o.badge_no && <> · <span className="font-mono">{o.badge_no}</span></>}</span></span>
-                </button>
-              </td>
-              <td className="c-td">{o.post.name ? <><span className="block text-white">{o.post.name}</span><span className="block text-xs text-console-mute">{[o.post.barangay, o.post.shift].filter(Boolean).join(' · ') || '—'}</span></> : <span className="text-console-mute">Not posted</span>}</td>
-              <td className="c-td">{o.on_duty ? <Pill tone="green">On duty</Pill> : <Pill tone="slate">Off duty</Pill>}{o.duty_changed_at && <span className="mt-1 block text-xs text-console-mute">since {ago(o.duty_changed_at)}</span>}</td>
-              <td className="c-td tabular-nums">
-                {o.sos.incidents ? <><span className="text-white">{o.sos.incidents}</span> <span className="text-console-mute">incidents · {o.sos.resolved} resolved</span>{o.sos.open_assigned > 0 && <span className="block text-xs text-amber-300">{o.sos.open_assigned} open assigned</span>}</> : <span className="text-console-mute">None yet</span>}
-              </td>
-              <td className="c-td text-console-mute">{o.last_login_at ? dateTime(o.last_login_at) : 'Never'}</td>
-              <td className="c-td"><Pill tone={statusTone(o.status)}>{o.status}</Pill></td>
-              <td className="c-td whitespace-nowrap text-right">
-                {data.can_deploy && <button className="c-btn-ghost" onClick={() => setDeploying(o)}>Deploy</button>}
-                {canEdit(o) && <button className="c-btn-ghost ml-1.5" onClick={() => toggleStatus(o)}>{o.status === 'active' ? 'Suspend' : 'Reactivate'}</button>}
-                {canEdit(o) && me.role === 'super_admin' && <button className="c-btn-ghost ml-1.5" title="Lost phone: they set up two-step sign-in again at their next sign-in" onClick={async () => {
-                  if (!confirm(`Reset two-step sign-in for ${o.name}? They will be signed out and set it up again.`)) return
-                  try { await apost(`/admin/users/${o.id}`, { reset_two_factor: true }, 'PATCH'); reload() } catch (e: any) { setErr(e.message) }
-                }}>Reset 2-step</button>}
-              </td>
-            </tr>
-          ))}
-        </Table>
-      </section>
+      
+      <DataTable<Officer> title="Team roster" rows={list} patch={rows.view} columns={columns} rowKey={(o) => o.id} resetKey={filter} rowClassName={(o) => focus === o.id ? 'bg-console-panel2' : ''}
+        searchPlaceholder="Name, badge, post, role" empty="No officers here." minWidth={900}
+        filters={(['all', 'on', 'off'] as const).map((f) => <button key={f} onClick={() => setFilter(f)} className={`c-tab ${filter === f ? 'c-tab-on' : ''}`}>{f === 'all' ? 'All' : f === 'on' ? 'On duty' : 'Off duty'}</button>)}
+        actions={data.can_manage && <button className="c-btn-primary" onClick={() => setAdding(true)}>Add officer</button>} />
 
       <div className="c-panel p-4 text-sm text-console-mute">
         <p className="font-semibold text-white">Who can do what</p>
@@ -167,7 +165,7 @@ function DeployModal({ officer: o, barangays, onClose, onSaved }: { officer: Off
         badge_no: f.get('badge_no') || null, post_name: f.get('post_name') || null, post_barangay_id: Number(f.get('post_barangay_id')) || null,
         post_lat: pin?.lat ?? null, post_lng: pin?.lng ?? null, shift: shift || null, on_duty: onDuty,
       }, 'PATCH')
-      onSaved()
+      toast.ok(`${o.name}'s deployment saved`); onSaved()
     } catch (e: any) { setErr(e.message) } finally { setBusy(false) }
   }
   return (
@@ -203,7 +201,7 @@ function AddOfficer({ roles, onClose, onSaved }: { roles: string[]; onClose: () 
   const add = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); setErr(null)
     const body = Object.fromEntries([...new FormData(e.currentTarget).entries()].filter(([, v]) => v !== ''))
-    try { await apost('/admin/users', body); onSaved() } catch (e: any) { setErr(e.message) }
+    try { await apost('/admin/users', body); toast.ok('Account created'); onSaved() } catch (e: any) { setErr(e.message) }
   }
   return (
     <Modal open onClose={onClose} title="Add officer" dark>
@@ -226,33 +224,23 @@ function AddOfficer({ roles, onClose, onSaved }: { roles: string[]; onClose: () 
 function SosActions({ officers }: { officers: Officer[] }) {
   const nav = useNavigate()
   const [actor, setActor] = useState('')
-  const [page, setPage] = useState(1)
-  const log = useLoad<any>(`/admin/team/sos-actions?page=${page}${actor ? `&actor_id=${actor}` : ''}`)
   const describe = (l: any) => l.action === 'status' ? <>Marked <b className="text-white">{SOS_LABEL[l.to]?.toLowerCase() ?? l.to}</b>{l.from && <span className="text-console-mute"> (was {SOS_LABEL[l.from]?.toLowerCase() ?? l.from})</span>}</>
     : l.action === 'assigned' ? <>Assigned a responder</> : <>Added a note</>
+  const columns: Col<any>[] = [
+    { key: 'at', label: 'When', sort: true, className: 'whitespace-nowrap text-console-mute', render: (l) => dateTime(l.at) },
+    { key: 'officer', label: 'Officer', render: (l) => <><span className="block font-semibold text-white">{l.actor.name}</span><span className="text-xs text-console-mute">{ROLE[l.actor.role] ?? l.actor.role}</span></> },
+    { key: 'incident', label: 'Incident', render: (l) => l.incident.reference ? <button className="font-mono text-console-link hover:underline" onClick={() => nav(`/admin/sos/${l.incident.id}`)}>{l.incident.reference}</button> : '—' },
+    { key: 'action', label: 'Action', sort: true, render: describe },
+    { key: 'notes', label: 'Notes', className: 'max-w-[360px] text-console-mute', render: (l) => <span className="line-clamp-2">{l.notes ?? '—'}</span> },
+  ]
   return (
-    <section className="c-panel">
-      <div className="flex flex-wrap items-center gap-2 border-b border-console-line px-4 py-3">
-        <h2 className="mr-auto font-semibold text-white">Who took action on SOS incidents</h2>
+    <DataTable<any> title="Who took action on SOS incidents" source={`/admin/team/sos-actions${actor ? `?actor_id=${actor}` : ''}`} columns={columns} rowKey={(l) => l.id}
+      defaultSort={{ k: 'at', dir: 'desc' }} searchPlaceholder="Officer, incident or note" empty="No SOS actions yet."
+      filters={<>
         <label htmlFor="sa-actor" className="sr-only">Officer</label>
-        <select id="sa-actor" className="c-field max-w-[240px]" value={actor} onChange={(e) => { setActor(e.target.value); setPage(1) }}>
+        <select id="sa-actor" className="c-field w-auto max-w-[240px]" value={actor} onChange={(e) => setActor(e.target.value)}>
           <option value="">All officers</option>{officers.filter((o) => o.sos.actions > 0).map((o) => <option key={o.id} value={o.id}>{o.name} ({o.sos.actions})</option>)}
         </select>
-      </div>
-      {!log.data ? <Loading /> : <>
-        <Table head={['When', 'Officer', 'Incident', 'Action', 'Notes']} empty={!log.data.data.length}>
-          {log.data.data.map((l: any) => (
-            <tr key={l.id}>
-              <td className="c-td whitespace-nowrap text-console-mute">{dateTime(l.at)}</td>
-              <td className="c-td"><span className="block font-semibold text-white">{l.actor.name}</span><span className="text-xs text-console-mute">{ROLE[l.actor.role] ?? l.actor.role}</span></td>
-              <td className="c-td">{l.incident.reference ? <button className="font-mono text-console-link hover:underline" onClick={() => nav(`/admin/sos/${l.incident.id}`)}>{l.incident.reference}</button> : '—'}</td>
-              <td className="c-td">{describe(l)}</td>
-              <td className="c-td max-w-[360px] text-console-mute"><span className="line-clamp-2">{l.notes ?? '—'}</span></td>
-            </tr>
-          ))}
-        </Table>
-        <Pager page={log.data.current_page} last={log.data.last_page} onPage={setPage} />
-      </>}
-    </section>
+      </>} />
   )
 }

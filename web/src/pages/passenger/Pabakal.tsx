@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { InProgressGate } from './InProgress'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import MapView, { type MarkerSpec } from '../../components/Map'
 import { Banner, Modal, Spinner } from '../../components/ui'
-import { IconBack, IconChevronRight, IconPin, IconPlus, IconSearch, IconStore, IconX } from '../../components/icons'
+import { IconBasket, IconChevronRight, IconList, IconPin, IconPlus, IconSearch, IconStore, IconX } from '../../components/icons'
+import { ArtShopping } from '../../components/illustrations'
 import { api, newKey } from '../../lib/api'
 import { useConfig } from '../../lib/config'
 import { reverseGeocode } from '../../lib/geo'
@@ -13,10 +14,13 @@ import type { DeliverTo, FoodOrder } from '../../lib/food'
 import type { Me } from './Account'
 import PromoField, { type AppliedPromo } from '../../components/PromoField'
 import { locationSignals } from '../../lib/native'
+import ItemRows, { BulletLines } from '../../components/ItemRows'
+import { itemLine, type List } from '../../lib/ilista'
+import { FareBar, RouteRow, ServiceHero, useScrolled } from '../../components/screen'
 
 export type Place = { name: string; address: string | null; lat: number; lng: number }
-type Quote = { delivery_fee: number; buy_fee: number; distance_m: number; approximate: boolean; max_budget: number; extra_store_fee: number; extra_fee: number; max_stores: number }
-export type Near = { nearby: number; nearest_m: number | null; groups: { id: number; name: string; color: string; members: number; online_nearby: number }[] }
+type Quote = { delivery_fee: number; distance_m: number; approximate: boolean; max_budget: number; extra_store_fee: number; extra_fee: number; max_stores: number }
+export type Near = { nearby: number; nearest_m: number | null }
 
 /**
  * Pabakal: "buy it for me". Name a store and list what you want. Every free rider nearby is notified;
@@ -37,6 +41,31 @@ function PabakalForm({ deliverTo, onChangeAddress, me }: { deliverTo: DeliverTo 
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const key = useRef<string | null>(null)
+  const { ref: scroller, scrolled } = useScrolled(150)
+
+  // iLista: a shopping list saved "for later" is offered here when its time comes (or when its reminder was tapped).
+  // Nothing is filled in until the user allows it, and nothing is ordered until they tap "Send to riders".
+  const [params, setParams] = useSearchParams()
+  const [lists, setLists] = useState<List[]>([])
+  const [offer, setOffer] = useState<List | null>(null)
+  const [fromList, setFromList] = useState<List | null>(null)
+  const [pickList, setPickList] = useState(false)
+  useEffect(() => {
+    let alive = true
+    api<{ lists: List[] }>('/passenger/ilista/lists/for-pabakal', { scope: 'passenger' }).then((r) => {
+      if (!alive) return
+      setLists(r.lists)
+      const want = Number(params.get('list')) || null
+      setOffer(r.lists.find((l) => l.id === want) ?? r.lists.find((l) => l.due) ?? null)
+    }).catch(() => {})
+    return () => { alive = false }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const applyList = (l: List) => {
+    setList((l.items ?? []).filter((i) => !i.done).map(itemLine).join('\n').slice(0, 1000))
+    if (l.store && !store) setStore(l.store)
+    setFromList(l); setOffer(null); setPickList(false)
+    if (params.get('list')) setParams({}, { replace: true })
+  }
 
   const at = store ?? deliverTo
   const near = usePoll<Near>(at ? `/passenger/food/pabakal/riders?lat=${at.lat.toFixed(5)}&lng=${at.lng.toFixed(5)}` : null, 20000, 'passenger').data
@@ -51,7 +80,7 @@ function PabakalForm({ deliverTo, onChangeAddress, me }: { deliverTo: DeliverTo 
   }, [store?.lat, store?.lng, deliverTo?.lat, deliverTo?.lng, stops]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { key.current = null }, [list, note, store, deliverTo, promo, extras])
   const maxStores = quote?.max_stores ?? 4
-  const perStore = quote?.extra_store_fee ?? 20
+  const perStore = quote?.extra_store_fee ?? 15
 
   const emptyStore = extras.find((x) => x.items.trim().length < 2)
   const missing = !store ? 'Choose where to buy' : !deliverTo ? 'Set your address' : list.trim().length < 3 ? (extras.length ? `Add what to buy at ${store.name}` : 'Add what to buy')
@@ -68,6 +97,7 @@ function PabakalForm({ deliverTo, onChangeAddress, me }: { deliverTo: DeliverTo 
         deliver_note: note.trim() || undefined, promo_code: promo?.code,
         extra_stores: extras.map((x) => ({ name: x.name, address: x.address ?? undefined, lat: x.lat, lng: x.lng, items: x.items.trim() })),
         ...(await locationSignals(true)) } }) // fake-GPS or rooted phones cannot order
+      if (fromList) api(`/passenger/ilista/lists/${fromList.id}/used`, { scope: 'passenger', body: { order_id: r.order.id } }).catch(() => {})
       nav(`/ride/food/orders/${r.order.id}`, { replace: true })
     } catch (e: any) {
       setErr(e.message)
@@ -75,60 +105,63 @@ function PabakalForm({ deliverTo, onChangeAddress, me }: { deliverTo: DeliverTo 
     } finally { setBusy(false) }
   }
 
+  const first = me.name?.split(' ')[0]
+  const storeCount = (store ? 1 : 0) + extras.length
+
   return (
     <div className="screen-in flex h-full flex-col bg-paper">
-      <header className="flex items-center gap-3 bg-white px-4 pb-3 pt-[max(0.9rem,env(safe-area-inset-top))]">
-        <button className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-paper active:scale-95" onClick={() => nav('/ride')} aria-label="Back"><IconBack size={22} /></button>
-        <div><h1 className="text-xl font-bold leading-tight">Pabakal</h1><p className="text-sm text-ink-3">A rider buys it for you</p></div>
-      </header>
-
-      <main className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3 pb-40">
-        {/* Route: store → you */}
-        <section className="relative rounded-2xl bg-white shadow-card">
-          <span className="absolute bottom-[34px] left-[33px] top-[34px] w-px border-l-2 border-dotted border-line-2" aria-hidden />
-          <button onClick={() => setPicker('main')} className="flex min-h-[64px] w-full items-center gap-3 px-4 py-3 text-left">
-            <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sky-100 text-sky-700"><IconStore size={18} /></span>
-            <span className="min-w-0 flex-1">
-              {store ? <><span className="block truncate font-semibold">{store.name}</span><span className="block truncate text-xs text-ink-3">{store.address ?? 'Pinned on map'}</span></>
-                : <span className="block font-semibold text-sky-700">Where should we buy?</span>}
-            </span>
-            <IconChevronRight size={18} className="text-ink-4" />
-          </button>
-          {/* More stores on the same trip */}
+      <main ref={scroller as React.RefObject<HTMLElement>} className="min-h-0 flex-1 overflow-y-auto pb-64">
+        <ServiceHero title="Pabakal" onBack={() => nav('/ride')} scrolled={scrolled} line={<>What should we buy for you{first ? `, ${first}` : ''}?</>} art={<ArtShopping size={120} />} />
+        <div className="relative -mt-12 space-y-3 px-4">
+        {/* Route: store(s) → you */}
+        <section className="overflow-hidden rounded-[24px] bg-white shadow-card">
+          <RouteRow line="down" icon={<IconStore size={18} />} label={extras.length ? 'Store 1' : 'Buy from'} onClick={() => setPicker('main')}
+            title={store ? store.name : 'Where should we buy?'} sub={store ? store.address ?? 'Pinned on map' : undefined} placeholder={!store} />
           {extras.map((x, i) => (
-            <div key={i} className="flex min-h-[56px] items-center gap-3 border-t border-line px-4 py-2.5 ml-[44px] pl-4">
-              <span className="relative z-10 -ml-[44px] grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sky-100 text-sky-700"><IconStore size={18} /></span>
-              <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{x.name}</span><span className="block truncate text-xs text-ink-3">Store {i + 2} · +{peso(perStore)}</span></span>
-              <button className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-3 hover:bg-paper hover:text-ink" onClick={() => setExtras((e) => e.filter((_, j) => j !== i))} aria-label={`Remove ${x.name}`}><IconX size={18} /></button>
-            </div>
+            <RouteRow key={i} line="both" divider icon={<IconStore size={18} />} label={`Store ${i + 2} · +${peso(perStore)}`} title={x.name}
+              trailing={<button className="tap-44 relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-3 hover:bg-paper hover:text-ink" onClick={() => setExtras((e) => e.filter((_, j) => j !== i))} aria-label={`Remove ${x.name}`}><IconX size={18} /></button>} />
           ))}
           {store && 1 + extras.length < maxStores && (
-            <button onClick={() => setPicker('extra')} className="ml-[60px] flex min-h-[44px] items-center gap-1.5 border-t border-line pr-4 text-sm font-semibold text-sky-700" style={{ width: 'calc(100% - 60px)' }}>
-              <IconPlus size={16} />Buy at another store too<span className="ml-auto font-normal text-ink-3">+{peso(perStore)} each</span>
-            </button>
+            <RouteRow line="both" divider icon={<IconPlus size={18} />} title="Buy at another store too" placeholder onClick={() => setPicker('extra')}
+              trailing={<span className="shrink-0 t-caption text-ink-3">+{peso(perStore)} each</span>} />
           )}
-          <div className="mx-4 ml-[60px] border-t border-line" />
-          <button onClick={onChangeAddress} className="flex min-h-[64px] w-full items-center gap-3 px-4 py-3 text-left">
-            <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700"><IconPin size={18} /></span>
-            <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{deliverTo ? deliverTo.address ?? 'Your location' : 'Set delivery address'}</span><span className="block text-xs text-ink-3">Deliver to</span></span>
-            <IconChevronRight size={18} className="text-ink-4" />
-          </button>
+          <RouteRow line="up" divider icon={<IconPin size={18} />} label="Deliver to" onClick={onChangeAddress}
+            title={deliverTo ? deliverTo.address ?? 'Your location' : 'Set delivery address'} placeholder={!deliverTo} />
         </section>
+
+        {offer && (
+          <section className="rounded-[24px] bg-brand-50 p-4 ring-1 ring-inset ring-brand/15" aria-label="Your iLista list">
+            <div className="flex items-start gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-white text-brand-700"><IconList size={20} /></span>
+              <div className="min-w-0">
+                <p className="font-semibold">{offer.due ? 'Your list is ready to buy' : 'Use your iLista list?'}</p>
+                <p className="text-sm text-ink-3">{offer.name} · {offer.items?.length ?? 0} item{offer.items?.length === 1 ? '' : 's'}{offer.store ? ` from ${offer.store.name}` : ''}</p>
+              </div>
+            </div>
+            <BulletLines className="mt-3" text={(offer.items ?? []).slice(0, 4).map(itemLine).join('\n')} />
+            {(offer.items?.length ?? 0) > 4 && <p className="mt-1 text-sm text-ink-3">and {(offer.items?.length ?? 0) - 4} more</p>}
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button className="btn-ghost" onClick={() => { setOffer(null); if (params.get('list')) setParams({}, { replace: true }) }}>Not now</button>
+              <button className="btn-brand" onClick={() => applyList(offer)}>Allow, use it</button>
+            </div>
+          </section>
+        )}
 
         {/* What to buy */}
         {/* One list per store when buying at more than one, so the rider knows what to get where. */}
-        <section className="rounded-2xl bg-white p-4 shadow-card">
-          <p className="font-semibold">What to buy</p>
-          {extras.length > 0 && <label htmlFor="pb-list" className="mt-3 flex items-center gap-2 text-sm font-semibold"><span className="grid h-6 w-6 place-items-center rounded-full bg-sky-100 text-[11px] font-bold text-sky-700">1</span><span className="truncate">{store?.name}</span></label>}
-          {!extras.length && <label htmlFor="pb-list" className="sr-only">What to buy</label>}
-          <textarea id="pb-list" rows={3} className="field mt-2 min-h-[96px] py-3 leading-relaxed" maxLength={1000} value={list} onChange={(e) => setList(e.target.value)}
-            placeholder={'2 pcs chicken with rice\n1 large fries'} />
+        <section className="rounded-[24px] bg-white p-4 shadow-card">
+          <div className="flex items-center justify-between gap-2">
+            <p className="t-headline">Shopping list</p>
+            {!offer && lists.length > 0 && <button className="flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-brand-700" onClick={() => setPickList(true)}><IconList size={16} />From iLista</button>}
+          </div>
+          {fromList && <p className="mt-1 text-sm text-ink-3">Filled from your list “{fromList.name}”. Change anything before you send.</p>}
+          {extras.length > 0 && <p className="mt-3 flex items-center gap-2 text-sm font-semibold"><span className="grid h-6 w-6 place-items-center rounded-full bg-brand-50 t-caption font-semibold text-brand-700">1</span><span className="truncate">{store?.name}</span></p>}
+          <div className="mt-2"><ItemRows id="pb-list" label={extras.length ? `What to buy at ${store?.name}` : 'What to buy'} value={list} onChange={setList} /></div>
           {extras.map((x, i) => (
             <div key={i}>
-              <label htmlFor={`pb-list-${i}`} className="mt-4 flex items-center gap-2 text-sm font-semibold"><span className="grid h-6 w-6 place-items-center rounded-full bg-sky-100 text-[11px] font-bold text-sky-700">{i + 2}</span><span className="truncate">{x.name}</span></label>
-              <textarea id={`pb-list-${i}`} rows={3} className="field mt-2 min-h-[88px] py-3 leading-relaxed" maxLength={1000} value={x.items}
-                onChange={(e) => { const v = e.target.value; setExtras((all) => all.map((y, j) => (j === i ? { ...y, items: v } : y))) }}
-                placeholder={`What to buy at ${x.name}`} />
+              <p className="mt-4 flex items-center gap-2 text-sm font-semibold"><span className="grid h-6 w-6 place-items-center rounded-full bg-brand-50 t-caption font-semibold text-brand-700">{i + 2}</span><span className="truncate">{x.name}</span></p>
+              <div className="mt-2"><ItemRows id={`pb-list-${i}`} label={`What to buy at ${x.name}`} placeholder={`What to buy at ${x.name}`} value={x.items}
+                onChange={(v) => setExtras((all) => all.map((y, j) => (j === i ? { ...y, items: v } : y)))} /></div>
             </div>
           ))}
           <p className="mt-2 text-xs text-ink-3">The rider pays first and sends you the receipt. You pay the receipt amount plus the fee on delivery. You and the rider can still change the list until the items are bought.</p>
@@ -136,28 +169,40 @@ function PabakalForm({ deliverTo, onChangeAddress, me }: { deliverTo: DeliverTo 
 
         <OpenToRiders near={near} />
 
-        <section className="rounded-2xl bg-white p-4 shadow-card">
-          <PromoField ctx={quote ? { type: 'pabakal', rider_group_id: null, subtotal: 0, delivery_fee: quote.delivery_fee } : null} value={promo} onChange={setPromo} />
+        <section className="rounded-[24px] bg-white p-4 shadow-card">
+          <PromoField ctx={quote ? { type: 'pabakal', subtotal: 0, delivery_fee: quote.delivery_fee } : null} value={promo} onChange={setPromo} />
         </section>
 
         {noteOpen
           ? <input autoFocus aria-label="Note to rider" className="field bg-white" maxLength={200} placeholder="Landmark, gate colour…" value={note} onChange={(e) => setNote(e.target.value)} />
-          : <button className="px-1 text-sm font-semibold text-sky-700" onClick={() => setNoteOpen(true)}>+ Add a note for the rider</button>}
+          : <button className="flex min-h-[44px] items-center gap-2 t-body font-semibold text-brand-700" onClick={() => setNoteOpen(true)}><IconPlus size={18} />Add a note for the rider</button>}
 
         {(qErr || err) && <Banner tone="error">{err ?? qErr}</Banner>}
+        </div>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-        <div className="mx-auto max-w-lg">
-          <div className="mb-2.5 flex items-baseline justify-between text-sm">
-            <span className="text-ink-3">Cash on delivery{quote?.extra_fee ? <> · incl. {peso(quote.extra_fee)} for {extras.length} more store{extras.length > 1 ? 's' : ''}</> : null}</span>
-            <span className="tnum">{quote ? <><span className="text-ink-3">items + </span>{promo ? <><s className="text-ink-4">{peso(quote.delivery_fee)}</s> <b className="font-semibold">{peso(Math.max(0, quote.delivery_fee - promo.discount))} fee</b></> : <b className="font-semibold">{peso(quote.delivery_fee)} fee</b>}</> : <span className="text-ink-4">fee shown after you pick a store</span>}</span>
-          </div>
-          <button className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-sky-700 px-5 font-semibold text-white transition-colors hover:bg-sky-800 disabled:bg-sky-700/40" disabled={!!missing || !quote || busy} onClick={place}>
-            {busy ? <Spinner /> : missing ?? (!quote ? 'Checking…' : 'Send to riders')}
-          </button>
-        </div>
-      </div>
+      <FareBar strip={<>Cash on delivery · receipt + fee{quote?.distance_m ? <span className="ml-auto tnum">{km(quote.distance_m)}</span> : null}</>}
+        icon={<IconBasket size={22} />} title={`Pabakal${storeCount > 1 ? ` · ${storeCount} stores` : ''}`}
+        sub={quote?.extra_fee ? `Fee incl. ${peso(quote.extra_fee)} for ${extras.length} more store${extras.length > 1 ? 's' : ''}` : 'Rider fee, items paid as on the receipt'}
+        price={quote ? peso(promo ? Math.max(0, quote.delivery_fee - promo.discount) : quote.delivery_fee) : <span className="t-body text-ink-4">—</span>}
+        was={quote && promo ? peso(quote.delivery_fee) : undefined}>
+        <button className="btn-brand w-full" disabled={!!missing || !quote || busy} onClick={place}>
+          {busy ? <Spinner /> : missing ?? (!quote ? 'Checking…' : 'Send to riders')}
+        </button>
+      </FareBar>
+      <Modal open={pickList} onClose={() => setPickList(false)} title="Use a list from iLista">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line">
+          {lists.map((l) => (
+            <li key={l.id}>
+              <button className="flex min-h-[64px] w-full items-center gap-3 px-4 py-3 text-left hover:bg-paper" onClick={() => applyList(l)}>
+                <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{l.name}</span>
+                  <span className="block truncate text-sm text-ink-3">{l.items?.length ?? 0} to buy{l.store ? ` · ${l.store.name}` : ''}</span></span>
+                <IconChevronRight size={18} className="text-ink-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Modal>
       {picker && <StorePicker near={deliverTo} title={picker === 'extra' ? `Store ${extras.length + 2}: where else should the rider buy?` : undefined} onClose={() => setPicker(false)}
         onPick={(p) => { if (picker === 'extra') setExtras((e) => [...e, { ...p, items: '' }]); else setStore(p); setPicker(false) }} />}
     </div>
@@ -165,18 +210,18 @@ function PabakalForm({ deliverTo, onChangeAddress, me }: { deliverTo: DeliverTo 
 }
 
 export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <button type="button" onClick={onClick} aria-pressed={on} className={`h-10 rounded-full border-2 px-4 text-[15px] font-semibold tnum transition-colors ${on ? 'border-sky-700 bg-sky-50 text-sky-800' : 'border-line text-ink-2 hover:border-line-2'}`}>{children}</button>
+  return <button type="button" onClick={onClick} aria-pressed={on} className={`min-h-[44px] rounded-2xl px-4 t-body font-semibold tnum transition-colors ${on ? 'bg-brand-700 text-white' : 'bg-ink/[0.06] text-ink hover:bg-ink/10'}`}>{children}</button>
 }
 
 /** No rider choice: the request is open to every free rider nearby, and the first to accept gets it. */
 export function OpenToRiders({ near }: { near: Near | null | undefined }) {
   return (
-    <section className="flex items-start gap-3 rounded-2xl bg-white p-4 shadow-card">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sky-100 text-sky-700"><IconPin size={18} /></span>
+    <section className="flex items-start gap-3 rounded-[24px] bg-white p-4 shadow-card">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700"><IconPin size={18} /></span>
       <div className="min-w-0">
         <p className="font-semibold">Open to all riders nearby</p>
         <p className="mt-0.5 text-sm text-ink-3">The first rider to accept takes the job and chats with you here.</p>
-        <p className="mt-1.5 text-xs font-semibold text-sky-700">{!near ? 'Checking riders…' : near.nearby ? `${near.nearby} rider${near.nearby > 1 ? 's' : ''} online nearby${near.nearest_m ? ` · nearest ${km(near.nearest_m)}` : ''}` : 'All riders will be notified'}</p>
+        <p className="mt-2 t-caption font-semibold text-brand-700">{!near ? 'Checking riders…' : near.nearby ? `${near.nearby} rider${near.nearby > 1 ? 's' : ''} online nearby${near.nearest_m ? ` · nearest ${km(near.nearest_m)}` : ''}` : 'All riders will be notified'}</p>
       </div>
     </section>
   )
@@ -220,7 +265,7 @@ export function StorePicker({ near, onClose, onPick, title = 'Where should the r
       {loading && <div className="py-3 text-center"><Spinner className="h-4 w-4 text-ink-3" /></div>}
       {!!res.length && (
         <ul className="mt-2 max-h-48 divide-y divide-line overflow-y-auto rounded-xl border border-line">
-          {res.map((r, i) => <li key={i}><button className="w-full px-3.5 py-2.5 text-left hover:bg-paper" onClick={() => onPick({ name: r.name, address: r.address, lat: r.lat, lng: r.lng })}><span className="block truncate font-medium">{r.name}</span><span className="block truncate text-xs text-ink-3">{r.address}</span></button></li>)}
+          {res.map((r, i) => <li key={i}><button className="w-full px-4 py-2.5 text-left hover:bg-paper" onClick={() => onPick({ name: r.name, address: r.address, lat: r.lat, lng: r.lng })}><span className="block truncate font-medium">{r.name}</span><span className="block truncate text-xs text-ink-3">{r.address}</span></button></li>)}
         </ul>
       )}
       {msg && <p className="mt-2 text-sm text-ink-3">{msg}</p>}

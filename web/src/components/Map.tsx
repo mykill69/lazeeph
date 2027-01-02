@@ -5,13 +5,14 @@ import type { LngLatLike, Map as MLMap, Marker, MapMouseEvent } from 'maplibre-g
 import 'maplibre-gl/dist/maplibre-gl.css'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { useEffect, useRef } from 'react'
-import { TRIKE_SVG } from './icons'
+import { MOTO_SVG, TRIKE_SVG } from './icons'
 
 // MapLibre 6 ships its worker as a separate module; bundle it with Vite and point the library at it.
 maplibregl.setWorkerUrl(workerUrl)
 
 export type MarkerKind = 'store' | 'trike' | 'trike-selected' | 'trike-busy' | 'trike-stale' | 'trike-self' | 'me' | 'passenger' | 'pickup' | 'pickup-pin' | 'dest' | 'stop' | 'sos' | 'sos-coarse' | 'officer' | 'officer-off' | 'officer-selected' | 'customer' | 'customer-area'
-export type MarkerSpec = { id: string; lng: number; lat: number; kind: MarkerKind; heading?: number | null; label?: string; onClick?: () => void }
+/** vehicle: for the trike-* kinds, 'moto' draws a motorcycle (a rider) instead of a tricycle. */
+export type MarkerSpec = { id: string; lng: number; lat: number; kind: MarkerKind; vehicle?: 'trike' | 'moto'; heading?: number | null; label?: string; onClick?: () => void }
 export type RouteSpec = { id: string; coordinates: [number, number][]; color: string; dashed?: boolean; width?: number }
 
 type Props = {
@@ -34,10 +35,10 @@ type Props = {
 const stop = (bg: string, radius: string) =>
   `<div style="width:26px;height:26px;border-radius:${radius};background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(22,24,27,.28)"><div style="width:14px;height:14px;border-radius:${radius};background:${bg}"></div></div>`
 
-function html(kind: MarkerKind, dark: boolean): string {
+function html(kind: MarkerKind, dark: boolean, moto = false): string {
   const ring = dark ? '#1E1611' : '#fff'
   const trike = (color: string, bg = ring, size = 38) =>
-    `<div class="trike-rot" style="width:${size}px;height:${size}px;border-radius:9999px;background:${bg};display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.28);border:2px solid ${color};color:${color}">${TRIKE_SVG(color)}</div>`
+    `<div class="trike-rot" style="width:${size}px;height:${size}px;border-radius:9999px;background:${bg};display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.28);border:2px solid ${color};color:${color}">${(moto ? MOTO_SVG : TRIKE_SVG)(color)}</div>`
   switch (kind) {
     case 'trike': return trike('rgb(var(--brand))')
     case 'trike-selected': return trike('#fff', 'rgb(var(--brand))', 46)
@@ -70,7 +71,7 @@ function html(kind: MarkerKind, dark: boolean): string {
   }
 }
 
-type Live = { m: Marker; kind: MarkerKind; anim?: number; angle?: number }
+type Live = { m: Marker; kind: MarkerKind; moto?: boolean; anim?: number; angle?: number }
 
 /** How long a vehicle takes to glide to its next reported spot: about one location update (3 s). */
 const GLIDE_MS = 3000
@@ -152,15 +153,15 @@ export default function MapView({ styleUrl, center, zoom, markers = [], routes =
     for (const s of markers) {
       seen.add(s.id)
       let entry = live.current.get(s.id)
-      if (entry && entry.kind !== s.kind) { entry.m.remove(); live.current.delete(s.id); entry = undefined }
+      if (entry && (entry.kind !== s.kind || !!entry.moto !== (s.vehicle === 'moto'))) { entry.m.remove(); live.current.delete(s.id); entry = undefined }
       if (!entry) {
         const node = document.createElement('div')
         node.className = 'trike-marker'
-        node.innerHTML = html(s.kind, dark)
+        node.innerHTML = html(s.kind, dark, s.vehicle === 'moto')
         if (s.label) { node.setAttribute('aria-label', s.label); node.title = s.label }
         if (s.onClick) { node.style.cursor = 'pointer'; node.setAttribute('role', 'button'); node.tabIndex = 0 }
         const marker = new maplibregl.Marker({ element: node, anchor: s.kind === 'pickup-pin' ? 'bottom' : 'center' }).setLngLat([s.lng, s.lat]).addTo(m)
-        entry = { m: marker, kind: s.kind }
+        entry = { m: marker, kind: s.kind, moto: s.vehicle === 'moto' }
         live.current.set(s.id, entry)
       }
       const vehicle = s.kind.startsWith('trike')

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useConfig } from '../../lib/config'
-import { ErrorNote, Loading, PageHead, Pill, Table, apost, can, useLoad, useStaff } from './aui'
+import { act, apost, can, change, ErrorNote, PageHead, Pill, useLoad, useStaff, toast } from './aui'
+import DataTable, { type Col } from './DataTable'
 
 type Announcement = {
   id: number; kind: 'news' | 'safety' | 'deal' | 'system'; title: string; body: string; link: string | null; at: string
@@ -8,6 +9,7 @@ type Announcement = {
 }
 const KIND: Record<Announcement['kind'], [string, string]> = { news: ['News', 'sky'], safety: ['Safety', 'red'], deal: ['Deal', 'amber'], system: ['From LazeePH', 'violet'] }
 const LINKS: [string, string][] = [['', 'No link'], ['/ride/book', 'Book a ride'], ['/ride/food', 'Kaon (food)'], ['/ride/food/pabakal', 'Pabakal'], ['/ride/food/padala', 'Padala'], ['/ride/inbox?tab=deals', 'Deals'], ['/ride/account', 'Account']]
+const upcoming = (a: Announcement) => !!a.starts_at && new Date(a.starts_at) > new Date()
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—')
 
 /**
@@ -17,7 +19,7 @@ const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString('en-PH'
 export default function Announcements() {
   const staff = useStaff()
   const { city } = useConfig()
-  const { data, error, reload } = useLoad<{ announcements: Announcement[] }>('/admin/announcements')
+  const { data, error, reload, setData } = useLoad<{ announcements: Announcement[] }>('/admin/announcements')
   const [form, setForm] = useState({ kind: 'news', title: '', body: '', link_url: '', starts_at: '', ends_at: '', everywhere: false })
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -33,13 +35,26 @@ export default function Announcements() {
         starts_at: form.starts_at ? new Date(form.starts_at).toISOString() : null, ends_at: form.ends_at ? new Date(form.ends_at).toISOString() : null,
         ...(superAdmin ? { city_id: form.everywhere ? null : city.id } : {}),
       })
-      setForm({ kind: 'news', title: '', body: '', link_url: '', starts_at: '', ends_at: '', everywhere: false }); reload()
+      setForm({ kind: 'news', title: '', body: '', link_url: '', starts_at: '', ends_at: '', everywhere: false }); toast.ok('Posted to the inbox'); reload()
     } catch (e: any) { setErr(e.message) } finally { setBusy(false) }
   }
   const end = async (a: Announcement) => {
     if (!confirm(`Take down “${a.title}” now?`)) return
-    try { await apost(`/admin/announcements/${a.id}/end`); reload() } catch (e: any) { setErr(e.message) }
+    void act(() => apost(`/admin/announcements/${a.id}/end`), { done: `“${a.title}” taken down`, after: reload,
+      apply: () => change(setData, (d) => ({ ...d, announcements: d.announcements.filter((x) => x.id !== a.id) })) })
   }
+
+  const cols: Col<Announcement>[] = [
+    { key: 'message', label: 'Message', className: 'max-w-[360px]', sort: (a) => a.title, text: (a) => `${a.title} ${a.body} ${a.link ?? ''}`,
+      render: (a) => <><p className="font-semibold text-white">{a.title}</p><p className="line-clamp-2 text-xs text-console-mute">{a.body}</p>{a.link && <p className="font-mono text-[11px] text-console-mute">{a.link}</p>}</> },
+    { key: 'type', label: 'Type', sort: (a) => KIND[a.kind][0], render: (a) => <Pill tone={KIND[a.kind][1]}>{KIND[a.kind][0]}</Pill> },
+    { key: 'shown', label: 'Shown', className: 'text-xs', sort: (a) => a.starts_at ?? a.at, text: (a) => a.city ?? 'Every city',
+      render: (a) => <>{when(a.starts_at ?? a.at)} → {a.ends_at ? when(a.ends_at) : 'no end'}<p className="text-console-mute">{a.city ?? 'Every city'}</p></> },
+    { key: 'author', label: 'Posted by', className: 'text-xs', sort: (a) => a.author ?? 'System', render: (a) => a.author ?? 'System' },
+    { key: 'status', label: 'Status', sort: (a) => (a.live ? 'Showing' : upcoming(a) ? 'Scheduled' : 'Ended'),
+      render: (a) => <Pill tone={a.live ? 'green' : 'slate'}>{a.live ? 'Showing' : upcoming(a) ? 'Scheduled' : 'Ended'}</Pill> },
+    { key: 'act', label: '', align: 'right', render: (a) => (a.live || upcoming(a)) && <button className="c-btn-ghost" onClick={() => end(a)}>Take down</button> },
+  ]
 
   return (
     <>
@@ -66,22 +81,7 @@ export default function Announcements() {
         </div>
       </form>
 
-      {!data ? <Loading /> : (
-        <div className="c-panel overflow-hidden">
-          <Table head={['Message', 'Type', 'Shown', 'Posted by', 'Status', '']} empty={!data.announcements.length}>
-            {data.announcements.map((a) => (
-              <tr key={a.id}>
-                <td className="c-td max-w-[360px]"><p className="font-semibold text-white">{a.title}</p><p className="line-clamp-2 text-xs text-console-mute">{a.body}</p>{a.link && <p className="font-mono text-[11px] text-console-mute">{a.link}</p>}</td>
-                <td className="c-td"><Pill tone={KIND[a.kind][1]}>{KIND[a.kind][0]}</Pill></td>
-                <td className="c-td text-xs">{when(a.starts_at ?? a.at)} → {a.ends_at ? when(a.ends_at) : 'no end'}<p className="text-console-mute">{a.city ?? 'Every city'}</p></td>
-                <td className="c-td text-xs">{a.author ?? 'System'}</td>
-                <td className="c-td"><Pill tone={a.live ? 'green' : 'slate'}>{a.live ? 'Showing' : a.starts_at && new Date(a.starts_at) > new Date() ? 'Scheduled' : 'Ended'}</Pill></td>
-                <td className="c-td text-right">{(a.live || (a.starts_at && new Date(a.starts_at) > new Date())) && <button className="c-btn-ghost" onClick={() => end(a)}>Take down</button>}</td>
-              </tr>
-            ))}
-          </Table>
-        </div>
-      )}
+      <DataTable<Announcement> title="Posted" rows={data?.announcements ?? null} rowKey={(a) => a.id} columns={cols} searchPlaceholder="Search title, message, city" />
     </>
   )
 }

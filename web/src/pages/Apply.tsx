@@ -4,6 +4,7 @@ import { api } from '../lib/api'
 import { shrinkPhotos } from '../lib/images'
 import { useConfig } from '../lib/config'
 import { Banner, Spinner } from '../components/ui'
+import { LegalLink } from '../components/LegalSheet'
 
 function Field({ errors, name, label, type = 'text', required = true, hint, ...rest }: { errors: Record<string, string[]>; name: string; label: string; type?: string; required?: boolean; hint?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
 return (
@@ -56,16 +57,16 @@ export default function Apply() {
     <main className="min-h-full bg-paper pb-16">
       <header className="sticky top-0 z-10 border-b border-line bg-paper/95 px-5 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
-          <p className="font-semibold">Driver accreditation</p>
+          <p className="font-semibold">Driver application</p>
           <Link to="/" className="text-sm font-semibold text-ink-3 hover:text-ink">Close</Link>
         </div>
       </header>
       <form onSubmit={submit} className="mx-auto max-w-xl space-y-8 px-5 pt-8" noValidate={false}>
         <div>
-          <p className="eyebrow">{city.office.short_name} · {city.name}</p>
+          <p className="eyebrow">{city.app_name} · {city.name}</p>
           <h1 className="mt-2 text-[28px] font-semibold leading-tight">Apply to drive</h1>
         </div>
-        <Banner>Only drivers approved by the {city.office.name} ({city.office.short_name}) can accept bookings. Bring the original documents when {city.office.short_name} contacts you.</Banner>
+        <Banner>Only drivers checked and approved by LazeePH can accept bookings. Bring the original documents when LazeePH contacts you.</Banner>
         {city.driver_requirements.length > 0 && (
           <section>
             <h2 className="border-b border-line pb-2 font-semibold">Requirements</h2>
@@ -107,8 +108,12 @@ export default function Apply() {
           <Field errors={errors} name="documents[]" label="Supporting documents" type="file" accept="image/*,application/pdf" multiple required={false} hint="Up to 6 files: license, OR/CR, MTOP, clearances (JPG, PNG or PDF, max 6 MB each)." />
         </section>
         {err && <Banner tone="error">{err}</Banner>}
+        <div className="text-sm text-ink-2">
+          By submitting, you agree to the <LegalLink doc="terms" /> and confirm you have read the <LegalLink doc="privacy" />, including how
+          your documents and photos are used.
+        </div>
         <button className="btn-ink w-full" disabled={busy}>{busy ? <Spinner /> : 'Submit application'}</button>
-        <p className="text-center text-xs text-ink-3">Your documents are visible only to authorized {city.office.short_name} personnel.</p>
+        <p className="text-center text-xs text-ink-3">Your documents are visible only to authorized LazeePH staff.</p>
       </form>
     </main>
   )

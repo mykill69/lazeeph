@@ -7,7 +7,6 @@ use App\Http\Presenters\FoodOrderView;
 use App\Models\FoodOrder;
 use App\Models\PasugoOrder;
 use App\Models\Rider;
-use App\Models\RiderGroup;
 use App\Models\User;
 use App\Services\Notifier;
 use App\Services\FoodService;
@@ -28,7 +27,7 @@ class RiderController extends Controller
 
     private function rider(Request $request, bool $mustBeActive = true): Rider
     {
-        $r = Rider::with(['user', 'group', 'city'])->where('user_id', $request->user()->id)->first();
+        $r = Rider::with(['user', 'city'])->where('user_id', $request->user()->id)->first();
         if (! $r) abort(response()->json(['message' => 'Apply as a rider first.', 'code' => 'not_applied'], 403));
         if ($mustBeActive && $r->status !== 'active') abort(response()->json(['message' => 'Your rider account is '.$r->status.'.', 'code' => 'rider_'.$r->status], 403));
         return $r;
@@ -37,13 +36,13 @@ class RiderController extends Controller
     public function me(Request $request)
     {
         $user = $request->user()->loadMissing('city');
-        $r = Rider::with('group')->where('user_id', $user->id)->first();
+        $r = Rider::with('user')->where('user_id', $user->id)->first();
         if ($r?->approve_at) { Rider::approveDue($r->id); $r->refresh(); }
         $today = $r ? FoodOrder::anyKind()->where('rider_id', $r->id)->where('status', 'delivered')->whereDate('delivered_at', today()) : null;
         return [
             'user' => ['name' => $user->name, 'phone' => $user->phone, 'emergency_contact' => $user->emergency_contact],
             'rider' => $r ? $r->publicCard() + [
-                'status' => $r->status, 'review_note' => $r->review_note, 'face_status' => $r->face_status, 'approve_at' => $r->approve_at?->toIso8601String(), 'vehicle_type' => $r->vehicle_type, 'group_id' => $r->rider_group_id,
+                'status' => $r->status, 'review_note' => $r->review_note, 'face_status' => $r->face_status, 'approve_at' => $r->approve_at?->toIso8601String(), 'vehicle_type' => $r->vehicle_type,
                 'is_online' => $r->is_online && $r->hasFreshLocation(),
                 'verified' => $r->status === 'active' && $r->face_status === 'passed', 'device_ok' => $r->deviceState($request) === 'ok', 'verified_at' => $r->face_checked_at?->toIso8601String(),
                 'licence_class' => $r->licence_class, 'licence_expires_on' => $r->licence_expires_on?->toDateString(),
@@ -122,7 +121,7 @@ class RiderController extends Controller
         if ($existing) foreach (['id_photo_path', 'selfie_path', 'or_photo_path', 'cr_photo_path'] as $k) if ($existing->$k) \App\Support\SecureFile::delete($existing->$k);
         $user->update(['name' => $d['name']]);
         $r = Rider::updateOrCreate(['user_id' => $user->id], [
-            'city_id' => $user->city_id, 'rider_group_id' => null, 'status' => 'pending',
+            'city_id' => $user->city_id, 'status' => 'pending',
             'vehicle_type' => $d['vehicle_type'], 'plate_no' => ! empty($d['plate_no']) ? strtoupper(trim($d['plate_no'])) : null,
             'id_type' => $d['id_type'], 'id_number' => trim($d['id_number']),
             'id_photo_path' => $store($request->file('id_photo')),
@@ -151,7 +150,9 @@ class RiderController extends Controller
      */
     private function readDocuments(Request $request, array $fields, ?string $name = null): array
     {
-        @set_time_limit(120);   // reading three photos takes ~15-20 s on a small server
+        // Reading three photos takes ~15-20 s on a small server. Only ever raise the limit: 0 (no limit) must stay 0.
+        $limit = (int) ini_get('max_execution_time');
+        if ($limit > 0 && $limit < 120) @set_time_limit(120);
         $b64 = fn ($k) => base64_encode((string) file_get_contents($request->file($k)->getRealPath()));
         $res = \App\Services\FaceService::post('/documents', ['documents' => array_map($b64, $fields), 'name' => $name], 90);
         $docs = $res && $res->ok() ? $res->json('documents') : null;
@@ -213,7 +214,7 @@ class RiderController extends Controller
         $d = $request->validate(['online' => 'required|boolean', 'lat' => 'required_if:online,true|numeric|between:-90,90', 'lng' => 'required_if:online,true|numeric|between:-180,180',
             'accuracy' => 'nullable|numeric|min:0', 'mocked' => 'nullable|boolean', 'rooted' => 'nullable|boolean', 'fix_at' => 'nullable|integer']);
         if ($d['online']) {
-            if ($why = $r->documentProblem()) throw new DomainException($why.' Renew it, then contact the city business office to update your documents.', 'documents_expired', 409);
+            if ($why = $r->documentProblem()) throw new DomainException($why.' Renew it, then contact LazeePH support to update your documents.', 'documents_expired', 409);
             $this->assertInArea($r, (float) $d['lat'], (float) $d['lng']);
             app(\App\Services\LocationGuard::class)->check($r, (float) $d['lat'], (float) $d['lng'], $d);
             $r->update(['is_online' => true, 'lat' => $d['lat'], 'lng' => $d['lng'], 'location_at' => now()]);
@@ -251,8 +252,6 @@ class RiderController extends Controller
             // Food orders the kitchen accepted (food database) and open Pabakal / Padala requests (Pasugo database).
             $food = FoodOrder::with(['merchant', 'city'])->where($free)->whereIn('status', FoodOrder::CLAIMABLE)->latest('updated_at')->limit(40)->get();
             $pasugo = PasugoOrder::with('city')->where($free)->where('status', 'placed')
-                // Group-only requests are shown to that group's riders.
-                ->where(fn ($g) => $g->whereNull('rider_group_id')->orWhere('rider_group_id', $r->rider_group_id ?? 0))
                 ->latest('updated_at')->limit(40)->get();
             $jobs = $food->concat($pasugo)
                 ->map(fn ($o) => $this->food->expireIfDue($o))->filter(fn ($o) => $o->status !== 'expired' && $r->mayCarry($o))
@@ -297,7 +296,7 @@ class RiderController extends Controller
     public function history(Request $request)
     {
         $r = $this->rider($request, false);
-        return FoodOrder::both(fn ($q) => $q->where('rider_id', $r->id)->whereIn('status', FoodOrder::TERMINAL))->latest('updated_at')->paginate(15)
+        return FoodOrder::both(fn ($q) => $q->where('rider_id', $r->id)->whereIn('status', FoodOrder::TERMINAL))->with(FoodOrderView::WITH)->latest('updated_at')->paginate(15)
             ->through(fn ($o) => FoodOrderView::make($o, 'rider'));
     }
 
@@ -310,13 +309,13 @@ class RiderController extends Controller
             // Drop-off to ~100 m and the area name only, until the rider takes the job.
             'drop' => ['area' => null, 'lat' => round($o->deliver_lat, 3), 'lng' => round($o->deliver_lng, 3)], // the typed address can name a house
             'to_pickup_m' => (int) round($toPickup), 'distance_m' => $o->distance_m, 'delivery_fee' => $o->delivery_fee,
+            'lazeeph_fee' => \App\Services\EarningsService::riderFee($o),
             'request_text' => $o->isErrand() ? $o->request_text : null, 'budget' => $o->budget,
             'extra_stores' => $o->isPabakal() ? array_map(fn ($x) => $x['name'], $o->extra_stores ?? []) : [],
             // The other stores' places (shops, not the customer), for the map.
             'stops' => $o->isPabakal() ? array_map(fn ($x) => ['name' => $x['name'], 'lat' => (float) $x['lat'], 'lng' => (float) $x['lng'], 'items' => $x['items'] ?? null], $o->extra_stores ?? []) : [],
-            'parcel' => $o->isPadala() ? ['size' => $o->parcel_size, 'fee_payer' => $o->fee_payer, 'declared_value' => $o->declared_value] : null,
+            'parcel' => $o->isPadala() ? ['size' => $o->parcel_size, 'kg' => $o->parcel_kg, 'fee_payer' => $o->fee_payer, 'declared_value' => $o->declared_value] : null,
             'discount' => (float) $o->discount,
-            'for_my_group' => (bool) $o->rider_group_id,
             'items_count' => $o->items_count, 'subtotal' => $o->subtotal, 'total' => $o->total,
             'ready_in_min' => $o->isErrand() ? null : ($o->status === 'ready' ? 0 : max(0, (int) ceil(($o->prep_minutes ?? 0) - ($o->accepted_at?->diffInSeconds(now()) ?? 0) / 60))),
             'posted_at' => $o->updated_at->toIso8601String(),

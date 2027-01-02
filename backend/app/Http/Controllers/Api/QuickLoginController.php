@@ -53,7 +53,7 @@ class QuickLoginController extends Controller
         }
         if ($user->status !== 'active') {
             Audit::login($user, $user->phone, 'biometric', false, 'suspended');
-            throw new DomainException('This account is suspended. Contact the city office.', 'suspended', 403);
+            throw new DomainException('This account is suspended. Contact LazeePH support.', 'suspended', 403);
         }
         $row->update(['last_used_at' => now()]);
         $user->update(['last_login_at' => now()]);

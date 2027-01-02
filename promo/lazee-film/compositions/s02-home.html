@@ -10,12 +10,6 @@
 .s02-home-disc { position: absolute; left: 0; top: 0; width: 400px; height: 400px; border-radius: 50%; background: #FFF4E2; box-shadow: var(--float), inset 0 0 0 3px rgba(255,255,255,.9); display: grid; place-items: center; }
 .s02-home-disc img { width: 300px; height: 300px; display: block; }
 .s02-home-lbl { position: absolute; left: -100px; width: 600px; top: 424px; text-align: center; font: 700 68px/1 'Nunito', sans-serif; color: var(--ink); letter-spacing: -0.01em; }
-#s02-home-kaon, #s02-home-chip, #s02-home-sock-kaon { display: none !important; }
-.s02-home-kaon { left: -150px; top: -150px; width: 300px; height: 300px; }
-.s02-home-kaon .s02-home-disc { width: 300px; height: 300px; background: #F3F4F6; opacity: .6; filter: grayscale(1); }
-.s02-home-kaon .s02-home-disc img { width: 225px; height: 225px; }
-.s02-home-soon { position: absolute; right: -40px; top: -18px; padding: 10px 26px; border-radius: 40px; background: var(--orange); color: #fff; font: 700 56px/1 'Nunito', sans-serif; letter-spacing: .04em; box-shadow: 0 6px 18px rgba(247,147,30,.35); will-change: transform; }
-.s02-home-chip { position: absolute; left: 0; top: -36px; will-change: transform, opacity; }
 .s02-home-head { position: absolute; left: -350px; top: -110px; width: 760px; will-change: transform; }
 .s02-home-h1 { display: block; font-size: 88px; will-change: transform, opacity; }
 .s02-home-sock { position: absolute; width: 110px; height: 95px; background: #fff; opacity: 0; }
@@ -23,9 +17,9 @@
 .s02-home-blue { position: absolute; left: 50%; top: 50%; width: 200px; height: 200px; margin: -84px 0 0 -64px; border-radius: 50%; background: #EE6A12; will-change: transform; }
 </style>
 <div id="root" data-composition-id="s02-home" data-width="1920" data-height="1080">
-  <div id="s02-home-ground" class="clip kit-ground" data-start="0" data-duration="7.6364" data-track-index="0"></div>
+  <div id="s02-home-ground" class="clip kit-ground" data-start="0" data-duration="6.5455" data-track-index="0"></div>
 
-  <div id="s02-home-stage" class="clip" data-start="0" data-duration="7.6364" data-track-index="1" style="position:absolute; inset:0; z-index:1; perspective:1866px; perspective-origin:50% 50%;">
+  <div id="s02-home-stage" class="clip" data-start="0" data-duration="6.5455" data-track-index="1" style="position:absolute; inset:0; z-index:1; perspective:1866px; perspective-origin:50% 50%;">
     <div id="s02-home-drift" class="s02-home-layer">
       <div id="s02-home-cam" class="s02-home-layer">
 
@@ -36,7 +30,7 @@
               <div class="kit-iphone">
                 <div class="kit-iphone-bezel"></div>
                 <div class="kit-iphone-screen">
-                  <div class="kit-iphone-sb" style="--sb:linear-gradient(90deg,#D8590A,#C65008 50%,#B44707); --sb-ink:#fff">
+                  <div class="kit-iphone-sb" style="--sb:#C24B06; --sb-ink:#fff">
                     <span>9:41</span>
                     <span class="kit-sb-r">
                       <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
@@ -47,10 +41,10 @@
                   <div class="kit-iphone-island"></div>
                   <div class="kit-iphone-view">
                     <img src="assets/captures/home.png" alt="">
-                    <div id="s02-home-sock-sakay" class="s02-home-sock" style="left:15px; top:160px"><i style="top:5px"></i></div>
-                    <div id="s02-home-sock-pabakal" class="s02-home-sock" style="left:140px; top:160px"><i style="top:5px"></i></div>
-                    <div id="s02-home-sock-padala" class="s02-home-sock" style="left:265px; top:160px"><i style="top:5px"></i></div>
-                    <div id="s02-home-sock-kaon" class="s02-home-sock" style="left:15px; top:256px"><i style="top:12px"></i></div>
+                    <div id="s02-home-sock-sakay" class="s02-home-sock" style="left:15px; top:166px"><i style="top:5px"></i></div>
+                    <div id="s02-home-sock-pabakal" class="s02-home-sock" style="left:140px; top:166px"><i style="top:5px"></i></div>
+                    <div id="s02-home-sock-padala" class="s02-home-sock" style="left:265px; top:166px"><i style="top:5px"></i></div>
+                    <div id="s02-home-sock-ilista" class="s02-home-sock" style="left:140px; top:268px"><i style="top:5px"></i></div>
                   </div>
                   <div class="kit-iphone-safe" style="--safe:#fff"></div>
                   <div class="kit-iphone-hi" style="--hi:#2B170C"></div>
@@ -59,11 +53,10 @@
             </div>
           </div>
 
-          <div id="s02-home-kaon" class="s02-home-tile s02-home-kaon" style="opacity:0">
-            <div class="s02-home-disc"><img src="assets/art/art-kaon.svg" alt=""></div>
-            <b id="s02-home-soon" class="s02-home-soon">SOON</b>
+          <div id="s02-home-ilista" class="s02-home-tile" style="opacity:0">
+            <div class="s02-home-disc"><img src="assets/art/art-ilista.svg" alt=""></div>
+            <b id="s02-home-ilista-lbl" class="s02-home-lbl" style="opacity:0">iLista</b>
           </div>
-          <div id="s02-home-chip" class="s02-home-chip" style="opacity:0"><span class="kit-chip">Kaon - malapit na</span></div>
 
           <div id="s02-home-padala" class="s02-home-tile" style="opacity:0">
             <div class="s02-home-disc"><img src="assets/art/art-padala.svg" alt=""></div>
@@ -82,8 +75,8 @@
         <!-- headline, right third -->
         <div id="s02-home-headw" class="s02-home-world">
           <div id="s02-home-head" class="s02-home-head">
-            <span id="s02-home-h1a" class="kit-h1 s02-home-h1" style="opacity:0">Isang app.</span>
-            <span id="s02-home-h1b" class="kit-h1 s02-home-h1" style="opacity:0; color:var(--brand)">Tatlong serbisyo.</span>
+            <span id="s02-home-h1a" data-layout-allow-overlap class="kit-h1 s02-home-h1" style="opacity:0">Isang app.</span>
+            <span id="s02-home-h1b" data-layout-allow-overlap class="kit-h1 s02-home-h1" style="opacity:0; color:var(--brand)">Para sa araw-araw.</span>
           </div>
         </div>
 
@@ -92,14 +85,14 @@
   </div>
 
   <!-- seam in: Phone plate (frame.md), exact 2D pose -->
-  <div id="s02-home-plate-in" class="clip" data-start="0" data-duration="7.6364" data-track-index="4" style="position:absolute; inset:0; z-index:4;">
+  <div id="s02-home-plate-in" class="clip" data-start="0" data-duration="6.5455" data-track-index="4" style="position:absolute; inset:0; z-index:4;">
     <div class="kit-ground"></div>
     <div style="position:absolute; left:745px; top:98px;">
       <div class="kit-zoom" style="--z:1">
         <div class="kit-iphone">
           <div class="kit-iphone-bezel"></div>
           <div class="kit-iphone-screen">
-            <div class="kit-iphone-sb" style="--sb:linear-gradient(90deg,#D8590A,#C65008 50%,#B44707); --sb-ink:#fff">
+            <div class="kit-iphone-sb" style="--sb:#C24B06; --sb-ink:#fff">
               <span>9:41</span>
               <span class="kit-sb-r">
                 <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
@@ -118,18 +111,18 @@
   </div>
 
   <!-- seam out: blue disc grows from the Sakay tile, then a solid plate locks #EE6A12 -->
-  <div id="s02-home-bluewrap" class="clip" data-start="0" data-duration="7.6364" data-track-index="5" style="position:absolute; inset:0; z-index:5; pointer-events:none;">
+  <div id="s02-home-bluewrap" class="clip" data-start="0" data-duration="6.5455" data-track-index="5" style="position:absolute; inset:0; z-index:5; pointer-events:none;">
     <div id="s02-home-blue" class="s02-home-blue" style="opacity:0"></div>
   </div>
-  <div id="s02-home-plate-out" class="clip" data-start="0" data-duration="7.6364" data-track-index="6" style="position:absolute; inset:0; z-index:6; background:#EE6A12; opacity:0;"></div>
+  <div id="s02-home-plate-out" class="clip" data-start="0" data-duration="6.5455" data-track-index="6" style="position:absolute; inset:0; z-index:6; background:#EE6A12; opacity:0;"></div>
 
-  <div id="s02-home-grain" class="clip kit-grain" data-start="0" data-duration="7.6364" data-track-index="9" style="z-index:9"></div>
+  <div id="s02-home-grain" class="clip kit-grain" data-start="0" data-duration="6.5455" data-track-index="9" style="z-index:9"></div>
 </div>
 <script>
 (function () {
   var P = 's02-home-';
   var $ = function (id) { return '#' + P + id; };
-  var D = 7.6364;
+  var D = 6.5455;
   var B = 0.5455;
   var tl = gsap.timeline({ paused: true });
 
@@ -139,19 +132,18 @@
   gsap.set($('drift'), { transformOrigin: '50% 50% 0' });
   gsap.set($('headw'), { x: 420, y: -20, z: 0, force3D: true });
 
-  // tiles: screen-tile centres inside the 1.15 phone (relative to phone centre) -> targets in the air
-  // screen tile circle = 58*1.15 = 66.7px; film disc authored 400px (Kaon 300px), shown at 0.5
+  // tiles: screen-tile centres inside the 1.15 phone (home.png 1x: row 1 cy 200, iLista cx195 cy302) -> targets in
+  // the air, each popping on its spoken name (voice: Sakay 2.24, Pabakal 3.38, Padala 4.17, iLista ~4.8)
   var T = {
-    sakay:   { sx: -143.75, sy: -208.15, s0: 66.7 / 400, tx: -390, ty: -250, tz: 260, at: 4 * B },
-    pabakal: { sx: 0,       sy: -208.15, s0: 66.7 / 400, tx: -185, ty: -320, tz: 310, at: 5 * B },
-    padala:  { sx: 143.75,  sy: -208.15, s0: 66.7 / 400, tx: 75,   ty: -240, tz: 220, at: 6 * B },
-    kaon:    { sx: -143.75, sy: -89.7,   s0: 66.7 / 300, tx: -430, ty: 120,  tz: 120, at: 7 * B }
+    sakay:   { sx: -143.75, sy: -201.25, s0: 66.7 / 400, tx: -390, ty: -250, tz: 260, at: 2.2 },
+    pabakal: { sx: 0,       sy: -201.25, s0: 66.7 / 400, tx: -185, ty: -320, tz: 310, at: 3.35 },
+    padala:  { sx: 143.75,  sy: -201.25, s0: 66.7 / 400, tx: 75,   ty: -240, tz: 220, at: 4.15 },
+    ilista:  { sx: 0,       sy: -83.6,   s0: 66.7 / 400, tx: -300, ty: 30,   tz: 300, at: 4.75 }
   };
   Object.keys(T).forEach(function (k) {
     var t = T[k];
     gsap.set($(k), { x: t.sx, y: t.sy, z: 1, scale: t.s0, force3D: true });
   });
-  gsap.set($('chip'), { x: -560, y: 251, z: 150, force3D: true });
 
   // constant drift (identity at t=0 so the seam matches)
   tl.fromTo($('drift'), { scale: 1, rotationY: 0, rotationX: 0 }, { scale: 1.025, rotationY: 1.2, rotationX: -0.8, duration: D, ease: 'sine.inOut', force3D: true }, 0);
@@ -164,40 +156,37 @@
   tl.fromTo($('cam'), { z: Z0, rotationY: 0 }, { z: 0, rotationY: -14, duration: 1.8, ease: 'power2.inOut', force3D: true }, 0.1);
   tl.fromTo($('grp'), { x: 0 }, { x: -260, duration: 1.8, ease: 'power2.inOut', force3D: true }, 0.1);
   tl.fromTo($('head'), { rotationY: 0 }, { rotationY: 14, duration: 1.8, ease: 'power2.inOut', force3D: true }, 0.1);
-  // headline lines on beats 2 and 3
-  tl.fromTo($('h1a'), { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', force3D: true }, 2 * B);
-  tl.fromTo($('h1b'), { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', force3D: true }, 3 * B);
+  // headline: "One app" (0.45) / "for your every day" (0.94-1.74)
+  tl.fromTo($('h1a'), { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', force3D: true }, 0.95);
+  tl.fromTo($('h1b'), { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', force3D: true }, 1.4);
 
-  // 3. tiles pop out of the phone on beats 4, 5, 6; Kaon on beat 7
+  // 3. tiles pop out of the phone as each is named
   Object.keys(T).forEach(function (k) {
     var t = T[k];
     tl.fromTo($('sock-' + k), { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'power2.out' }, t.at);
     tl.fromTo($(k), { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'power2.out' }, t.at);
     tl.fromTo($(k), { x: t.sx, y: t.sy, z: 1, scale: t.s0 }, { x: t.tx, y: t.ty, z: t.tz, scale: 0.5, duration: 0.7, ease: 'back.out(1.6)', force3D: true }, t.at);
-    if (k !== 'kaon') {
-      tl.fromTo($(k + '-lbl'), { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out', force3D: true }, t.at + 0.3);
-    }
+    tl.fromTo($(k + '-lbl'), { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out', force3D: true }, t.at + 0.25);
   });
-  tl.fromTo($('soon'), { scale: 0, rotationZ: -12 }, { scale: 1, rotationZ: 0, duration: 0.5, ease: 'back.out(1.8)', force3D: true }, 7 * B + 0.25);
-  tl.fromTo($('chip'), { opacity: 0, y: 281 }, { opacity: 1, y: 251, duration: 0.55, ease: 'power3.out', force3D: true }, 7 * B + 0.3);
 
   // 4. others recede, headline leaves, camera pushes toward Sakay
-  ['pabakal', 'padala', 'kaon'].forEach(function (k) {
-    tl.fromTo($(k), { z: T[k].tz }, { z: -200, duration: 1.64, ease: 'power2.in', force3D: true, immediateRender: false }, 8 * B);
-    tl.fromTo($(k), { opacity: 1 }, { opacity: 0, duration: 1.14, ease: 'power2.in', immediateRender: false }, 8 * B);
+  var X = 5.3;
+  ['pabakal', 'padala', 'ilista'].forEach(function (k) {
+    tl.fromTo($(k), { z: T[k].tz }, { z: -200, duration: 1.0, ease: 'power2.in', force3D: true, immediateRender: false }, X);
+    tl.fromTo($(k), { opacity: 1 }, { opacity: 0, duration: 0.8, ease: 'power2.in', immediateRender: false }, X);
   });
-  tl.fromTo($('chip'), { z: 150, opacity: 1 }, { z: -200, opacity: 0, duration: 1.0, ease: 'power2.in', force3D: true, immediateRender: false }, 8 * B);
-  tl.fromTo($('h1a'), { opacity: 1, x: 0 }, { opacity: 0, x: -60, duration: 0.55, ease: 'power2.in', force3D: true, immediateRender: false }, 8 * B);
-  tl.fromTo($('h1b'), { opacity: 1, x: 0 }, { opacity: 0, x: -60, duration: 0.55, ease: 'power2.in', force3D: true, immediateRender: false }, 8 * B + 0.08);
-  tl.fromTo($('cam'), { x: 0, y: 0, z: 0, rotationY: -14 }, { x: 650, y: 250, z: 500, rotationY: 0, duration: 1.4, ease: 'expo.inOut', force3D: true, immediateRender: false }, 8 * B);
+  tl.fromTo($('h1a'), { opacity: 1, x: 0 }, { opacity: 0, x: -60, duration: 0.45, ease: 'power2.in', force3D: true, immediateRender: false }, X - 0.1);
+  tl.fromTo($('h1b'), { opacity: 1, x: 0 }, { opacity: 0, x: -60, duration: 0.45, ease: 'power2.in', force3D: true, immediateRender: false }, X - 0.04);
+  tl.fromTo($('cam'), { x: 0, y: 0, z: 0, rotationY: -14 }, { x: 650, y: 250, z: 500, rotationY: 0, duration: 1.1, ease: 'expo.inOut', force3D: true, immediateRender: false }, X);
 
-  // 5. blue disc from the Sakay tile centre fills the frame by 7.25, solid plate locks the seam
-  tl.set($('blue'), { opacity: 1 }, 6.0);
-  tl.fromTo($('blue'), { scale: 0.1 }, { scale: 30, duration: 1.2, ease: 'expo.in', force3D: true }, 6.0);
-  tl.set($('plate-out'), { opacity: 1 }, 7.3);
+  // 5. orange disc from the Sakay tile centre fills the frame, solid plate locks the seam
+  tl.set($('blue'), { opacity: 1 }, 5.55);
+  tl.fromTo($('blue'), { scale: 0.1 }, { scale: 30, duration: 0.85, ease: 'expo.in', force3D: true }, 5.55);
+  tl.set($('plate-out'), { opacity: 1 }, 6.42);
 
   window.__timelines = window.__timelines || {};
   window.__timelines['s02-home'] = tl;
 })();
 </script>
+
 </template>

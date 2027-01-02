@@ -62,9 +62,9 @@ export default function PermissionGate({ children }: { children: ReactNode }) {
   return (
     <div className={`fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 text-center ${partner ? 'bg-night text-white' : 'bg-paper text-ink'}`}>
       {state === 'checking' ? <Spinner /> : <>
-        <span className="mb-5 grid h-20 w-20 place-items-center rounded-full bg-brand text-white"><IconPin size={36} /></span>
-        <h1 className="text-2xl font-bold">{state === 'gps_off' ? 'Turn on your location' : 'Allow your location'}</h1>
-        <p className={`mt-3 max-w-sm text-[15px] ${partner ? 'text-white/70' : 'text-ink-3'}`}>
+        <span className="mb-6 grid h-20 w-20 place-items-center rounded-full bg-brand text-white"><IconPin size={36} /></span>
+        <h1 className="t-title">{state === 'gps_off' ? 'Turn on your location' : 'Allow your location'}</h1>
+        <p className={`mt-3 max-w-sm t-body ${partner ? 'text-white/70' : 'text-ink-3'}`}>
           {state === 'gps_off' ? 'Your phone\'s location (GPS) is switched off. Swipe down from the top of the screen and turn on Location, then come back.' : why}
         </p>
         {state === 'denied' && (

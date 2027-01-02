@@ -13,7 +13,6 @@ use App\Models\Merchant;
 use App\Models\Prescription;
 use App\Models\Promo;
 use App\Models\Rider;
-use App\Models\RiderGroup;
 use App\Models\OrderMessage;
 use App\Models\User;
 use App\Support\Audit;
@@ -46,6 +45,12 @@ class FoodService
         $f = $city->setting('food');
         $km = $meters / 1000;
         return (float) round($f['delivery_base'] + max(0, ceil($km - $f['base_km'])) * $f['per_km']);
+    }
+
+    /** Pabakal / Padala fare by road distance: ['base' =>, 'base_km' =>, 'per_km' =>] (config food.pabakal.fare). */
+    public static function riderFare(array $fare, int $meters): float
+    {
+        return (float) round($fare['base'] + max(0, ceil($meters / 1000 - $fare['base_km'])) * $fare['per_km']);
     }
 
     /** Straight-line estimate used for list cards (the real fee uses the road route at checkout). */
@@ -131,10 +136,9 @@ class FoodService
 
     // ------------------------------------------------------------------ Pabakal
 
-    /** Delivery estimate for a Pabakal request (store pin → customer, plus the buying fee). */
     /**
-     * Fee for a Pabakal: the road distance from the (first) store to the customer, the buying fee, and a flat fee
-     * for each extra store ($extra: [['lat' =>, 'lng' =>], ...]), up to max_stores stores in all.
+     * Fee for a Pabakal: the fare by road distance from the (first) store to the customer (buying included), and a
+     * flat fee for each extra store ($extra: [['lat' =>, 'lng' =>], ...]), up to max_stores stores in all.
      */
     public function pabakalQuote(City $city, float $storeLat, float $storeLng, float $lat, float $lng, array $extra = []): array
     {
@@ -147,8 +151,8 @@ class FoodService
         $route = $this->maps->route($storeLat, $storeLng, $lat, $lng);
         $perStore = (float) ($p['extra_store_fee'] ?? 0);
         $extraFee = round($perStore * count($extra), 2);
-        $fee = $this->deliveryFee($city, (int) $route['distance_m']) + (float) $p['buy_fee'] + $extraFee;
-        return ['delivery_fee' => $fee, 'buy_fee' => (float) $p['buy_fee'], 'distance_m' => (int) $route['distance_m'], 'approximate' => (bool) $route['approximate'],
+        $fee = self::riderFare($p['fare'], (int) $route['distance_m']) + $extraFee;
+        return ['delivery_fee' => $fee, 'distance_m' => (int) $route['distance_m'], 'approximate' => (bool) $route['approximate'],
             'max_budget' => (float) $p['max_budget'], 'extra_store_fee' => $perStore, 'extra_fee' => $extraFee, 'max_stores' => $max];
     }
 
@@ -169,16 +173,14 @@ class FoodService
         // Each extra store keeps its own list ("items"); the first store's list is request_text.
         $extra = array_values(array_map(fn ($x, $i) => ['key' => 's'.($i + 1), 'name' => strip_tags($x['name']), 'address' => isset($x['address']) ? strip_tags($x['address']) : null,
             'lat' => (float) $x['lat'], 'lng' => (float) $x['lng'], 'items' => isset($x['items']) && trim($x['items']) !== '' ? trim(strip_tags($x['items'])) : null,
-            'status' => 'ok', 'added_by' => 'customer'], $d['extra_stores'] ?? [], array_keys($d['extra_stores'] ?? [])));
+            'status' => 'ok', 'added_by' => 'customer', 'fee' => (float) ($p['extra_store_fee'] ?? 0)], $d['extra_stores'] ?? [], array_keys($d['extra_stores'] ?? [])));
         $q = $this->pabakalQuote($city, (float) $d['store_lat'], (float) $d['store_lng'], (float) $d['lat'], (float) $d['lng'], $extra);
-        $group = $this->groupFor($city, $d['rider_group_id'] ?? null);
         $promo = $this->promoFor($customer, $city, $d['promo_code'] ?? null,
-            ['type' => 'pabakal', 'rider_group_id' => $group?->id, 'subtotal' => $budget ?? 0, 'delivery_fee' => $q['delivery_fee']]);
+            ['type' => 'pabakal', 'subtotal' => $budget ?? 0, 'delivery_fee' => $q['delivery_fee']]);
 
-        [$order, $created] = $this->insert($customer, $key, function () use ($customer, $city, $d, $key, $q, $group, $promo, $budget, $extra, $limit) {
+        [$order, $created] = $this->insert($customer, $key, function () use ($customer, $city, $d, $key, $q, $promo, $budget, $extra, $limit) {
             $limit();   // again, under the customer lock: two taps at once can't both pass
             $o = PasugoOrder::create([
-                'rider_group_id' => $group?->id,
                 'reference' => $this->reference($city), 'type' => 'pabakal', 'city_id' => $city->id, 'merchant_id' => null, 'customer_id' => $customer->id,
                 'status' => 'placed', 'store_name' => $d['store_name'], 'store_address' => $d['store_address'] ?? null,
                 'store_lat' => $d['store_lat'], 'store_lng' => $d['store_lng'], 'request_text' => $d['request_text'], 'budget' => $budget,
@@ -193,15 +195,15 @@ class FoodService
             return $o;
         });
         if ($created) {
-            Audit::log('food.pabakal_placed', $order, ['budget' => $order->budget, 'group' => $group?->name], $customer);
-            $group ? $this->tellGroup($order, $group) : $this->tellFreeRiders($order, 'Pabakal request', "{$order->store_name} · ₱".number_format($order->delivery_fee, 0).' fee');
+            Audit::log('food.pabakal_placed', $order, ['budget' => $order->budget], $customer);
+            $this->tellFreeRiders($order, 'Pabakal request', "{$order->store_name} · ₱".number_format($order->delivery_fee, 0).' fee');
         }
         return [$order, $created];
     }
 
     // ------------------------------------------------------------------ Padala (parcels)
 
-    /** Fee for a parcel: the road distance fee plus a size surcharge. */
+    /** Fee for a parcel: the fare by road distance plus a size surcharge. Sizes are weight bands (max_kg). */
     public function padalaQuote(City $city, float $fromLat, float $fromLng, float $lat, float $lng, string $size): array
     {
         $p = $city->setting('food.padala');
@@ -210,9 +212,9 @@ class FoodService
         $this->assertReach($city, $fromLat, $fromLng, $lat, $lng, 'The pickup point');
         if (MapService::haversine($fromLat, $fromLng, $lat, $lng) < 50) throw new DomainException('Pickup and drop-off are the same place.', 'trip_too_short');
         $route = $this->maps->route($fromLat, $fromLng, $lat, $lng);
-        $fee = $this->deliveryFee($city, (int) $route['distance_m']) + (float) $p['size_fee'][$size];
+        $fee = self::riderFare($p['fare'], (int) $route['distance_m']) + (float) $p['size_fee'][$size];
         return ['delivery_fee' => $fee, 'size_fee' => (float) $p['size_fee'][$size], 'distance_m' => (int) $route['distance_m'],
-            'approximate' => (bool) $route['approximate'], 'max_value' => (float) $p['max_value'], 'sizes' => $p['size_fee']];
+            'approximate' => (bool) $route['approximate'], 'max_value' => (float) $p['max_value'], 'sizes' => $p['size_fee'], 'max_kg' => $p['max_kg']];
     }
 
     /**
@@ -225,6 +227,17 @@ class FoodService
     {
         if ($existing = $this->replay($customer, $key)) return [$existing, false];
         $p = $city->setting('food.padala');
+        // A motorbike rider carries up to 10 kg. Gas tanks and fuel are heavier than that and unsafe on a bike.
+        if (preg_match('/\b(lpg|gasul|kerosene|gaas|petron gas|tangke|gas tank|propane|butane)\b/i', (string) ($d['description'] ?? ''))) {
+            throw new DomainException('Gas tanks and fuel are too heavy and unsafe for a motorbike. Book a Sakay tricycle instead.', 'parcel_not_allowed');
+        }
+        $maxKg = max($p['max_kg']);
+        if ((float) ($d['weight_kg'] ?? 0) > $maxKg) {
+            throw new DomainException("Padala is for parcels up to {$maxKg} kg. For anything heavier, book a Sakay tricycle.", 'parcel_too_heavy');
+        }
+        if ((float) ($d['weight_kg'] ?? 0) > ($p['max_kg'][$d['parcel_size']] ?? $maxKg)) {
+            throw new DomainException('That is too heavy for a '.$d['parcel_size'].' parcel. Choose a bigger size.', 'parcel_too_heavy');
+        }
         if ((float) ($d['declared_value'] ?? 0) > $p['max_value']) {
             throw new DomainException('Padala is for parcels worth up to ₱'.number_format($p['max_value']).'. Send valuables in person.', 'value_too_high');
         }
@@ -234,18 +247,17 @@ class FoodService
         };
         $limit();
         $q = $this->padalaQuote($city, (float) $d['pickup_lat'], (float) $d['pickup_lng'], (float) $d['lat'], (float) $d['lng'], $d['parcel_size']);
-        $group = $this->groupFor($city, $d['rider_group_id'] ?? null);
         $promo = $this->promoFor($customer, $city, $d['promo_code'] ?? null,
-            ['type' => 'padala', 'rider_group_id' => $group?->id, 'subtotal' => 0, 'delivery_fee' => $q['delivery_fee']]);
+            ['type' => 'padala', 'subtotal' => 0, 'delivery_fee' => $q['delivery_fee']]);
 
-        [$order, $created] = $this->insert($customer, $key, function () use ($customer, $city, $d, $key, $q, $group, $promo, $limit) {
+        [$order, $created] = $this->insert($customer, $key, function () use ($customer, $city, $d, $key, $q, $promo, $limit) {
             $limit();
             $o = PasugoOrder::create([
-                'rider_group_id' => $group?->id, 'reference' => $this->reference($city), 'type' => 'padala', 'city_id' => $city->id,
+                'reference' => $this->reference($city), 'type' => 'padala', 'city_id' => $city->id,
                 'merchant_id' => null, 'customer_id' => $customer->id, 'status' => 'placed',
                 'store_name' => $d['pickup_name'], 'store_address' => $d['pickup_address'] ?? null,
                 'store_lat' => $d['pickup_lat'], 'store_lng' => $d['pickup_lng'], 'request_text' => $d['description'],
-                'receiver_name' => $d['receiver_name'], 'receiver_phone' => $d['receiver_phone'], 'parcel_size' => $d['parcel_size'],
+                'receiver_name' => $d['receiver_name'], 'receiver_phone' => $d['receiver_phone'], 'parcel_size' => $d['parcel_size'], 'parcel_kg' => round((float) $d['weight_kg'], 2),
                 'declared_value' => $d['declared_value'] ?? null, 'fee_payer' => $d['fee_payer'],
                 'handover_code' => str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT),
                 'subtotal' => 0, 'delivery_fee' => $q['delivery_fee'], 'items_count' => 1,
@@ -258,9 +270,9 @@ class FoodService
             return $o;
         });
         if ($created) {
-            Audit::log('food.padala_placed', $order, ['size' => $order->parcel_size, 'group' => $group?->name], $customer);
+            Audit::log('food.padala_placed', $order, ['size' => $order->parcel_size], $customer);
             $body = "Parcel from {$order->store_name} · ₱".number_format($order->delivery_fee, 0).' fee';
-            $group ? $this->tellGroup($order, $group) : $this->tellFreeRiders($order, 'Padala request', $body);
+            $this->tellFreeRiders($order, 'Padala request', $body);
         }
         return [$order, $created];
     }
@@ -285,50 +297,13 @@ class FoodService
         return $this->transition($o, 'delivered', $rider->user, 'rider');
     }
 
-    /** The customer asked for one group: every active member hears about it, like a message to the group chat. */
-    private function tellGroup(FoodOrder $o, RiderGroup $g): void
-    {
-        Rider::where('city_id', $o->city_id)->where('rider_group_id', $g->id)->where('status', 'active')
-            ->whereHas('user', fn ($u) => $u->where('status', 'active'))->limit(100)->get()
-            ->each(fn ($r) => $this->notifier->notify($r->user_id, 'food.job', ($o->isPadala() ? 'Padala' : 'Pabakal')." for {$g->name}",
-                "{$o->store_name} · ₱".number_format($o->delivery_fee, 0).' fee'.($r->is_online ? '' : ' · go online to take it'), ['food_order_id' => $o->id]));
-    }
-
-    /** A group-only request nobody took yet: let every nearby rider see it. */
-    public function openToAll(FoodOrder $order): FoodOrder
-    {
-        $o = DB::transaction(function () use ($order) {
-            $o = $order::whereKey($order->id)->lockForUpdate()->firstOrFail();
-            if (! $o->isErrand() || $o->status !== 'placed' || ! $o->rider_group_id) throw new DomainException('This request is already open to all riders or was taken.', 'invalid_transition', 409);
-            // A group's promo only holds while the request stays with that group.
-            if ($o->promo_id && Promo::whereKey($o->promo_id)->value('rider_group_id')) {
-                throw new DomainException('Your promo is for this group only. Cancel and send again without the promo to open it to all riders.', 'promo_group_only', 409);
-            }
-            $o->rider_group_id = null;
-            $o->save(); // updated_at restarts the "nobody answered" clock
-            return $o;
-        });
-        Audit::log('food.pabakal_opened', $o, [], $o->customer);
-        $this->tellFreeRiders($o->load('city'), $this->jobTitle($o), "{$o->store_name} · ₱".number_format($o->delivery_fee, 0).' fee');
-        return $o;
-    }
-
-    /** Free riders near a point, as counts only (never positions or names): overall and per group. */
+    /** Free riders near a point, as counts only (never positions or names). */
     public function ridersNear(City $city, float $lat, float $lng): array
     {
         $radius = $city->setting('food.rider_job_radius_km') * 1000;
         $near = Rider::free($city->id)->whereNotNull('lat')->near($lat, $lng, $radius)->where('location_at', '>=', now()->subSeconds(($city->setting('location_stale_seconds') ?? 60) * 2))->get()
-            ->map(fn ($r) => [$r->rider_group_id, MapService::haversine($r->lat, $r->lng, $lat, $lng)])->filter(fn ($x) => $x[1] <= $radius);
-        $members = Rider::where('city_id', $city->id)->where('status', 'active')->whereNotNull('rider_group_id')
-            ->selectRaw('rider_group_id, count(*) n')->groupBy('rider_group_id')->pluck('n', 'rider_group_id');
-        return [
-            'nearby' => $near->count(),
-            'nearest_m' => $near->isEmpty() ? null : (int) round($near->min(fn ($x) => $x[1])),
-            'groups' => RiderGroup::where('city_id', $city->id)->where('status', 'active')->whereNull('billing_hold_at')->orderBy('name')->get()
-                ->map(fn ($g) => ['id' => $g->id, 'name' => $g->name, 'color' => $g->color, 'members' => (int) ($members[$g->id] ?? 0),
-                    'online_nearby' => $near->filter(fn ($x) => $x[0] === $g->id)->count()])
-                ->sortByDesc('online_nearby')->values(),
-        ];
+            ->map(fn ($r) => MapService::haversine($r->lat, $r->lng, $lat, $lng))->filter(fn ($m) => $m <= $radius);
+        return ['nearby' => $near->count(), 'nearest_m' => $near->isEmpty() ? null : (int) round($near->min())];
     }
 
     /** The rider bought the items: record what they actually paid (and the receipt), then it is on the way. */
@@ -338,13 +313,38 @@ class FoodService
         // A new rider (not yet checked by staff) can't put a big amount on a Pabakal that had no budget.
         if ($rider->onProbation()) $max = min($max, (float) config('trike.face.probation_max_value'));
         if ($itemsTotal <= 0 || $itemsTotal > $max) throw new DomainException('Enter the amount on the receipt (up to ₱'.number_format($max).').', 'invalid_amount');
-        // The customer pays back what the rider enters: above the customer's budget (or a set amount when there is
-        // no budget), a photo of the receipt is required so the customer can check it.
+        // Above the budget (or a set amount when there is no budget), a photo of the receipt is required so the customer can check it.
         $limit = $order->budget !== null ? (float) $order->budget : (float) $order->city->setting('food.pabakal.receipt_required_over', 500);
         if (! $receiptPath && $itemsTotal > $limit) {
             throw new DomainException('Add a photo of the receipt: the amount is more than '.($order->budget !== null ? 'the customer\'s budget' : '₱'.number_format($limit)).'.', 'receipt_required');
         }
+        // The customer pays back what the rider enters. A budget is the customer's limit: a little over (prices move) is
+        // allowed with a receipt; more needs the customer to raise the budget in the app first (raiseBudget).
+        if ($order->budget !== null && $itemsTotal > ($cap = (float) $order->budget + max(20, round((float) $order->budget * 0.1)))) {
+            throw new DomainException('That is more than the customer\'s budget of ₱'.number_format((float) $order->budget).'. Ask them in the chat to raise the budget first.', 'over_budget', 409, ['budget' => (float) $order->budget, 'allowed' => $cap]);
+        }
         return $this->transition($order, 'picked_up', $rider->user, 'rider', null, ['items_total' => $itemsTotal, 'receipt_path' => $receiptPath]);
+    }
+
+    /** The customer raises their Pabakal budget (before the rider records the purchase), e.g. when prices were higher. */
+    public function raiseBudget(FoodOrder $order, User $customer, float $budget): FoodOrder
+    {
+        $o = DB::transaction(function () use ($order, $customer, $budget) {
+            $o = $order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            if ($o->customer_id !== $customer->id || ! $o->isPabakal()) throw new DomainException('Order not found.', 'not_found', 404);
+            if (! in_array($o->status, ['placed', 'accepted'], true)) throw new DomainException('The rider has already recorded what they paid.', 'invalid_transition', 409);
+            $max = (float) $o->city->setting('food.pabakal.max_budget');
+            if ($o->budget === null || $budget <= (float) $o->budget || $budget > $max) {
+                throw new DomainException('Enter a new budget above the current one, up to ₱'.number_format($max).'.', 'invalid_amount', 422);
+            }
+            $from = (float) $o->budget;
+            $o->budget = $budget;
+            $o->save();
+            Audit::log('food.budget_raised', $o, ['from' => $from, 'to' => $budget], $customer);
+            return $o;
+        });
+        if ($o->rider) $this->notifier->notify($o->rider->user_id, 'food.budget', 'Budget raised', 'The customer raised the budget to ₱'.number_format($budget).'.', ['food_order_id' => $o->id]);
+        return $o;
     }
 
     // ------------------------------------------------------------------ status changes
@@ -422,8 +422,10 @@ class FoodService
                 $o->subtotal = $extra['items_total'];
                 if ($o->promo_id && (float) $o->discount > 0) {
                     $promo = \App\Models\Promo::find($o->promo_id);
-                    if ($promo && (float) $extra['items_total'] < (float) $promo->min_order) {
-                        $o->discount = 0;   // the items came under the promo's minimum: no discount
+                    $outside = $promo && ((float) $extra['items_total'] < (float) $promo->min_order
+                        || ($promo->max_order && (float) $extra['items_total'] > (float) $promo->max_order));
+                    if ($outside) {
+                        $o->discount = 0;   // the items came outside the promo's order range: no discount
                         $this->promos->revert($o);
                     } elseif ($promo && $promo->appliesTo() === 'subtotal') {
                         $o->discount = round(min((float) $o->discount, (float) $extra['items_total']), 2);
@@ -473,7 +475,7 @@ class FoodService
                 if (! $c->isActive()) throw new DomainException('Your rider account is not active.', 'rider_inactive', 403);
                 if (! $c->is_online) throw new DomainException('Go online to take jobs.', 'driver_offline', 409);
                 if (FoodOrder::both(fn ($q) => $q->where('active_rider_id', $c->id))->exists()) throw new DomainException('Finish your current job first.', 'driver_busy', 409);
-                if (EarningsService::riderOnHold($c)) throw new DomainException($c->rider_group_id ? 'Your group has an unpaid LazeePH bill. Ask your group owner to settle it to take jobs again.' : 'You have an unpaid LazeePH bill. Settle it to take jobs again.', 'billing_hold', 403);
+                if (EarningsService::riderOnHold($c)) throw new DomainException('You have an unpaid LazeePH bill. Settle it to take jobs again.', 'billing_hold', 403);
             } else {
                 $c = Driver::whereKey($courier->id)->lockForUpdate()->first();
                 if (! $c->isEligible() || ! $c->is_online) throw new DomainException('Go online to take delivery jobs.', 'driver_offline', 409);
@@ -490,19 +492,18 @@ class FoodService
             if ($isRider && ! $c->mayCarry($o)) {
                 throw new DomainException('New riders can take parcels and Pabakal budgets up to ₱'.number_format((int) config('trike.face.probation_max_value')).' until LazeePH staff finish checking your account.', 'rider_probation', 403);
             }
-            if ($o->isErrand() && $o->rider_group_id && $c->rider_group_id !== $o->rider_group_id) {
-                throw new DomainException('The customer sent this request to '.(RiderGroup::find($o->rider_group_id)?->name ?? 'another group').' only.', 'group_only', 403);
-            }
 
             $o->forceFill($isRider ? ['rider_id' => $c->id, 'active_rider_id' => $c->id] : ['driver_id' => $c->id, 'active_driver_id' => $c->id]);
             $o->driver_assigned_at = now();
             if ($o->isErrand()) { $o->status = 'accepted'; $o->accepted_at = now(); }
+            // The cut rule in force now goes with the job: a later change on the dashboard never reaches it.
+            $o->cut_rule = EarningsService::cutRule($o, (array) ($o->city?->setting('earnings') ?? []));
             $o->save();
             return $o;
         });
         Audit::log('food.claimed', $o, ['by' => $isRider ? 'rider' : 'driver'], $courier->user);
-        $o->load(['merchant', 'driver.user', 'rider.user', 'rider.group']);
-        $name = $isRider ? $o->rider->user->name.($o->rider->group ? ' ('.$o->rider->group->name.')' : '') : $o->driver->user->name;
+        $o->load(['merchant', 'driver.user', 'rider.user']);
+        $name = $isRider ? $o->rider->user->name : $o->driver->user->name;
         $where = $o->pickupPoint()['name'];
         [$title, $body] = match ($o->type) {
             'pabakal' => ['A rider took your Pabakal', "{$name} will buy from {$where}. Chat to confirm the items."],
@@ -539,7 +540,8 @@ class FoodService
         }
         $lines[] = 'Deliver to: '.($o->deliver_address ?: 'the pin on the map');
         if ($o->deliver_note) $lines[] = 'Note: '.mb_strimwidth($o->deliver_note, 0, 120, '…');
-        $lines[] = 'Fee: '.$peso($o->delivery_fee).($o->discount > 0 ? ' (−'.$peso($o->discount).' promo)' : '').' · cash'.($o->isPabakal() ? ', plus the receipt amount' : '');
+        $lazee = $o->discount > 0 && $o->promo_id && Promo::whereKey($o->promo_id)->value('kind') === 'platform';
+        $lines[] = 'Fee: '.$peso($o->delivery_fee).($o->discount > 0 ? ' (−'.$peso($o->discount).' promo'.($lazee ? ', LazeePH pays the rider back' : '').')' : '').' · cash'.($o->isPabakal() ? ', plus the receipt amount' : '');
         OrderMessage::create(['food_order_id' => $o->id, 'sender_id' => $o->customer_id, 'kind' => 'order',
             'body' => mb_strimwidth(implode("\n", $lines), 0, 500, '…')]);
     }
@@ -559,7 +561,7 @@ class FoodService
                 $this->notifier->notifyStaff($order->city_id, $isRider ? 'riders.manage' : 'drivers.manage', 'food.release_limit',
                     'A courier keeps handing back jobs', ($courier->user?->name ?? 'A courier')." handed back {$max} jobs today and tried again. Check that they are not collecting customer details.");
             }
-            throw new DomainException("You have handed back {$max} jobs today. Finish this one, or ask your group or the LazeePH office for help.", 'release_limit', 429);
+            throw new DomainException("You have handed back {$max} jobs today. Finish this one, or ask the LazeePH office for help.", 'release_limit', 429);
         }
         $o = DB::transaction(function () use ($order, $courier, $isRider) {
             $o = $order::whereKey($order->id)->lockForUpdate()->firstOrFail();
@@ -619,17 +621,10 @@ class FoodService
         return $o->isPadala() ? 'Padala request' : 'Pabakal request';
     }
 
-    private function groupFor(City $city, $groupId): ?RiderGroup
-    {
-        if (empty($groupId)) return null;
-        $group = RiderGroup::where('city_id', $city->id)->where('status', 'active')->whereNull('billing_hold_at')->find($groupId);
-        if (! $group) throw new DomainException('That rider group is not available. Choose another or send to the nearest rider.', 'invalid_group');
-        return $group;
-    }
-
     private function promoFor(User $customer, City $city, ?string $code, array $ctx): ?array
     {
-        return filled($code) ? $this->promos->evaluate($customer, $city, $code, $ctx) : null;
+        // No code typed: a LazeePH promo that applies by itself (e.g. free delivery on a first order), if any.
+        return filled($code) ? $this->promos->evaluate($customer, $city, $code, $ctx) : $this->promos->best($customer, $city, $ctx);
     }
 
     /** Pharmacy items marked "prescription needed" can only be ordered with a photo of the prescription. */
@@ -674,6 +669,7 @@ class FoodService
                 ->where(fn ($q) => $q->whereNull('daily_stock')->orWhereDate('stock_date', today()))
                 ->increment('stock', $line->qty);
         }
+        \App\Models\Merchant::forgetMenu($o->merchant_id);
     }
     private function insert(User $customer, string $key, callable $create): array
     {

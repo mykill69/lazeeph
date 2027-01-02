@@ -20,30 +20,34 @@
 .s06-padala-face.top { background: #D4A86F; }
 .s06-padala-tape { position: absolute; left: 96px; top: 0; width: 40px; height: 160px; background: var(--orange); }
 .s06-padala-kmark { position: absolute; left: 20px; top: 82px; width: 60px; height: 60px; border-radius: 14px; }
-.s06-padala-eyebrow { color: var(--padala); }
+.s06-padala-eyebrow { color: var(--brand-deep); }
 .s06-padala-copy.kit-eyebrow { font-size: 32px; }
 .s06-padala-copy.kit-h1 { font-size: 84px; line-height: 1.04; }
 .s06-padala-copy.kit-h2 { font-size: 44px; }
 .s06-padala-sizes { position: absolute; left: 380px; top: 640px; width: 540px; }
-.s06-padala-size { position: relative; min-height: 124px; padding-top: 16px; padding-bottom: 16px; margin-bottom: 16px; border-radius: 22px; background: #fff; box-shadow: var(--float); padding-left: 92px; padding-right: 24px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; will-change: transform, opacity; }
-.s06-padala-size b { font: 700 36px/1.15 'Nunito', sans-serif; color: var(--ink); }
-.s06-padala-size span { font: 500 32px/1.22 'Nunito', sans-serif; color: var(--ink-faint); }
-.s06-padala-radio { position: absolute; left: 28px; top: 50%; width: 40px; height: 40px; margin-top: -20px; border-radius: 50%; border: 3px solid #D9DCE1; box-sizing: border-box; }
-.s06-padala-sel { position: absolute; inset: 0; border-radius: 22px; border: 3px solid var(--padala); opacity: 0; }
-.s06-padala-dot { position: absolute; left: 28px; top: 50%; width: 40px; height: 40px; margin-top: -20px; border-radius: 50%; background: var(--padala); display: grid; place-items: center; }
-.s06-padala-dot svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
-.s06-padala-code { position: absolute; left: 380px; top: 680px; width: 520px; padding: 34px 40px 38px; box-sizing: border-box; }
+/* the app's SizePicker (components/screen.tsx): three round letters, the chosen one hero-brand */
+.s06-padala-szcard { padding: 30px 32px 30px; border-radius: 30px; background: #fff; box-shadow: var(--float); box-sizing: border-box; will-change: transform, opacity; }
+.s06-padala-szhead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; white-space: nowrap; }
+.s06-padala-szhead b { font: 700 36px/1.1 'Nunito', sans-serif; color: var(--ink); }
+.s06-padala-szhead span { font: 500 32px/1.1 'Nunito', sans-serif; color: var(--ink-faint); }
+.s06-padala-szrow { display: flex; gap: 24px; margin-top: 28px; }
+.s06-padala-szcol { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; will-change: transform, opacity; }
+.s06-padala-circ { position: relative; width: 116px; height: 116px; border-radius: 50%; background: rgba(43,23,12,.06); display: grid; place-items: center; font: 700 40px/1 'Nunito', sans-serif; color: var(--ink); }
+.s06-padala-circ.on { position: absolute; inset: 0; color: #fff; background: radial-gradient(90% 70% at 100% 0%, rgba(255,182,39,.55), transparent 60%), radial-gradient(70% 60% at 0% 100%, rgba(143,54,4,.35), transparent 70%), linear-gradient(160deg, #F58A3D 0%, #EE6A12 45%, #C24B06 100%); will-change: transform, opacity; }
+.s06-padala-szcol > span { font: 500 32px/1.1 'Nunito', sans-serif; color: var(--ink-faint); }
+.s06-padala-szcol > span.on { font-weight: 700; color: #C24B06; }
+.s06-padala-code { position: absolute; left: 380px; top: 760px; width: 520px; padding: 34px 40px 38px; box-sizing: border-box; }
 .s06-padala-code-l { font: 700 34px/1 'Nunito', sans-serif; color: var(--padala); }
 .s06-padala-code-n { margin-top: 22px; font: 700 96px/1 'Nunito', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .06em; color: var(--ink); white-space: pre; }
-.s06-padala-ok { position: absolute; left: 380px; top: 960px; }
+.s06-padala-ok { position: absolute; left: 380px; top: 640px; }
 .s06-padala-ok .kit-chip { font-size: 34px; padding: 16px 26px; }
 .s06-padala-ok .kit-chip svg { width: 34px; height: 34px; }
 .s06-padala-plate { position: absolute; inset: 0; }
 .s06-padala-disc { position: absolute; width: 240px; height: 240px; margin-left: -120px; margin-top: -120px; border-radius: 50%; background: #EE6A12; will-change: transform; }
 </style>
 <div id="root" data-composition-id="s06-padala" data-width="1080" data-height="1920">
-  <div id="s06-padala-ground" class="clip kit-ground" data-start="0" data-duration="8.7273" data-track-index="0"></div>
-  <div id="s06-padala-stage" class="clip" data-start="0" data-duration="8.7273" data-track-index="1" style="position:absolute; inset:0; perspective:1866px; perspective-origin:50% 50%;">
+  <div id="s06-padala-ground" class="clip kit-ground" data-start="0" data-duration="6.5455" data-track-index="0"></div>
+  <div id="s06-padala-stage" class="clip" data-start="0" data-duration="6.5455" data-track-index="1" style="position:absolute; inset:0; perspective:1866px; perspective-origin:50% 50%;">
     <div id="s06-padala-drift" class="s06-padala-layer">
       <div id="s06-padala-cam" class="s06-padala-layer">
         <div id="s06-padala-world" class="s06-padala-layer">
@@ -99,15 +103,20 @@
 
           <!-- headline, top-right -->
           <div id="s06-padala-eyebrow" class="s06-padala-obj kit-eyebrow s06-padala-eyebrow s06-padala-copy" style="left:94px; top:200px">PADALA</div>
-          <div id="s06-padala-h1a" class="s06-padala-obj kit-h1 s06-padala-copy" style="left:90px; top:248px">Ipadala ang</div>
-          <div id="s06-padala-h1b" class="s06-padala-obj kit-h1 s06-padala-copy" style="left:90px; top:336px">kahit ano.</div>
-          <div id="s06-padala-h2" class="s06-padala-obj kit-h2 s06-padala-copy" style="left:92px; top:452px; white-space:nowrap">Gamit, produkto o materyales.</div>
+          <div id="s06-padala-h1a" data-layout-allow-overlap class="s06-padala-obj kit-h1 s06-padala-copy" style="left:90px; top:248px">Ipadala ang</div>
+          <div id="s06-padala-h1b" data-layout-allow-overlap class="s06-padala-obj kit-h1 s06-padala-copy" style="left:90px; top:336px">kahit ano.</div>
+          <div id="s06-padala-h2" class="s06-padala-obj kit-h2 s06-padala-copy" style="left:92px; top:452px; white-space:nowrap">Kahit saan sa bayan.</div>
 
-          <!-- size choices (real copy from Padala.tsx) -->
+          <!-- size picker (real copy + look from Padala.tsx / SizePicker) -->
           <div class="s06-padala-sizes">
-            <div id="s06-padala-sz1" class="s06-padala-size"><i class="s06-padala-radio"></i><b>Small</b><span>Fits in a bag: papers, keys, phone</span></div>
-            <div id="s06-padala-sz2" class="s06-padala-size"><i class="s06-padala-radio"></i><i id="s06-padala-sel" class="s06-padala-sel"></i><i id="s06-padala-dot" class="s06-padala-dot"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><b>Medium</b><span>Shoebox, a few kilos</span></div>
-            <div id="s06-padala-sz3" class="s06-padala-size"><i class="s06-padala-radio"></i><b>Large</b><span>Box or sack, up to what a motorbike can carry</span></div>
+            <div id="s06-padala-szc" class="s06-padala-szcard">
+              <div class="s06-padala-szhead"><b>Size</b><span>Shoebox, a few kilos</span></div>
+              <div class="s06-padala-szrow">
+                <div id="s06-padala-sz1" class="s06-padala-szcol"><i class="s06-padala-circ">S</i><span>Small</span></div>
+                <div id="s06-padala-sz2" class="s06-padala-szcol"><i class="s06-padala-circ">M<i id="s06-padala-sel" class="s06-padala-circ on">M</i></i><span id="s06-padala-mcap" data-layout-allow-overlap>Medium</span></div>
+                <div id="s06-padala-sz3" class="s06-padala-szcol"><i class="s06-padala-circ">L</i><span>Large</span></div>
+              </div>
+            </div>
           </div>
 
           <!-- hand-over code -->
@@ -115,25 +124,25 @@
             <div class="s06-padala-code-l">Hand-over code</div>
             <div class="s06-padala-code-n">4 8 2 7</div>
           </div>
-          <div id="s06-padala-ok" class="s06-padala-obj s06-padala-ok"><div class="kit-chip ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Sigurado ang abot</span></div></div>
+          <div id="s06-padala-ok" class="s06-padala-obj s06-padala-ok"><div class="kit-chip brand"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="2.6"/><circle cx="18" cy="17" r="2.6"/><path d="M8.6 17h6.8M3.4 17V9h8l2 4h5.5l1.7 4M11.4 9V6h3"/></svg><span>Pinakamalapit na rider</span></div></div>
 
         </div>
       </div>
     </div>
   </div>
   <!-- seam in: ground-only plate for the first 2 frames (whip pan) -->
-  <div id="s06-padala-inplate" class="clip kit-ground" data-start="0" data-duration="8.7273" data-track-index="5"></div>
-  <!-- seam out: blue disc grows from the drop pin to a solid #EE6A12 frame -->
-  <div id="s06-padala-outplate" class="clip s06-padala-plate" data-start="0" data-duration="8.7273" data-track-index="6">
+  <div id="s06-padala-inplate" class="clip kit-ground" data-start="0" data-duration="6.5455" data-track-index="5"></div>
+  <!-- seam out: orange disc grows from the drop pin to a solid #EE6A12 frame -->
+  <div id="s06-padala-outplate" class="clip s06-padala-plate" data-start="0" data-duration="6.5455" data-track-index="6">
     <div id="s06-padala-disc" class="s06-padala-disc" style="left:860px; top:1180px"></div>
   </div>
-  <div id="s06-padala-grain" class="clip kit-grain" data-start="0" data-duration="8.7273" data-track-index="9"></div>
+  <div id="s06-padala-grain" class="clip kit-grain" data-start="0" data-duration="6.5455" data-track-index="9"></div>
 </div>
 <script>
 (function () {
   var P = 's06-padala-';
   var $ = function (id) { return '#' + P + id; };
-  var D = 8.7273, B = 0.5455;
+  var D = 6.5455, B = 0.5455;  // voice: "With Padala, send anything across town. The nearest free rider picks it up." 0.45-5.01
   var tl = gsap.timeline({ paused: true });
 
   // ---- static poses
@@ -165,52 +174,51 @@
 
   // constant drift + camera legs (never at t=0, never overlapping on one property)
   tl.fromTo($('drift'), { scale: 1, rotationY: -1 }, { scale: 1.025, rotationY: 1, duration: D, ease: 'sine.inOut', force3D: true }, 0);
-  tl.fromTo($('cam'), { z: 0 }, { z: 50, duration: 4.2, ease: 'power2.inOut', force3D: true }, 0.6);
-  tl.fromTo($('cam'), { x: 0, rotationY: 0 }, { x: -40, rotationY: -2, duration: 2.8, ease: 'sine.inOut', force3D: true }, 4.5);
+  tl.fromTo($('cam'), { z: 0 }, { z: 50, duration: 3.0, ease: 'power2.inOut', force3D: true }, 0.6);
+  tl.fromTo($('cam'), { x: 0, rotationY: 0 }, { x: -40, rotationY: -2, duration: 2.6, ease: 'sine.inOut', force3D: true }, 3.7);
 
   // ---- headline
-  tl.fromTo($('eyebrow'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out' }, 0.55);
-  tl.fromTo($('h1a'), { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out' }, B * 1);
-  tl.fromTo($('h1b'), { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out' }, B * 2);
-  tl.fromTo($('h2'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out' }, B * 3);
+  tl.fromTo($('eyebrow'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out' }, 0.45);
+  tl.fromTo($('h1a'), { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out' }, 0.6);
+  tl.fromTo($('h1b'), { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out' }, 1.0);
+  // "across town" ~2.4
+  tl.fromTo($('h2'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out' }, 2.3);
 
-  // ---- size chips pop on beats 4,5,6; Medium selected on beat 7
+  // ---- "send anything" (1.66): the size picker pops, S / M / L, Medium chosen
+  tl.fromTo($('szc'), { opacity: 0, scale: 0.86, z: -160, x: 60 }, { opacity: 1, scale: 1, z: 0, x: 0, duration: 0.6, ease: 'back.out(1.6)', force3D: true }, 1.65);
   ['sz1', 'sz2', 'sz3'].forEach(function (k, i) {
-    tl.fromTo($(k), { opacity: 0, scale: 0.82, z: -160, x: 60 }, { opacity: 1, scale: 1, z: 0, x: 0, duration: 0.6, ease: 'back.out(1.6)', force3D: true }, B * (4 + i) - 0.06);
+    tl.fromTo($(k), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.8)', force3D: true }, 1.8 + i * 0.14);
   });
-  tl.fromTo($('sel'), { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power2.out' }, B * 7);
-  tl.fromTo($('dot'), { scale: 0 }, { scale: 1, duration: 0.5, ease: 'back.out(1.8)' }, B * 7);
-  tl.fromTo($('sz2'), { scale: 1 }, { scale: 1.04, duration: 0.35, ease: 'back.out(1.6)', immediateRender: false }, B * 7);
+  gsap.set($('sel'), { opacity: 0 });
+  tl.fromTo($('sel'), { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.8)', force3D: true }, 2.5);
+  tl.fromTo($('mcap'), { color: '#7D6250' }, { color: '#C24B06', duration: 0.2, ease: 'power2.out' }, 2.5);
 
   // ---- parcel drops onto the pickup pin, landing on beat 8
-  tl.set($('parcel'), { opacity: 1 }, B * 8 - 0.24);
-  tl.fromTo($('parcel'), { z: 1400 }, { z: 80, duration: 0.6, ease: 'back.out(1.8)', force3D: true, immediateRender: false }, B * 8 - 0.24);
-  tl.fromTo($('shadow'), { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power2.out' }, B * 8 - 0.2);
+  tl.set($('parcel'), { opacity: 1 }, 2.75);
+  tl.fromTo($('parcel'), { z: 1400 }, { z: 80, duration: 0.6, ease: 'back.out(1.8)', force3D: true, immediateRender: false }, 2.75);
+  tl.fromTo($('shadow'), { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power2.out' }, 2.8);
 
   // chips clear (power2.in) before the code card arrives
-  ['sz1', 'sz2', 'sz3'].forEach(function (k, i) {
-    tl.fromTo($(k), { opacity: 1, x: 0 }, { opacity: 0, x: 120, duration: 0.4, ease: 'power2.in', immediateRender: false }, 4.95 + i * 0.07);
-  });
-  tl.fromTo($('sel'), { opacity: 1 }, { opacity: 0, duration: 0.4, ease: 'power2.in', immediateRender: false }, 5.02);
+  tl.fromTo($('szc'), { opacity: 1, x: 0 }, { opacity: 0, x: 120, duration: 0.35, ease: 'power2.in', immediateRender: false }, 3.1);
 
   // ---- ride: route draws ahead of the parcel, pickup -> drop
-  tl.fromTo($('route'), { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.out' }, 4.7);
-  tl.fromTo(ride, { p: 0 }, { p: 1, duration: 2.0, ease: 'power2.inOut', onUpdate: place }, B * 9);
-  tl.fromTo($('cube'), { rotationY: -28 }, { rotationY: -12, duration: 2.0, ease: 'power2.inOut', immediateRender: false }, B * 9);
-  tl.fromTo($('ring'), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(1.6)' }, B * 12);
+  tl.fromTo($('route'), { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.out' }, 3.4);
+  tl.fromTo(ride, { p: 0 }, { p: 1, duration: 1.8, ease: 'power2.inOut', onUpdate: place }, 3.6);
+  tl.fromTo($('cube'), { rotationY: -28 }, { rotationY: -12, duration: 1.8, ease: 'power2.inOut', immediateRender: false }, 3.6);
+  tl.fromTo($('ring'), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(1.6)' }, 5.1);
 
-  // ---- code card lands on beat 12, chip ok on beat 13
-  tl.fromTo($('code'), { opacity: 0, z: -300, y: 60 }, { opacity: 1, z: 0, y: 0, duration: 0.7, ease: 'back.out(1.6)', force3D: true }, B * 12 - 0.2);
-  tl.fromTo($('ok'), { opacity: 0, scale: 0.7, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: 'back.out(1.8)' }, B * 13 - 0.15);
+  // ---- "The nearest free rider picks it up" (3.53): chip, then the hand-over code card
+  tl.fromTo($('ok'), { opacity: 0, scale: 0.7, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: 'back.out(1.8)' }, 3.55);
+  tl.fromTo($('code'), { opacity: 0, z: -300, y: 60 }, { opacity: 1, z: 0, y: 0, duration: 0.7, ease: 'back.out(1.6)', force3D: true }, 4.25);
 
-  // ---- text leaves by 7.6
+  // ---- text leaves by 5.6
   ['eyebrow', 'h1a', 'h1b', 'h2'].forEach(function (k, i) {
-    tl.fromTo($(k), { opacity: 1, y: 0 }, { opacity: 0, y: -40, duration: 0.4, ease: 'power2.in', immediateRender: false }, 7.12 + i * 0.03);
+    tl.fromTo($(k), { opacity: 1, y: 0 }, { opacity: 0, y: -40, duration: 0.35, ease: 'power2.in', immediateRender: false }, 5.15 + i * 0.03);
   });
 
-  // ---- seam out: blue disc from the drop pin, full by 8.6, then the rig is hidden under it
-  tl.fromTo($('disc'), { scale: 0 }, { scale: 14, duration: 1.1, ease: 'expo.in', force3D: true, immediateRender: false }, 7.5);
-  tl.set($('stage'), { opacity: 0 }, 8.62);
+  // ---- seam out: orange disc from the drop pin, full by 6.4, then the rig is hidden under it
+  tl.fromTo($('disc'), { scale: 0 }, { scale: 14, duration: 1.0, ease: 'expo.in', force3D: true, immediateRender: false }, 5.35);
+  tl.set($('stage'), { opacity: 0 }, 6.44);
 
   window.__timelines = window.__timelines || {};
   window.__timelines['s06-padala'] = tl;

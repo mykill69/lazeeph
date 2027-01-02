@@ -17,6 +17,7 @@ One server runs everything at launch. Each piece below can move to its own serve
         │
    MariaDB ── trike_main · trike_transactions · trike_audit
               trike_rides (tricycle) · trike_pasugo (Pabakal, Padala, riders) · trike_food (stores, Kaon)
+              trike_ilista (iLista organizer)
 ```
 
 ## Which plan
@@ -53,12 +54,12 @@ Vercel, Netlify and free hosts can't run this backend. They have no always-on PH
    .venv/bin/pip install pyclipper==1.4.0 shapely==2.2.0 six==1.17.0 PyYAML==6.0.5 pillow==13.0.0 tqdm==4.70.2 colorama==0.4.6
    ```
 
-3. **Database**: create the six databases and one user.
+3. **Database**: create the seven databases and one user.
    ```sql
    CREATE DATABASE trike_main; CREATE DATABASE trike_transactions; CREATE DATABASE trike_audit;
-   CREATE DATABASE trike_rides; CREATE DATABASE trike_pasugo; CREATE DATABASE trike_food;
+   CREATE DATABASE trike_rides; CREATE DATABASE trike_pasugo; CREATE DATABASE trike_food; CREATE DATABASE trike_ilista;
    CREATE USER 'klik'@'localhost' IDENTIFIED BY '<long random password>';
-   GRANT ALL ON trike_main.* TO 'klik'@'localhost';   -- repeat for the other five
+   GRANT ALL ON trike_main.* TO 'klik'@'localhost';   -- repeat for the other six
    ```
    Copy `mariadb/primary.cnf` into `/etc/mysql/mariadb.conf.d/90-klik.cnf`.
 

@@ -19,7 +19,8 @@ class Booking extends Model
     /** Allowed status transitions: from => [to => roles allowed to perform it] */
     public const TRANSITIONS = [
         'scheduled' => ['cancelled' => ['passenger', 'admin', 'system'], 'expired' => ['system']],
-        'pending' => ['accepted' => ['driver'], 'rejected' => ['driver'], 'expired' => ['system'],
+        // passenger: answering a driver's extra pickup fee (agree = accepted, decline = rejected); BookingService checks one was asked.
+        'pending' => ['accepted' => ['driver', 'passenger'], 'rejected' => ['driver', 'passenger'], 'expired' => ['system'],
             'cancelled' => ['passenger', 'admin', 'system']],
         // system: a passenger caught faking GPS during the booking (PassengerReliability).
         'accepted' => ['driver_arriving' => ['driver'], 'arrived' => ['driver'],
@@ -50,6 +51,7 @@ class Booking extends Model
         'arrived_at' => 'datetime', 'started_at' => 'datetime', 'completed_at' => 'datetime',
         'cancelled_at' => 'datetime', 'archived_at' => 'datetime', 'scheduled_at' => 'datetime',
         'stops' => 'array', 'tried_driver_ids' => 'array', 'share_ok' => 'boolean', 'pool_discount' => 'float',
+        'pickup_fee_asked' => 'float', 'pickup_fee' => 'float',
         'passenger_lat' => 'float', 'passenger_lng' => 'float', 'passenger_location_at' => 'datetime',
     ];
 
@@ -59,6 +61,12 @@ class Booking extends Model
     public function ratings() { return $this->hasMany(Rating::class); }
     public function sosIncidents() { return $this->hasMany(SosIncident::class); }
     public function poolWith() { return $this->belongsTo(Booking::class, 'pool_with_id'); }
+
+    /** What the passenger pays: the fare, less the Sabay discount, plus an agreed pickup fee. */
+    public function fareToPay(): ?float
+    {
+        return $this->fare_estimate !== null ? max(0, round($this->fare_estimate - (float) $this->pool_discount)) + (float) $this->pickup_fee : null;
+    }
 
     public function isActive(): bool { return in_array($this->status, self::ACTIVE, true); }
 

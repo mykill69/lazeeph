@@ -160,6 +160,9 @@ class FoodTest extends TestCase
         $this->postJson("/api/v1/ads/{$id}/event", ['type' => 'impression'])->assertNoContent();
         $this->postJson("/api/v1/ads/{$id}/event", ['type' => 'click'])->assertNoContent();
         $this->actingAs($biz)->getJson('/api/v1/admin/ads')->assertOk()->assertJsonPath('ads.0.impressions', 2)->assertJsonPath('ads.0.clicks', 1);
+        // The price is the rate card's (only the super admin agrees another), so the business admin's 2500 was not taken.
+        $this->assertNotEquals(2500, \App\Models\Ad::find($id)->contract_amount);
+        $this->actingAs($this->staff('super_admin'))->postJson("/api/v1/admin/ads/{$id}", ['contract_amount' => 2500])->assertOk();
         $this->actingAs($biz)->getJson('/api/v1/admin/commerce/overview')->assertOk()->assertJsonPath('ads.revenue_paid', 2500);
 
         // The business admin sees no SOS or drivers; CTRAMO and the City Admin see no commerce.

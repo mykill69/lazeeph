@@ -22,6 +22,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('trike:prune')->dailyAt('03:00')->onOneServer();
         $schedule->command('trike:billing')->dailyAt('00:30')->withoutOverlapping(30)->onOneServer(); // weekly statements are made on Monday's run
         $schedule->command('trike:flush-ad-stats')->everyMinute()->withoutOverlapping(5);
+        $schedule->command('ilista:remind')->everyMinute()->withoutOverlapping(5)->onOneServer(); // iLista reminders (each one is sent once: unique key + claim)
         $schedule->command('queue:prune-failed --hours=720')->daily(); // failed jobs kept 30 days
     }
 

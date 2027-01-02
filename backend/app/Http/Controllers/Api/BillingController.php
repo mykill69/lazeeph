@@ -7,7 +7,6 @@ use App\Models\LedgerEntry;
 use App\Models\Merchant;
 use App\Models\Rider;
 use App\Models\RateChange;
-use App\Models\RiderGroup;
 use App\Models\Statement;
 use App\Services\EarningsService;
 use App\Services\Rates;
@@ -18,8 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
 /**
- * LazeePH fees and weekly bills, seen four ways:
- *   - a rider group's owner: every job their riders did, what each rider earned, LazeePH's fee, and the group's bills
+ * LazeePH fees and weekly bills, seen three ways:
  *   - a store owner: every delivered order, the food sold, LazeePH's commission, and the store's bills
  *   - a rider: their own jobs, what they earned and the fee on each
  *   - Business admin / super admin: every bill in the city, marking them paid; super admin sets the rates
@@ -27,22 +25,11 @@ use Illuminate\Http\Request;
  */
 class BillingController extends Controller
 {
+    use Concerns\Tabular;
+
     public function __construct(private EarningsService $earnings) {}
 
-    // ------------------------------------------------------------------ the three ledgers
-
-    public function group(Request $request)
-    {
-        $u = $request->user();
-        abort_unless($u->rider_group_id, 403, 'Your account is not linked to a rider group.');
-        $group = RiderGroup::findOrFail($u->rider_group_id);
-        $rider = (int) $request->query('rider') ?: null;
-        $entries = LedgerEntry::where('rider_group_id', $group->id)->where('kind', 'job_fee')->when($rider, fn ($q) => $q->where('rider_id', $rider));
-        $riders = Rider::with('user')->where('rider_group_id', $group->id)->whereIn('status', ['active', 'suspended'])->get()
-            ->map(fn ($r) => ['id' => $r->id, 'name' => $r->user?->name, 'code' => $r->rider_code])->sortBy('name')->values();
-        $out = $this->ledger($request, $entries, 'rider_group', $group, $group->city, "{$group->name}-ledger");
-        return is_array($out) ? $out + ['riders' => $riders, 'group' => $group->name] : $out;
-    }
+    // ------------------------------------------------------------------ the ledgers
 
     public function merchant(Request $request)
     {
@@ -53,16 +40,17 @@ class BillingController extends Controller
 
     public function rider(Request $request)
     {
-        $r = Rider::with(['group', 'city'])->where('user_id', $request->user()->id)->first();
+        $r = Rider::with('city')->where('user_id', $request->user()->id)->first();
         abort_unless($r, 403, 'Apply as a rider first.');
-        $out = $this->ledger($request, LedgerEntry::where('rider_id', $r->id)->where('kind', 'job_fee'), $r->rider_group_id ? null : 'rider', $r, $r->city, "{$r->rider_code}-earnings");
+        $out = $this->ledger($request, LedgerEntry::where('rider_id', $r->id)->where('kind', 'job_fee'), 'rider', $r, $r->city, "{$r->rider_code}-earnings");
         if (! is_array($out)) return $out;
-        return $out + ['on_hold' => EarningsService::riderOnHold($r), 'group' => $r->group?->name,
-            'group_share' => app(\App\Services\GroupIncomeService::class)->forRider($r)];
+        return $out + ['on_hold' => EarningsService::riderOnHold($r),
+            // LazeePH promos the rider gave on its behalf, not paid back yet.
+            'promo_owed' => round((float) \App\Models\PromoPayout::where('payee_type', 'rider')->where('payee_id', $r->id)->where('status', 'owed')->sum(\DB::raw('amount - used_amount')), 2)];
     }
 
     /** Totals, this week so far, the entries (paged, or CSV), and the payer's bills. */
-    private function ledger(Request $request, Builder $entries, ?string $payerType, Model $payer, City $city, string $csvName)
+    private function ledger(Request $request, Builder $entries, string $payerType, Model $payer, City $city, string $csvName)
     {
         $d = $request->validate(['from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d', 'format' => 'nullable|in:csv']);
         $to = isset($d['to']) ? CarbonImmutable::parse($d['to'])->endOfDay() : CarbonImmutable::now()->endOfDay();
@@ -78,21 +66,25 @@ class BillingController extends Controller
                 ['Date', 'Reference', 'Type', 'Store', 'Rider', 'Earned', 'LazeePH fee', 'Kept', 'Statement'],
                 (clone $inRange)->with(['rider.user', 'merchant', 'order:id,store_name', 'statement:id,number'])->orderBy('earned_at')->limit(10000)->get()
                     ->map(fn ($e) => [$e->earned_at->format('Y-m-d H:i'), $e->reference, ['pabakal' => 'Pabakal', 'padala' => 'Padala'][$e->order_type] ?? 'Kaon',
-                        $e->merchant?->name ?? $e->order?->store_name, $e->rider?->user?->name, $e->base, $e->amount, round($e->base - ($payerType ? $e->amount : 0), 2), $e->statement?->number]));
+                        $e->merchant?->name ?? $e->order?->store_name, $e->rider?->user?->name, $e->base, $e->amount, round($e->base - $e->amount, 2), $e->statement?->number]));
         }
 
-        // A rider in a group doesn't pay LazeePH's fee (the group does), so it is not taken from what they kept.
-        $sum = fn (Builder $q) => (function ($r) use ($payerType) { return ['jobs' => (int) $r->jobs, 'earned' => round((float) $r->earned, 2), 'fees' => round((float) $r->fees, 2),
-            'kept' => round((float) $r->earned - ($payerType ? (float) $r->fees : 0), 2)]; })($q->selectRaw('COUNT(*) jobs, SUM(base) earned, SUM(amount) fees')->first());
+        $sum = fn (Builder $q) => (function ($r) { return ['jobs' => (int) $r->jobs, 'earned' => round((float) $r->earned, 2), 'fees' => round((float) $r->fees, 2),
+            'kept' => round((float) $r->earned - (float) $r->fees, 2)]; })($q->selectRaw('COUNT(*) jobs, SUM(base) earned, SUM(amount) fees')->first());
 
-        $statements = $payerType ? Statement::where('payer_type', $payerType)->where('payer_id', $payer->id)->latest('period_end')->limit(12)->get() : collect();
-        $open = $payerType ? Statement::where('payer_type', $payerType)->where('payer_id', $payer->id)->where('status', 'open')->get() : collect();
+        $statements = Statement::where('payer_type', $payerType)->where('payer_id', $payer->id)->latest('period_end')->limit(12)->get();
+        $open = Statement::where('payer_type', $payerType)->where('payer_id', $payer->id)->where('status', 'open')->get();
         return [
             'range' => ['from' => $from->toDateString(), 'to' => $to->toDateString()],
             'totals' => $sum(clone $inRange),
             'this_week' => $sum((clone $entries)->where('earned_at', '>=', CarbonImmutable::now()->startOfWeek())),
-            'entries' => (clone $inRange)->with(['rider.user', 'merchant', 'order:id,store_name', 'statement:id,number'])->latest('earned_at')->latest('id')
-                ->paginate(25)->through(fn ($e) => $e->view()),
+            // Paged for the console's data table (per_page, sort, q optional: the rider and store apps send only page).
+            'entries' => $this->tablePage($request, (clone $inRange)->with(['rider.user', 'merchant', 'order:id,store_name', 'statement:id,number'])->latest('earned_at')->latest('id'),
+                ['at' => 'earned_at', 'reference' => 'reference', 'earned' => 'base', 'fee' => 'amount'],
+                fn ($q, $s, $like) => $q->where(fn ($w) => $w->where('reference', 'like', $like)
+                    ->orWhereHas('rider.user', fn ($u) => $u->where('name', 'like', $like))->orWhereHas('rider', fn ($r) => $r->where('rider_code', 'like', $like))
+                    ->orWhereHas('merchant', fn ($m) => $m->where('name', 'like', $like))->orWhereHas('order', fn ($o) => $o->where('store_name', 'like', $like)))
+            )->through(fn ($e) => $e->view()),
             'statements' => $statements->map->view()->values(),
             'owing' => round((float) $open->sum('amount_due'), 2),
             'overdue' => $open->contains(fn ($s) => $s->isOverdue()),
@@ -133,14 +125,14 @@ class BillingController extends Controller
             'this_month' => $byKind->map(fn ($r) => ['kind' => $r->kind, 'type' => $r->order_type, 'jobs' => (int) $r->n, 'fees' => round((float) $r->fees, 2)])->values(),
             'paused' => [
                 'stores' => Merchant::whereNotNull('billing_hold_at')->when($city, fn ($q) => $q->where('city_id', $city))->count(),
-                'groups' => RiderGroup::whereNotNull('billing_hold_at')->when($city, fn ($q) => $q->where('city_id', $city))->count(),
+                'riders' => Rider::whereNotNull('billing_hold_at')->when($city, fn ($q) => $q->where('city_id', $city))->count(),
             ],
         ];
     }
 
     public function statements(Request $request)
     {
-        $d = $request->validate(['status' => 'nullable|in:open,overdue,paid,waived', 'payer_type' => 'nullable|in:merchant,rider_group,rider', 'q' => 'nullable|string|max:60']);
+        $d = $request->validate(['status' => 'nullable|in:open,overdue,paid,waived', 'payer_type' => 'nullable|in:merchant,rider', 'q' => 'nullable|string|max:60']);
         $city = $this->cityId($request);
         $q = Statement::with('settledBy')->when($city, fn ($q) => $q->where('city_id', $city))
             ->when($d['payer_type'] ?? null, fn ($q, $t) => $q->where('payer_type', $t))
@@ -151,7 +143,10 @@ class BillingController extends Controller
             null => null,
             default => $q->where('status', $d['status']),
         };
-        return $q->orderByRaw("status = 'open' DESC")->orderBy('due_on')->orderByDesc('id')->paginate(25)->through(fn ($s) => $s->view());
+        // The search above stays the endpoint's own (name, or the exact statement number); the table adds sort and rows per page.
+        return $this->tablePage($request, $q->orderByRaw("status = 'open' DESC")->orderBy('due_on')->orderByDesc('id'),
+            ['payer' => 'payer_name', 'number' => 'number', 'week' => 'period_end', 'jobs' => 'jobs', 'gross' => 'gross', 'fee' => 'amount_due', 'due' => 'due_on', 'status' => 'status'])
+            ->through(fn ($s) => $s->view());
     }
 
     public function statement(Request $request, Statement $statement)
@@ -184,13 +179,17 @@ class BillingController extends Controller
     {
         $d = $request->validate(['city_id' => 'required|integer|exists:cities,id', 'enabled' => 'required|boolean',
             'store_commission_pct' => 'sometimes|numeric|between:0,30', 'job_fee' => 'sometimes|numeric|between:0,50',
-            'job_fee_pabakal' => 'sometimes|numeric|between:0,50', 'job_fee_padala' => 'sometimes|numeric|between:0,50',
             'due_days' => 'required|integer|between:1,30', 'pause_when_overdue' => 'required|boolean', 'pay_note' => 'required|string|max:200']);
         $city = City::findOrFail($d['city_id']);
         $before = $this->rates($city);
-        $s = $city->settings ?? [];
-        $s['earnings'] = array_merge($s['earnings'] ?? [], collect($d)->only(['enabled', 'due_days', 'pause_when_overdue', 'pay_note'])->all());
-        $city->update(['settings' => $s]);
+        // Merge onto a locked, fresh copy: a save on another settings page at the same moment is never written over.
+        \Illuminate\Support\Facades\DB::transaction(function () use ($d) {
+            $fresh = City::whereKey($d['city_id'])->lockForUpdate()->firstOrFail();
+            $s = $fresh->settings ?? [];
+            $s['earnings'] = array_merge($s['earnings'] ?? [], collect($d)->only(['enabled', 'due_days', 'pause_when_overdue', 'pay_note'])->all());
+            $fresh->update(['settings' => $s]);
+        });
+        $city->refresh();
         $fees = collect($d)->only(Rates::FEES)->map(fn ($v) => (float) $v)->all();
         $now = Rates::at($city->fresh());
         if ($fees && array_merge($now, $fees) != $now) $this->newRateChange($city, array_merge($now, $fees), now(), 'Changed on the Billing page', $request->user());
@@ -215,7 +214,6 @@ class BillingController extends Controller
     {
         $d = $request->validate(['city_id' => 'required|integer|exists:cities,id',
             'store_commission_pct' => 'required|numeric|between:0,30', 'job_fee' => 'required|numeric|between:0,50',
-            'job_fee_pabakal' => 'required|numeric|between:0,50', 'job_fee_padala' => 'required|numeric|between:0,50',
             'effective_at' => 'nullable|date|before:'.now()->addYear()->toDateTimeString(), 'note' => 'required|string|min:3|max:200']);
         $city = City::findOrFail($d['city_id']);
         // A date in the past would re-price jobs already taken: anything earlier than now starts now.
@@ -247,6 +245,7 @@ class BillingController extends Controller
     {
         $e = (array) $city->setting('earnings');
         return ['enabled' => (bool) ($e['enabled'] ?? false)] + Rates::at($city) + [
+            'pabakal_cut' => $e['pabakal_cut'] ?? null, 'padala_cut' => $e['padala_cut'] ?? null,
             'due_days' => (int) ($e['due_days'] ?? 7), 'pause_when_overdue' => (bool) ($e['pause_when_overdue'] ?? false), 'pay_note' => (string) ($e['pay_note'] ?? '')];
     }
 

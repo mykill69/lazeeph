@@ -3,31 +3,55 @@
 <style>
 #root { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; font-family: 'Nunito', sans-serif; }
 .c03-pabakal-iris { position: absolute; inset: 0; overflow: hidden; clip-path: circle(0px at 50% 50%); }
-.c03-pabakal-cap { position: absolute; left: 120px; right: 120px; top: 930px; display: flex; justify-content: center; }
-.c03-pabakal-cap span { display: inline-block; max-width: 1500px; padding: 14px 32px; border-radius: 999px; background: #4A2511; color: #FFF4E2;
+.c03-pabakal-world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.c03-pabakal-pos { position: absolute; }
+.c03-pabakal-pos > svg { display: block; overflow: visible; }
+.c03-pabakal-cap { position: absolute; left: 100px; right: 100px; top: 934px; display: flex; justify-content: center; }
+.c03-pabakal-cap span { display: inline-block; max-width: 1640px; padding: 14px 34px; border-radius: 999px; background: #4A2511; color: #FFF4E2;
   font: 900 44px/1.15 'Nunito', sans-serif; text-align: center; white-space: nowrap; }
-.c03-pabakal-abs { position: absolute; left: 0; top: 0; }
 
 </style>
 <div id="root" data-composition-id="c03-pabakal" data-width="1920" data-height="1080">
-  <div id="c03-pabakal-seam" class="clip ck-seam" data-start="0" data-duration="10.2" data-track-index="0"></div>
-  <div id="c03-pabakal-iris" class="clip c03-pabakal-iris" data-start="0" data-duration="10.2" data-track-index="1">
-    <div id="c03-pabakal-world" class="c03-pabakal-abs" style="width:3840px; height:1080px;">
-      <div class="c03-pabakal-abs" style="width:1920px; height:1080px; overflow:hidden;">
-    <div class="c03-pabakal-abs" style="width:1920px; height:1080px; background:#FFF4E2;"></div>
-    <div class="c03-pabakal-abs" style="top:749px; width:1920px; height:331px; background:#FBE3C4; border-top:8px solid #4A2511;"></div>
-    <div id="c03-pabakal-win" style="position:absolute; left:130px; top:270px; "><svg width="340" height="320" viewBox="0 0 340 320" overflow="visible" style="display:block">
-  <rect x="4" y="4" width="332" height="312" rx="22" fill="#8E9AAF" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-  <clipPath id="c03-pabakal-winclip"><rect x="10" y="10" width="320" height="300" rx="16"/></clipPath>
-  <g clip-path="url(#c03-pabakal-winclip)"><g id="c03-pabakal-drops" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"><path d="M30 -300 l-10 34 M180 0 l-10 34"/><path d="M127 -280 l-10 34 M277 20 l-10 34"/><path d="M224 -260 l-10 34 M64 40 l-10 34"/><path d="M321 -240 l-10 34 M161 60 l-10 34"/><path d="M118 -220 l-10 34 M268 80 l-10 34"/><path d="M215 -200 l-10 34 M55 100 l-10 34"/><path d="M312 -180 l-10 34 M152 120 l-10 34"/><path d="M109 -160 l-10 34 M259 140 l-10 34"/><path d="M206 -140 l-10 34 M46 160 l-10 34"/><path d="M303 -120 l-10 34 M143 180 l-10 34"/><path d="M100 -100 l-10 34 M250 200 l-10 34"/><path d="M197 -80 l-10 34 M37 220 l-10 34"/><path d="M294 -60 l-10 34 M134 240 l-10 34"/><path d="M91 -40 l-10 34 M241 260 l-10 34"/><path d="M188 -20 l-10 34 M28 280 l-10 34"/><path d="M285 0 l-10 34 M125 300 l-10 34"/><path d="M82 20 l-10 34 M232 320 l-10 34"/><path d="M179 40 l-10 34 M329 340 l-10 34"/><path d="M276 60 l-10 34 M116 360 l-10 34"/><path d="M73 80 l-10 34 M223 380 l-10 34"/><path d="M170 100 l-10 34 M320 400 l-10 34"/><path d="M267 120 l-10 34 M107 420 l-10 34"/><path d="M64 140 l-10 34 M214 440 l-10 34"/><path d="M161 160 l-10 34 M311 460 l-10 34"/><path d="M258 180 l-10 34 M98 480 l-10 34"/><path d="M55 200 l-10 34 M205 500 l-10 34"/><path d="M152 220 l-10 34 M302 520 l-10 34"/><path d="M249 240 l-10 34 M89 540 l-10 34"/><path d="M46 260 l-10 34 M196 560 l-10 34"/><path d="M143 280 l-10 34 M293 580 l-10 34"/></g></g>
-  <path d="M170 8 v304 M8 160 h324" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg></div>
-    <div style="position:absolute; left:1540px; top:300px; "><svg width="260" height="200" viewBox="0 0 260 200" overflow="visible" style="display:block"><rect x="6" y="6" width="248" height="188" rx="16" fill="#FFF4E2" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="182" cy="62" r="24" fill="#FFB627"/><path d="M14 180 l70 -92 l48 58 l34 -36 l80 70 z" fill="#9BCB6B" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
-    <div style="position:absolute; left:1600px; top:560px; "><svg width="150" height="250" viewBox="0 0 150 250" overflow="visible" style="display:block"><ellipse cx="75" cy="240" rx="74" ry="9" fill="rgba(74,37,17,.18)"/><path d="M75 160 C 10 130, 6 60, 40 40 C 70 70, 78 110, 75 160 C 74 80, 90 20, 116 8 C 142 50, 122 130, 75 160z" fill="#9BCB6B" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M28 150 h94 l-14 88 h-66 z" fill="#C24B06" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
-    <div class="c03-pabakal-abs" style="left:571px; top:-165px; width:1080px; height:1920px; transform:scale(.72); transform-origin:0 0;">
-    <div id="c03-pabakal-doorc" style="position:absolute; left:795px; top:620px; "><svg width="260" height="660" viewBox="0 0 260 660" overflow="visible" style="display:block"><rect x="6" y="6" width="248" height="648" rx="12" fill="#C89B62" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="42" y="56" width="176" height="220" rx="10" fill="none" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="42" y="330" width="176" height="260" rx="10" fill="none" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="46" cy="304" r="14" fill="#FFB627" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
-    <div id="c03-pabakal-dooro" style="position:absolute; left:795px; top:620px; opacity:0"><svg width="260" height="660" viewBox="0 0 260 660" overflow="visible" style="display:block"><rect x="6" y="6" width="248" height="648" rx="12" fill="#8E9AAF" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 80 l-14 46 M170 150 l-14 46 M90 270 l-14 46 M200 380 l-14 46" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M6 6 l60 30 v590 l-60 28z" fill="#C89B62" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
-    <div id="c03-pabakal-lzw" style="position:absolute; left:30px; top:620px; transform-origin:50% 100%"><svg width="400" height="460" overflow="visible" viewBox="0 0 400 460">
-  <g id="c03-pabakal-lz-all">
+  <div id="c03-pabakal-seam" class="clip ck-seam" data-start="0" data-duration="13.79" data-track-index="0"></div>
+  <div id="c03-pabakal-iris" class="clip c03-pabakal-iris" data-start="0" data-duration="13.79" data-track-index="1">
+
+<div id="c03-pabakal-world" class="c03-pabakal-world">
+  <svg style="position:absolute;left:0px;top:-200px" width="1920" height="1480" viewBox="0 0 1920 1480"><rect width="1920" height="1480" fill="#FFF4E2"/><rect y="970" width="1920" height="510" fill="#FBE3C4"/><path d="M0 970 H1920" stroke="#4A2511" stroke-width="6"/></svg>
+  <div style="position:absolute;left:180px;top:170px;width:270px;height:250px;border-radius:14px;overflow:hidden;background:#8E9AAF;border:8px solid #4A2511;box-sizing:border-box">
+  <div id="c03-pabakal-winrain" class="ck-rain" style="left:-200px;top:-500px;width:670px;height:1150px;opacity:.8"></div>
+  <div style="position:absolute;left:127px;top:0;width:8px;height:100%;background:#4A2511"></div><div style="position:absolute;left:0;top:117px;width:100%;height:8px;background:#4A2511"></div></div>
+  <svg class="c03-pabakal-pos" style="left:1180px;top:200px" width="200" height="150" viewBox="0 0 200 150"><rect x="6" y="6" width="188" height="138" rx="8" fill="#FFF4E2" stroke="#4A2511" stroke-width="7"/><path d="M20 130 l50 -60 40 40 30 -26 44 46z" fill="#9BCB6B" stroke="#4A2511" stroke-width="5" stroke-linejoin="round"/><circle cx="150" cy="44" r="16" fill="#FFB627"/></svg>
+  <svg style="position:absolute;left:1560px;top:350px;overflow:visible" width="180" height="420" viewBox="0 0 180 420"><rect x="0" y="0" width="180" height="420" fill="#4A2511"/></svg>
+  <div id="c03-pabakal-door" style="position:absolute;left:1560px;top:350px;width:180px;height:420px;transform-origin:0 50%"><svg width="180" height="420" viewBox="0 0 180 420" style="display:block"><rect x="4" y="4" width="172" height="412" rx="6" fill="#C89B62" stroke="#4A2511" stroke-width="8"/><rect x="28" y="30" width="124" height="150" rx="8" fill="none" stroke="#4A2511" stroke-width="6"/><rect x="28" y="220" width="124" height="160" rx="8" fill="none" stroke="#4A2511" stroke-width="6"/><circle cx="150" cy="212" r="10" fill="#FFB627" stroke="#4A2511" stroke-width="4"/></svg></div>
+  <svg style="position:absolute;left:1770px;top:560px;overflow:visible" width="140" height="220" viewBox="0 0 140 220"><path d="M70 130 C 30 100 20 40 40 10 C 60 40 70 90 70 130 C 80 80 100 30 124 24 C 130 70 100 110 70 130z" fill="#9BCB6B" stroke="#4A2511" stroke-width="6" stroke-linejoin="round"/><path d="M30 130 h80 l-12 86 h-56z" fill="#C24B06" stroke="#4A2511" stroke-width="6" stroke-linejoin="round"/></svg>
+  <div id="c03-pabakal-rider" class="c03-pabakal-pos" style="left:1520px;top:290px;width:234px;height:504px;opacity:0"><svg width="234" height="504" style="display:block;overflow:visible" viewBox="0 0 260 560">
+  <g id="c03-pabakal-rs-nn-sq"><g id="c03-pabakal-rs-nn-all">
+    <g id="c03-pabakal-rs-nn-legL"><path d="M96 356 h34 l-4 160 h-30 z" fill="#4A2511"/><path d="M84 510 h46 q6 18 -8 22 h-42 q-10 -10 4 -22z" fill="#FFF1DF" stroke="#4A2511" stroke-width="4"/></g>
+    <g id="c03-pabakal-rs-nn-legR"><path d="M132 356 h34 l4 160 h-30 z" fill="#4A2511"/><path d="M138 510 h46 q10 12 4 22 h-42 q-14 -4 -8 -22z" fill="#FFF1DF" stroke="#4A2511" stroke-width="4"/></g>
+    <!-- shirt -->
+    <path d="M78 214 q52 -26 104 0 l10 150 q-62 14 -124 0 z" fill="#EE6A12" stroke="#4A2511" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M110 206 q20 18 40 0" stroke="#4A2511" stroke-width="5" fill="none"/>
+    <g id="c03-pabakal-rs-nn-armL"><path d="M84 222 q-30 60 -24 130" stroke="#EE6A12" stroke-width="30" fill="none" stroke-linecap="round"/><circle cx="60" cy="356" r="16" fill="#A86A3E"/></g>
+    <g id="c03-pabakal-rs-nn-armR">
+      <path d="M176 222 q30 60 24 130" stroke="#EE6A12" stroke-width="30" fill="none" stroke-linecap="round"/><circle cx="200" cy="356" r="16" fill="#A86A3E"/>
+      <g id="c03-pabakal-rs-nn-phone" style="opacity:0"><rect x="186" y="318" width="34" height="58" rx="7" fill="#2B170C"/><rect x="190" y="324" width="26" height="44" rx="4" fill="#EE6A12"/></g>
+    </g>
+    <!-- head -->
+    <g id="c03-pabakal-rs-nn-tilt"><g id="c03-pabakal-rs-nn-head">
+      <rect x="118" y="172" width="24" height="30" fill="#B57746"/>
+      <ellipse cx="130" cy="120" rx="62" ry="66" fill="#A86A3E" stroke="#4A2511" stroke-width="5"/>
+      <path d="M68 116 C 62 60, 110 42, 140 50 C 170 44, 200 70, 192 112 C 180 92, 150 84, 120 90 C 100 94, 80 100, 68 116 Z" fill="#1E0F07"/>
+      <path d="M64 112 C 60 50, 110 36, 132 38 C 170 38, 204 64, 196 112 z" fill="#4A2511" stroke="#4A2511" stroke-width="5"/><path d="M120 64 h60" stroke="#FFB627" stroke-width="8" stroke-linecap="round"/><g id="c03-pabakal-rs-nn-brows"><path d="M98 104 q12 -8 24 -2 M162 104 q-12 -8 -24 -2" stroke="#1E0F07" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+      <g id="c03-pabakal-rs-nn-eyes"><!-- blink: scaleY 1 -> .1 -> 1, svgOrigin "130 124" --><circle cx="110" cy="124" r="7" fill="#1E0F07"/><circle cx="150" cy="124" r="7" fill="#1E0F07"/></g>
+      <g id="c03-pabakal-rs-nn-mouth-smile"><path d="M114 152 q16 14 32 0" stroke="#4A2511" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+      <g id="c03-pabakal-rs-nn-mouth-open" style="opacity:0"><ellipse cx="130" cy="156" rx="14" ry="11" fill="#4A2511"/></g>
+    <g id="c03-pabakal-rs-nn-worry" style="opacity:0"><path d="M116 160 q14 -11 28 0" stroke="#4A2511" stroke-width="5" fill="none" stroke-linecap="round"/></g><g id="c03-pabakal-rs-nn-sweat" style="opacity:0"><path d="M196 70 C204 84 208 90 208 96 a12 12 0 0 1 -24 0 C184 90 188 84 196 70z" fill="#8CC8E4" stroke="#4A2511" stroke-width="3"/></g></g></g>
+  </g></g>
+</svg></div>
+  <svg id="c03-pabakal-bell" class="c03-pabakal-pos" style="left:1610px;top:228px;opacity:0;overflow:visible" width="110" height="90" viewBox="0 0 110 90"><path d="M20 60 q0 -40 35 -40 q35 0 35 40 z" fill="#FFB627" stroke="#4A2511" stroke-width="6" stroke-linejoin="round"/><circle cx="55" cy="66" r="9" fill="#4A2511"/><path d="M6 20 q-6 20 4 38 M104 20 q6 20 -4 38" stroke="#EE6A12" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
+  <div id="c03-pabakal-receipt" class="c03-pabakal-pos" style="left:1650px;top:560px;width:120px;height:200px;transform-origin:50% 0;opacity:0"><svg width="120" height="200" viewBox="0 0 120 200"><path d="M6 4 H114 V184 l-12 12 -12 -12 -12 12 -12 -12 -12 12 -12 -12 -12 12 -12 -12 -12 12 z" fill="#FFFFFF" stroke="#4A2511" stroke-width="5" stroke-linejoin="round"/><text x="60" y="34" text-anchor="middle" font-family="Nunito" font-weight="1000" font-size="20" fill="#2B170C">RECEIPT</text><path d="M20 62 h80 M20 86 h60 M20 110 h80 M20 134 h50" stroke="#C9B9A3" stroke-width="8" stroke-linecap="round"/><path d="M20 160 h80" stroke="#EE6A12" stroke-width="8" stroke-linecap="round"/></svg></div>
+  <div id="c03-pabakal-lzbox" class="c03-pabakal-pos" style="left:870px;top:150px;width:440px;height:480px;overflow:hidden"><div id="c03-pabakal-lazee" class="c03-pabakal-pos" style="left:20px;top:90px;width:360px;height:414px;"><svg width="360" height="414" style="display:block;overflow:visible" viewBox="0 0 400 460">
+  <g id="c03-pabakal-lz-sq"><g id="c03-pabakal-lz-all">
     <!-- legs -->
     <g id="c03-pabakal-lz-legs">
       <path d="M120 400 q-10 45 30 52 q34 4 36 -34 z" fill="#8B4A22" stroke="#4A2511" stroke-width="6" stroke-linejoin="round"/>
@@ -52,7 +76,7 @@
       <path d="M282 288 C 318 280, 340 262, 338 236 C 336 214, 312 214, 306 232 C 300 250, 280 262, 252 270 Z" fill="#A65F2E" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/>
     </g>
     <!-- head, pivot at neck 200,250 -->
-    <g id="c03-pabakal-lz-head">
+    <g id="c03-pabakal-lz-tilt"><g id="c03-pabakal-lz-head">
       <path d="M182 64 q6 -26 24 -30 M206 62 q14 -22 32 -18" stroke="#4A2511" stroke-width="7" fill="none" stroke-linecap="round"/>
       <ellipse cx="200" cy="160" rx="140" ry="118" fill="#A65F2E" stroke="#4A2511" stroke-width="8"/>
       <!-- cream face mask -->
@@ -73,18 +97,19 @@
       <g id="c03-pabakal-lz-mouth-open" style="opacity:0"><path d="M172 210 q28 40 56 0 z" fill="#3A1C0B"/><path d="M186 224 q14 10 28 0" fill="#E0673C"/></g>
       <ellipse cx="108" cy="196" rx="16" ry="9" fill="#F49A6A" opacity=".55"/>
       <ellipse cx="292" cy="196" rx="16" ry="9" fill="#F49A6A" opacity=".55"/>
-    </g>
-  </g>
-</svg></div><div id="c03-pabakal-sofa" style="position:absolute; left:20px; top:850px; transform-origin:50% 100%"><svg width="800" height="580" viewBox="0 0 800 580" overflow="visible" style="display:block">
-  <ellipse cx="400" cy="560" rx="410" ry="22" fill="rgba(74,37,17,.18)"/>
-  <path d="M60 520 l-6 40 h46 l6 -40 z M696 520 l6 40 h46 l-6 -40 z" fill="#2B170C"/>
-  <rect x="50" y="30" width="700" height="340" rx="80" fill="#8B4A22" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M400 46 v290" stroke="#4A2511" stroke-width="6" opacity=".5"/>
-  <rect x="60" y="380" width="680" height="150" rx="30" fill="#7A3F1C" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-  <rect x="80" y="315" width="640" height="90" rx="40" fill="#A65F2E" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-  <rect x="8" y="200" width="125" height="330" rx="55" fill="#8B4A22" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-  <rect x="667" y="200" width="125" height="330" rx="55" fill="#8B4A22" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></svg></div><div id="c03-pabakal-nnw" style="position:absolute; left:300px; top:636px; transform-origin:200px 554px"><svg width="400" height="862" overflow="visible" viewBox="0 0 260 560">
-  <g id="c03-pabakal-nn-all">
+    </g></g>
+  </g></g>
+</svg></div></div>
+  <svg style="position:absolute;left:560px;top:470px;overflow:visible" width="620" height="330" viewBox="0 0 620 330">
+  <ellipse cx="310" cy="318" rx="300" ry="16" fill="rgba(74,37,17,.18)"/>
+  <rect x="50" y="10" width="520" height="190" rx="50" fill="#8B4A22" stroke="#4A2511" stroke-width="8"/>
+  <rect x="30" y="150" width="560" height="130" rx="34" fill="#A65F2E" stroke="#4A2511" stroke-width="8"/>
+  <path d="M310 160 v110" stroke="#4A2511" stroke-width="6"/>
+  <rect x="0" y="110" width="90" height="190" rx="40" fill="#8B4A22" stroke="#4A2511" stroke-width="8"/><rect x="530" y="110" width="90" height="190" rx="40" fill="#8B4A22" stroke="#4A2511" stroke-width="8"/>
+  <path d="M60 296 v26 M560 296 v26" stroke="#4A2511" stroke-width="12" stroke-linecap="round"/></svg>
+  <div id="c03-pabakal-shadow" class="c03-pabakal-pos" style="left:230px;top:790px;width:220px;height:26px;border-radius:50%;background:rgba(74,37,17,.2)"></div>
+  <div id="c03-pabakal-nonoy" class="c03-pabakal-pos" style="left:640px;top:300px;width:234px;height:504px;"><svg width="234" height="504" style="display:block;overflow:visible" viewBox="0 0 260 560">
+  <g id="c03-pabakal-nn-sq"><g id="c03-pabakal-nn-all">
     <g id="c03-pabakal-nn-legL"><path d="M96 356 h34 l-4 160 h-30 z" fill="#2E3A59"/><path d="M84 510 h46 q6 18 -8 22 h-42 q-10 -10 4 -22z" fill="#FFF1DF" stroke="#4A2511" stroke-width="4"/></g>
     <g id="c03-pabakal-nn-legR"><path d="M132 356 h34 l4 160 h-30 z" fill="#2E3A59"/><path d="M138 510 h46 q10 12 4 22 h-42 q-14 -4 -8 -22z" fill="#FFF1DF" stroke="#4A2511" stroke-width="4"/></g>
     <!-- shirt -->
@@ -96,203 +121,366 @@
       <g id="c03-pabakal-nn-phone" style="opacity:0"><rect x="186" y="318" width="34" height="58" rx="7" fill="#2B170C"/><rect x="190" y="324" width="26" height="44" rx="4" fill="#EE6A12"/></g>
     </g>
     <!-- head -->
-    <g id="c03-pabakal-nn-head">
+    <g id="c03-pabakal-nn-tilt"><g id="c03-pabakal-nn-head">
       <rect x="118" y="172" width="24" height="30" fill="#B57746"/>
       <ellipse cx="130" cy="120" rx="62" ry="66" fill="#C98552" stroke="#4A2511" stroke-width="5"/>
       <path d="M68 116 C 62 60, 110 42, 140 50 C 170 44, 200 70, 192 112 C 180 92, 150 84, 120 90 C 100 94, 80 100, 68 116 Z" fill="#1E0F07"/>
       <g id="c03-pabakal-nn-brows"><path d="M98 104 q12 -8 24 -2 M162 104 q-12 -8 -24 -2" stroke="#1E0F07" stroke-width="6" fill="none" stroke-linecap="round"/></g>
-      <circle cx="110" cy="124" r="7" fill="#1E0F07"/><circle cx="150" cy="124" r="7" fill="#1E0F07"/>
+      <g id="c03-pabakal-nn-eyes"><!-- blink: scaleY 1 -> .1 -> 1, svgOrigin "130 124" --><circle cx="110" cy="124" r="7" fill="#1E0F07"/><circle cx="150" cy="124" r="7" fill="#1E0F07"/></g>
       <g id="c03-pabakal-nn-mouth-smile"><path d="M114 152 q16 14 32 0" stroke="#4A2511" stroke-width="5" fill="none" stroke-linecap="round"/></g>
       <g id="c03-pabakal-nn-mouth-open" style="opacity:0"><ellipse cx="130" cy="156" rx="14" ry="11" fill="#4A2511"/></g>
-    </g>
-  </g>
+    <g id="c03-pabakal-nn-worry" style="opacity:0"><path d="M116 160 q14 -11 28 0" stroke="#4A2511" stroke-width="5" fill="none" stroke-linecap="round"/></g><g id="c03-pabakal-nn-sweat" style="opacity:0"><path d="M196 70 C204 84 208 90 208 96 a12 12 0 0 1 -24 0 C184 90 188 84 196 70z" fill="#8CC8E4" stroke="#4A2511" stroke-width="3"/></g></g></g>
+  </g></g>
 </svg></div>
-    <div id="c03-pabakal-table" style="position:absolute; left:20px; top:1330px; "><svg width="230" height="200" viewBox="0 0 230 200" overflow="visible" style="display:block">
-  <path d="M40 60 l-14 130 M190 60 l14 130" stroke="#4A2511" stroke-width="16" stroke-linecap="round"/>
-  <rect x="6" y="40" width="218" height="34" rx="14" fill="#C89B62" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M90 40 l-6 -44 h56 l-6 44 z" fill="#FFF4E2" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M138 6 q30 4 0 24" fill="none" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
-    <div id="c03-pabakal-growl" style="position:absolute; left:0px; top:0px; opacity:0"><svg width="1080" height="1920" viewBox="0 0 1080 1920" overflow="visible" style="display:block"><path d="M335 1075 q14 -14 28 0 t28 0 t28 0" fill="none" stroke="#4A2511" stroke-width="8" stroke-linecap="round"/><path d="M350 1122 q14 -14 28 0 t28 0 t28 0" fill="none" stroke="#4A2511" stroke-width="8" stroke-linecap="round"/><path d="M668 1075 q-14 -14 -28 0 t-28 0 t-28 0" fill="none" stroke="#4A2511" stroke-width="8" stroke-linecap="round"/></svg></div>
-    <div id="c03-pabakal-rider" style="position:absolute; left:770px; top:747px; opacity:0"><svg width="290" height="625" viewBox="0 0 260 560" overflow="visible" style="display:block">
-  <ellipse cx="130" cy="534" rx="100" ry="14" fill="rgba(74,37,17,.18)"/>
-  <path d="M96 356 h34 l-4 160 h-30 z M132 356 h34 l4 160 h-30 z" fill="#4A2511"/>
-  <path d="M84 510 h46 q6 18 -8 22 h-42 q-10 -10 4 -22z M138 510 h46 q10 12 4 22 h-42 q-14 -4 -8 -22z" fill="#2B170C"/>
-  <path d="M78 214 q52 -26 104 0 l10 150 q-62 14 -124 0 z" fill="#EE6A12" stroke="#4A2511" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M130 204 v164" stroke="#4A2511" stroke-width="5"/><rect x="142" y="246" width="34" height="24" rx="5" fill="#FFF4E2"/>
-  <path d="M86 226 Q 60 300 26 300" stroke="#EE6A12" stroke-width="30" fill="none" stroke-linecap="round"/><circle cx="20" cy="300" r="16" fill="#A86A3E"/>
-  <path d="M176 222 q34 56 36 122" stroke="#EE6A12" stroke-width="30" fill="none" stroke-linecap="round"/><circle cx="213" cy="352" r="16" fill="#A86A3E"/>
-  <ellipse cx="130" cy="124" rx="58" ry="62" fill="#A86A3E" stroke="#4A2511" stroke-width="5"/>
-  <circle cx="110" cy="128" r="7" fill="#1E0F07"/><circle cx="150" cy="128" r="7" fill="#1E0F07"/>
-  <path d="M110 154 q20 18 40 0" stroke="#4A2511" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <path d="M62 112 C 56 20, 204 20, 198 112 q-68 -22 -136 0 z" fill="#8B4A22" stroke="#4A2511" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M130 42 v48" stroke="#EE6A12" stroke-width="14"/></svg></div>
-    <div id="c03-pabakal-hold1" style="position:absolute; left:940px; top:1085px; opacity:0"><svg width="90" height="110" viewBox="0 0 90 110" overflow="visible" style="display:block"><path d="M28 30 q0 -26 17 -26 t17 26" fill="none" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 26 h66 l8 80 h-82 z" fill="#C89B62" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="22" y="58" width="46" height="24" rx="8" fill="#EE6A12"/></svg></div>
-    <div id="c03-pabakal-hold2" style="position:absolute; left:985px; top:1105px; opacity:0"><svg width="90" height="110" viewBox="0 0 90 110" overflow="visible" style="display:block"><path d="M28 30 q0 -26 17 -26 t17 26" fill="none" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 26 h66 l8 80 h-82 z" fill="#C89B62" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="22" y="58" width="46" height="24" rx="8" fill="#EE6A12"/></svg></div>
-    <div id="c03-pabakal-money" style="position:absolute; left:690px; top:1020px; opacity:0"><svg width="150" height="100" viewBox="0 0 150 100" overflow="visible" style="display:block"><g transform="rotate(-10 70 50) translate(12 14)"><g><rect x="4" y="4" width="130" height="72" rx="10" fill="#FFB627" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="69" cy="40" r="24" fill="#EE6A12"/><text x="69" y="54" text-anchor="middle" font-family="Nunito" font-weight="1000" font-size="40" fill="#FFF4E2">&#8369;</text></g></g><g transform="rotate(8 70 40)"><g><rect x="4" y="4" width="130" height="72" rx="10" fill="#FFB627" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="69" cy="40" r="24" fill="#EE6A12"/><text x="69" y="54" text-anchor="middle" font-family="Nunito" font-weight="1000" font-size="40" fill="#FFF4E2">&#8369;</text></g></g></svg></div>
-    <div id="c03-pabakal-receipt" style="position:absolute; left:738px; top:1092px; transform-origin:50% 0; opacity:0"><svg width="145" height="338" viewBox="0 0 116 270" overflow="visible" style="display:block"><path d="M6 0 h104 v250 l-13 14 l-13 -14 l-13 14 l-13 -14 l-13 14 l-13 -14 l-13 14 l-13 -14 z" fill="#fff" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><text x="58" y="40" text-anchor="middle" font-family="Nunito" font-weight="1000" font-size="20" fill="#4A2511">RECEIPT</text><path d="M24 70 h68 M24 100 h50 M24 130 h68 M24 160 h40" stroke="#8A7F78" stroke-width="7" stroke-linecap="round"/><path d="M24 200 h68" stroke="#EE6A12" stroke-width="12" stroke-linecap="round"/></svg></div></div>
-    <div id="c03-pabakal-same" class="ck-bubble ck-orange ck-tail-r" style="left:400px; top:320px; opacity:0" data-layout-allow-overlap>Same.</div>
-    <div id="c03-pabakal-chip" class="ck-chip ck-ok" style="left:1400px; top:180px; opacity:0" data-layout-allow-overlap>Cash on delivery</div>
-    <div id="c03-pabakal-yum" class="ck-bubble ck-tail-l" style="left:1070px; top:285px; opacity:0" data-layout-allow-overlap>Yum!</div></div>
-      <div class="c03-pabakal-abs" style="left:1920px; width:1920px; height:1080px; overflow:hidden;">
-    <div class="ck-sky"></div>
-    <div class="c03-pabakal-abs" style="top:742px; width:1920px; height:338px; background:#9BCB6B; border-top:8px solid #4A2511;"></div>
-    <div class="c03-pabakal-abs" style="top:780px; width:1920px; height:140px; background:#8A7F78; border-top:8px solid #4A2511; border-bottom:8px solid #4A2511;"></div>
-    <div class="c03-pabakal-abs" style="top:850px; width:1920px; height:12px; background:repeating-linear-gradient(90deg,#FFF4E2 0 70px,transparent 70px 130px);"></div>
-    <div class="c03-pabakal-abs" style="left:260px; top:223px; transform:scale(.85); transform-origin:0 0;"><div style="position:absolute; left:0px; top:0px; "><svg width="470" height="620" viewBox="0 0 470 620" overflow="visible" style="display:block">
-    <rect x="10" y="40" width="450" height="570" rx="18" fill="#FBE3C4" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-    <rect x="30" y="0" width="410" height="160" rx="24" fill="#FFF4E2" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="235" y="68" text-anchor="middle" font-family="Nunito" font-weight="1000" font-size="46" fill="#4A2511">Inasal sa</text>
-    <text x="235" y="126" text-anchor="middle" font-family="Nunito" font-weight="1000" font-size="46" fill="#C24B06">Plaza</text>
-    <path d="M0 180 h470 v60 q-29 40 -58.75 0 q-29 40 -58.75 0 q-29 40 -58.75 0 q-29 40 -58.75 0 q-29 40 -58.75 0 q-29 40 -58.75 0 q-29 40 -58.75 0 q-29 40 -58.75 0 z" fill="#EE6A12" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-    <rect x="40" y="300" width="230" height="200" rx="14" fill="#BFE3F2" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(75 345)"><path d="M26 26 l34 34" stroke="#FFF4E2" stroke-width="16" stroke-linecap="round"/><ellipse cx="14" cy="14" rx="36" ry="28" transform="rotate(45 14 14)" fill="#C24B06" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(165 345)"><path d="M26 26 l34 34" stroke="#FFF4E2" stroke-width="16" stroke-linecap="round"/><ellipse cx="14" cy="14" rx="36" ry="28" transform="rotate(45 14 14)" fill="#C24B06" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(120 420)"><path d="M26 26 l34 34" stroke="#FFF4E2" stroke-width="16" stroke-linecap="round"/><ellipse cx="14" cy="14" rx="36" ry="28" transform="rotate(45 14 14)" fill="#C24B06" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g>
-    <rect x="310" y="310" width="120" height="300" rx="12" fill="#8B4A22" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="334" cy="462" r="9" fill="#FFB627"/></svg></div></div>
-    <div class="c03-pabakal-abs" style="left:1260px; top:223px; transform:scale(.85); transform-origin:0 0;"><div style="position:absolute; left:0px; top:0px; "><svg width="470" height="620" viewBox="0 0 470 620" overflow="visible" style="display:block">
-    <rect x="10" y="40" width="450" height="570" rx="18" fill="#FFE1BE" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-    <rect x="30" y="0" width="410" height="160" rx="24" fill="#FFF4E2" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="235" y="68" text-anchor="middle" font-family="Nunito" font-weight="1000" font-size="46" fill="#4A2511">Tita Mely's</text>
-    <text x="235" y="126" text-anchor="middle" font-family="Nunito" font-weight="1000" font-size="46" fill="#C24B06">Bakeshop</text>
-    <path d="M0 180 h470 v60 q-29 40 -58.75 0 q-29 40 -58.75 0 q-29 40 -58.75 0 q-29 40 -58.75 0 q-29 40 -58.75 0 q-29 40 -58.75 0 q-29 40 -58.75 0 q-29 40 -58.75 0 z" fill="#EE6A12" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-    <rect x="40" y="300" width="230" height="200" rx="14" fill="#BFE3F2" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="105" cy="370" rx="44" ry="30" fill="#FFB627" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M89 356 l12 18 M111 354 l12 18" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none"/><ellipse cx="205" cy="370" rx="44" ry="30" fill="#FFB627" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M189 356 l12 18 M211 354 l12 18" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none"/><ellipse cx="105" cy="450" rx="44" ry="30" fill="#FFB627" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M89 436 l12 18 M111 434 l12 18" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none"/><ellipse cx="205" cy="450" rx="44" ry="30" fill="#FFB627" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M189 436 l12 18 M211 434 l12 18" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-    <rect x="310" y="310" width="120" height="300" rx="12" fill="#8B4A22" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="334" cy="462" r="9" fill="#FFB627"/></svg></div></div>
-    <div id="c03-pabakal-pin1" style="position:absolute; left:410px; top:92px; opacity:0; transform-origin:50% 100%"><svg width="100" height="130" viewBox="0 0 100 130" overflow="visible" style="display:block"><path d="M50 126 C 14 80, 4 66, 4 48 a46 46 0 0 1 92 0 c0 18 -10 32 -46 78z" fill="#EE6A12" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="48" r="28" fill="#FFF4E2"/><text x="50" y="63" text-anchor="middle" font-family="Nunito" font-weight="1000" font-size="44" fill="#4A2511">1</text></svg></div><div id="c03-pabakal-pin2" style="position:absolute; left:1410px; top:92px; opacity:0; transform-origin:50% 100%"><svg width="100" height="130" viewBox="0 0 100 130" overflow="visible" style="display:block"><path d="M50 126 C 14 80, 4 66, 4 48 a46 46 0 0 1 92 0 c0 18 -10 32 -46 78z" fill="#EE6A12" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="48" r="28" fill="#FFF4E2"/><text x="50" y="63" text-anchor="middle" font-family="Nunito" font-weight="1000" font-size="44" fill="#4A2511">2</text></svg></div>
-    <div id="c03-pabakal-bike" style="position:absolute; left:0px; top:592px; "><svg width="340" height="300" viewBox="0 0 340 300" overflow="visible" style="display:block">
-  <ellipse cx="170" cy="292" rx="165" ry="10" fill="rgba(74,37,17,.18)"/>
-  <rect x="14" y="120" width="96" height="86" rx="14" fill="#C89B62" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M62 122 v82" stroke="#EE6A12" stroke-width="16"/>
-  <path d="M40 232 q10 -40 60 -36 h90 l30 30 h40 l8 -40 h24 l-10 62 h-200 z" fill="#C24B06" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M262 236 l-22 -116 M224 122 h40" stroke="#4A2511" stroke-width="12" stroke-linecap="round" fill="none"/>
-  <path d="M140 196 q50 -8 70 20 l-6 40" stroke="#4A2511" stroke-width="28" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M112 200 q-2 -96 56 -112 q42 12 36 110 z" fill="#EE6A12" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="178" cy="68" r="36" fill="#A86A3E" stroke="#4A2511" stroke-width="5"/>
-  <path d="M138 66 C 134 4, 222 4, 216 62 q-38 -14 -78 4 z" fill="#8B4A22" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="196" cy="72" r="5" fill="#1E0F07"/><path d="M186 88 q10 8 20 0" stroke="#4A2511" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <path d="M176 126 q36 30 66 0" stroke="#EE6A12" stroke-width="24" fill="none" stroke-linecap="round"/><circle cx="244" cy="124" r="13" fill="#A86A3E"/>
-  <g id="c03-pabakal-wh1"><circle cx="70" cy="240" r="48" fill="#2B170C"/><circle cx="70" cy="240" r="20" fill="#E8D9C4"/><path d="M70 200 v80 M30 240 h80" stroke="#2B170C" stroke-width="6"/></g><g id="c03-pabakal-wh2"><circle cx="270" cy="240" r="48" fill="#2B170C"/><circle cx="270" cy="240" r="20" fill="#E8D9C4"/><path d="M270 200 v80 M230 240 h80" stroke="#2B170C" stroke-width="6"/></g></svg><div id="c03-pabakal-rack1" style="position:absolute; left:2px; top:40px; opacity:0"><svg width="70" height="86" viewBox="0 0 90 110" overflow="visible" style="display:block"><path d="M28 30 q0 -26 17 -26 t17 26" fill="none" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 26 h66 l8 80 h-82 z" fill="#C89B62" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="22" y="58" width="46" height="24" rx="8" fill="#EE6A12"/></svg></div><div id="c03-pabakal-rack2" style="position:absolute; left:56px; top:40px; opacity:0"><svg width="70" height="86" viewBox="0 0 90 110" overflow="visible" style="display:block"><path d="M28 30 q0 -26 17 -26 t17 26" fill="none" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 26 h66 l8 80 h-82 z" fill="#C89B62" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="22" y="58" width="46" height="24" rx="8" fill="#EE6A12"/></svg></div></div>
-    <div id="c03-pabakal-fly1" style="position:absolute; left:530px; top:520px; opacity:0"><svg width="90" height="110" viewBox="0 0 90 110" overflow="visible" style="display:block"><path d="M28 30 q0 -26 17 -26 t17 26" fill="none" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 26 h66 l8 80 h-82 z" fill="#C89B62" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="22" y="58" width="46" height="24" rx="8" fill="#EE6A12"/></svg></div>
-    <div id="c03-pabakal-fly2" style="position:absolute; left:1530px; top:520px; opacity:0"><svg width="90" height="110" viewBox="0 0 90 110" overflow="visible" style="display:block"><path d="M28 30 q0 -26 17 -26 t17 26" fill="none" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 26 h66 l8 80 h-82 z" fill="#C89B62" stroke="#4A2511" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="22" y="58" width="46" height="24" rx="8" fill="#EE6A12"/></svg></div></div>
-    </div>
-    <div id="c03-pabakal-title" class="ck-title" style="left:0; width:1920px; text-align:center; top:70px; opacity:0" data-layout-allow-overlap>PABAKAL</div>
-    <div id="c03-pabakal-cap0" class="c03-pabakal-cap" style="opacity:0"><span data-layout-allow-overlap>Hungry, but too lazy to go out?</span></div>
-    <div id="c03-pabakal-cap1" class="c03-pabakal-cap" style="opacity:0"><span data-layout-allow-overlap>Same!</span></div>
-    <div id="c03-pabakal-cap2" class="c03-pabakal-cap" style="opacity:0"><span data-layout-allow-overlap>With Pabakal, a rider shops for you,</span></div>
-    <div id="c03-pabakal-cap3" class="c03-pabakal-cap" style="opacity:0"><span data-layout-allow-overlap>even from different stores.</span></div>
-    <div id="c03-pabakal-cap4" class="c03-pabakal-cap" style="opacity:0"><span data-layout-allow-overlap>Cash on delivery, with a receipt!</span></div>
+  <svg style="position:absolute;left:560px;top:470px;overflow:visible" width="620" height="330" viewBox="0 0 620 330">
+  <rect x="30" y="200" width="560" height="80" rx="30" fill="#A65F2E" stroke="#4A2511" stroke-width="8"/>
+  <rect x="0" y="110" width="90" height="190" rx="40" fill="#8B4A22" stroke="#4A2511" stroke-width="8"/><rect x="530" y="110" width="90" height="190" rx="40" fill="#8B4A22" stroke="#4A2511" stroke-width="8"/></svg>
+  <svg id="c03-pabakal-growl" class="c03-pabakal-pos" style="left:700px;top:600px;opacity:0;overflow:visible" width="120" height="80" viewBox="0 0 120 80"><path d="M-30 20 q8 -10 16 0 t16 0 M-30 50 q8 -10 16 0 t16 0 M120 20 q8 -10 16 0 t16 0 M120 50 q8 -10 16 0 t16 0" stroke="#4A2511" stroke-width="6" fill="none" stroke-linecap="round"/></svg><svg id="c03-pabakal-cash" class="c03-pabakal-pos" style="left:800px;top:600px;opacity:0" width="120" height="80" viewBox="0 0 120 80"><rect x="6" y="14" width="100" height="56" rx="8" fill="#9BCB6B" stroke="#4A2511" stroke-width="5" transform="rotate(-8 56 42)"/><rect x="14" y="8" width="100" height="56" rx="8" fill="#FFB627" stroke="#4A2511" stroke-width="5"/><text x="64" y="48" text-anchor="middle" font-family="Nunito" font-weight="1000" font-size="34" fill="#4A2511">&#8369;</text></svg>
+  <svg id="c03-pabakal-bagr1" class="c03-pabakal-pos" style="left:1480px;top:560px;opacity:0" width="80" height="96" viewBox="0 0 80 96"><path d="M24 26 q0 -22 16 -22 q16 0 16 22" stroke="#4A2511" stroke-width="6" fill="none"/><rect x="6" y="24" width="68" height="68" rx="10" fill="#EE6A12" stroke="#4A2511" stroke-width="6"/><rect x="26" y="46" width="28" height="18" rx="4" fill="#FFF4E2"/></svg><svg id="c03-pabakal-bagr2" class="c03-pabakal-pos" style="left:1560px;top:580px;opacity:0" width="80" height="96" viewBox="0 0 80 96"><path d="M24 26 q0 -22 16 -22 q16 0 16 22" stroke="#4A2511" stroke-width="6" fill="none"/><rect x="6" y="24" width="68" height="68" rx="10" fill="#EE6A12" stroke="#4A2511" stroke-width="6"/><rect x="26" y="46" width="28" height="18" rx="4" fill="#FFF4E2"/></svg>
+  <!-- street montage (world x 1920..3840) -->
+  <svg class="c03-pabakal-pos" style="left:1920px;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"><rect width="1920" height="1080" fill="#FFE8CC"/><rect y="790" width="1920" height="120" fill="#8A7F78"/><path d="M0 850 H1920" stroke="#FFF4E2" stroke-width="12" stroke-dasharray="70 50"/><rect y="910" width="1920" height="170" fill="#9BCB6B"/><path d="M0 790 H1920 M0 910 H1920" stroke="#4A2511" stroke-width="6"/></svg>
+  <svg id="c03-pabakal-scloud0" style="position:absolute;left:2050px;top:70px;overflow:visible" width="256" height="104" viewBox="0 0 320 130"><path d="M40 120 q-40 0 -36 -36 q4 -34 44 -30 q10 -44 62 -40 q40 -30 86 4 q50 -14 72 30 q52 2 46 44 q-4 30 -40 28 z" fill="#FFFFFF" stroke="#4A2511" stroke-width="5" stroke-linejoin="round"/></svg><svg id="c03-pabakal-scloud1" style="position:absolute;left:3100px;top:40px;overflow:visible" width="320" height="130" viewBox="0 0 320 130"><path d="M40 120 q-40 0 -36 -36 q4 -34 44 -30 q10 -44 62 -40 q40 -30 86 4 q50 -14 72 30 q52 2 46 44 q-4 30 -40 28 z" fill="#FFFFFF" stroke="#4A2511" stroke-width="5" stroke-linejoin="round"/></svg>
+  <svg class="c03-pabakal-pos" style="left:2160px;top:380px" width="420" height="420" viewBox="0 0 420 420">
+    <rect x="20" y="120" width="380" height="300" fill="#FFF4E2" stroke="#4A2511" stroke-width="8"/>
+    <rect x="50" y="0" width="320" height="100" rx="18" fill="#FFF4E2" stroke="#4A2511" stroke-width="7"/>
+    <text x="210" y="42" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="34" fill="#2B170C">Inasal sa</text>
+    <text x="210" y="82" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="34" fill="#C24B06">Plaza</text>
+    <path d="M10 120 H410 V150 q-25 30 -50 0 q-25 30 -50 0 q-25 30 -50 0 q-25 30 -50 0 q-25 30 -50 0 q-25 30 -50 0 q-25 30 -50 0 q-25 30 -50 0 z" fill="#EE6A12" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/>
+    <rect x="50" y="200" width="170" height="130" rx="12" fill="#BFE3F2" stroke="#4A2511" stroke-width="7"/><ellipse cx="90" cy="240" rx="26" ry="18" fill="#C24B06" stroke="#4A2511" stroke-width="5" transform="rotate(-30 90 240)"/><ellipse cx="150" cy="250" rx="26" ry="18" fill="#C24B06" stroke="#4A2511" stroke-width="5" transform="rotate(-30 150 250)"/><ellipse cx="110" cy="290" rx="26" ry="18" fill="#C24B06" stroke="#4A2511" stroke-width="5" transform="rotate(-30 110 290)"/>
+    <rect x="260" y="230" width="100" height="190" rx="8" fill="#8B4A22" stroke="#4A2511" stroke-width="7"/><circle cx="345" cy="330" r="7" fill="#FFB627"/></svg>
+  <svg class="c03-pabakal-pos" style="left:3220px;top:380px" width="420" height="420" viewBox="0 0 420 420">
+    <rect x="20" y="120" width="380" height="300" fill="#FFF4E2" stroke="#4A2511" stroke-width="8"/>
+    <rect x="50" y="0" width="320" height="100" rx="18" fill="#FFF4E2" stroke="#4A2511" stroke-width="7"/>
+    <text x="210" y="42" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="34" fill="#2B170C">Tita Mely's</text>
+    <text x="210" y="82" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="34" fill="#C24B06">Bakeshop</text>
+    <path d="M10 120 H410 V150 q-25 30 -50 0 q-25 30 -50 0 q-25 30 -50 0 q-25 30 -50 0 q-25 30 -50 0 q-25 30 -50 0 q-25 30 -50 0 q-25 30 -50 0 z" fill="#EE6A12" stroke="#4A2511" stroke-width="7" stroke-linejoin="round"/>
+    <rect x="50" y="200" width="170" height="130" rx="12" fill="#BFE3F2" stroke="#4A2511" stroke-width="7"/><ellipse cx="95" cy="245" rx="30" ry="18" fill="#FFB627" stroke="#4A2511" stroke-width="5"/><path d="M83 239 q6 10 0 14 M99 237 q6 10 0 16" stroke="#4A2511" stroke-width="3" fill="none"/><ellipse cx="170" cy="245" rx="30" ry="18" fill="#FFB627" stroke="#4A2511" stroke-width="5"/><path d="M158 239 q6 10 0 14 M174 237 q6 10 0 16" stroke="#4A2511" stroke-width="3" fill="none"/><ellipse cx="95" cy="295" rx="30" ry="18" fill="#FFB627" stroke="#4A2511" stroke-width="5"/><path d="M83 289 q6 10 0 14 M99 287 q6 10 0 16" stroke="#4A2511" stroke-width="3" fill="none"/><ellipse cx="170" cy="295" rx="30" ry="18" fill="#FFB627" stroke="#4A2511" stroke-width="5"/><path d="M158 289 q6 10 0 14 M174 287 q6 10 0 16" stroke="#4A2511" stroke-width="3" fill="none"/>
+    <rect x="260" y="230" width="100" height="190" rx="8" fill="#8B4A22" stroke="#4A2511" stroke-width="7"/><circle cx="345" cy="330" r="7" fill="#FFB627"/></svg>
+  <svg id="c03-pabakal-pin1" class="c03-pabakal-pos" style="left:2320px;top:250px;opacity:0" width="90" height="120" viewBox="0 0 90 120"><path d="M45 114 C 20 80 4 62 4 42 a41 41 0 0 1 82 0 c0 20 -16 38 -41 72z" fill="#EE6A12" stroke="#4A2511" stroke-width="6"/><circle cx="45" cy="42" r="24" fill="#FFF4E2"/><text x="45" y="55" text-anchor="middle" font-family="Nunito" font-weight="1000" font-size="36" fill="#2B170C">1</text></svg><svg id="c03-pabakal-pin2" class="c03-pabakal-pos" style="left:3380px;top:250px;opacity:0" width="90" height="120" viewBox="0 0 90 120"><path d="M45 114 C 20 80 4 62 4 42 a41 41 0 0 1 82 0 c0 20 -16 38 -41 72z" fill="#EE6A12" stroke="#4A2511" stroke-width="6"/><circle cx="45" cy="42" r="24" fill="#FFF4E2"/><text x="45" y="55" text-anchor="middle" font-family="Nunito" font-weight="1000" font-size="36" fill="#2B170C">2</text></svg>
+  <svg id="c03-pabakal-bag1" class="c03-pabakal-pos" style="left:2370px;top:470px;opacity:0" width="80" height="96" viewBox="0 0 80 96"><path d="M24 26 q0 -22 16 -22 q16 0 16 22" stroke="#4A2511" stroke-width="6" fill="none"/><rect x="6" y="24" width="68" height="68" rx="10" fill="#EE6A12" stroke="#4A2511" stroke-width="6"/><rect x="26" y="46" width="28" height="18" rx="4" fill="#FFF4E2"/></svg><svg id="c03-pabakal-bag2" class="c03-pabakal-pos" style="left:3430px;top:470px;opacity:0" width="80" height="96" viewBox="0 0 80 96"><path d="M24 26 q0 -22 16 -22 q16 0 16 22" stroke="#4A2511" stroke-width="6" fill="none"/><rect x="6" y="24" width="68" height="68" rx="10" fill="#EE6A12" stroke="#4A2511" stroke-width="6"/><rect x="26" y="46" width="28" height="18" rx="4" fill="#FFF4E2"/></svg>
+  <div id="c03-pabakal-list" class="ck-card" style="left:2650px;top:96px;padding:24px 34px;opacity:0"><span class="ck-eyebrow">Pabakal list</span>
+    <div style="display:flex;align-items:center;gap:16px;margin-top:10px"><div style="position:relative;width:46px;height:46px;border-radius:50%;border:5px solid #4A2511;box-sizing:border-box;background:#FFF4E2;flex:none"><div id="c03-pabakal-tick0" style="position:absolute;left:-5px;top:-5px;width:46px;height:46px;border-radius:50%;background:#EE6A12;border:5px solid #4A2511;box-sizing:border-box;display:flex;align-items:center;justify-content:center;opacity:0"><svg width="28" height="28" viewBox="0 0 40 40" style="flex:none"><path d="M7 21 l9 10 l18 -21" stroke="#FFFFFF" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><b>Inasal</b><span style="font-size:30px;color:#6B3516">&middot; Inasal sa Plaza</span></div><div style="display:flex;align-items:center;gap:16px;margin-top:10px"><div style="position:relative;width:46px;height:46px;border-radius:50%;border:5px solid #4A2511;box-sizing:border-box;background:#FFF4E2;flex:none"><div id="c03-pabakal-tick1" style="position:absolute;left:-5px;top:-5px;width:46px;height:46px;border-radius:50%;background:#EE6A12;border:5px solid #4A2511;box-sizing:border-box;display:flex;align-items:center;justify-content:center;opacity:0"><svg width="28" height="28" viewBox="0 0 40 40" style="flex:none"><path d="M7 21 l9 10 l18 -21" stroke="#FFFFFF" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><b>Pan de sal</b><span style="font-size:30px;color:#6B3516">&middot; Tita Mely's Bakeshop</span></div></div>
+  <div id="c03-pabakal-bike" class="c03-pabakal-pos" style="left:1700px;top:560px;width:320px;height:260px;"><svg width="320" height="260" viewBox="0 0 320 260" style="display:block;overflow:visible"><g id="c03-pabakal-rb-all">
+  <g id="c03-pabakal-rb-box"><rect x="14" y="92" width="92" height="74" rx="10" fill="#C89B62" stroke="#4A2511" stroke-width="6"/><path d="M60 92 v74" stroke="#EE6A12" stroke-width="10"/></g>
+  <path d="M60 176 h150 q40 0 56 30 h-220 z" fill="#C24B06" stroke="#4A2511" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M236 180 l20 -70" stroke="#4A2511" stroke-width="10" stroke-linecap="round"/><path d="M244 112 h32" stroke="#4A2511" stroke-width="10" stroke-linecap="round"/>
+  <path d="M120 176 q4 -50 30 -58 h26 q20 8 18 58 z" fill="#4A2511"/>
+  <path d="M130 140 q-2 -58 28 -68 q34 4 36 66 z" fill="#EE6A12" stroke="#4A2511" stroke-width="5"/>
+  <path d="M178 100 q36 6 66 12" stroke="#EE6A12" stroke-width="18" fill="none" stroke-linecap="round"/><circle cx="246" cy="112" r="10" fill="#A86A3E"/>
+  <g id="c03-pabakal-rb-head"><circle cx="164" cy="50" r="30" fill="#A86A3E" stroke="#4A2511" stroke-width="5"/><path d="M132 50 q0 -40 34 -40 q32 0 32 36 z" fill="#4A2511"/><path d="M160 40 h40" stroke="#FFB627" stroke-width="6" stroke-linecap="round"/><circle cx="180" cy="56" r="4.5" fill="#1E0F07"/><path d="M172 68 q8 6 16 0" stroke="#4A2511" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <g id="c03-pabakal-rb-w1"><circle cx="70" cy="210" r="36" fill="#2B170C"/><circle cx="70" cy="210" r="15" fill="#E8D9C4"/><path d="M70 180 v60 M40 210 h60" stroke="#2B170C" stroke-width="6"/></g>
+  <g id="c03-pabakal-rb-w2"><circle cx="250" cy="210" r="36" fill="#2B170C"/><circle cx="250" cy="210" r="15" fill="#E8D9C4"/><path d="M250 180 v60 M220 210 h60" stroke="#2B170C" stroke-width="6"/></g>
+</g></svg></div>
+  <svg id="c03-pabakal-speed" style="position:absolute;left:1440px;top:600px;opacity:0;overflow:visible" width="260" height="200" viewBox="0 0 260 200"><path d="M10 40 H200 M60 100 H250 M30 160 H190" stroke="#FFF4E2" stroke-width="12" stroke-linecap="round"/></svg>
+  <div id="c03-pabakal-bubN1" class="ck-bubble ck-tail-d " style="left:560px;top:330px;opacity:0" data-layout-allow-overlap><span data-layout-allow-overlap>Grrrr...</span></div>
+  <div id="c03-pabakal-bubL1" class="ck-bubble ck-tail-d ck-orange" style="left:1160px;top:150px;opacity:0" data-layout-allow-overlap><span data-layout-allow-overlap>Same!</span></div>
+  <div id="c03-pabakal-bubD" class="ck-bubble ck-tail-d " style="left:1190px;top:95px;opacity:0" data-layout-allow-overlap><span data-layout-allow-overlap>Ding-dong!</span></div>
+  <div id="c03-pabakal-bubN2" class="ck-bubble ck-tail-d " style="left:560px;top:330px;opacity:0" data-layout-allow-overlap><span data-layout-allow-overlap>Lunch!</span></div>
+  <div id="c03-pabakal-phone" class="ck-phone" style="left:1300px;top:130px;width:300px;height:600px;opacity:0">
+  <div class="ck-phone-screen"><img src="assets/captures/pabakal.png" alt=""></div><div class="ck-phone-notch"></div></div>
+</div>
+<div id="c03-pabakal-chip1" class="ck-chip ck-ok" style="left:500px;top:150px;opacity:0"><svg width="40" height="40" viewBox="0 0 40 40" style="flex:none"><path d="M7 21 l9 10 l18 -21" stroke="#4A2511" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Cash on delivery</div>
+<div id="c03-pabakal-chip2" class="ck-chip" style="left:500px;top:250px;opacity:0"><svg width="40" height="40" viewBox="0 0 40 40" style="flex:none"><path d="M7 21 l9 10 l18 -21" stroke="#4A2511" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>With receipt</div>
+<div id="c03-pabakal-title" class="ck-title" style="left:60px;top:36px;opacity:0">PABAKAL</div>
+<div id="c03-pabakal-clock" class="ck-chip" style="right:56px;top:44px;left:auto;font-size:36px;padding:12px 26px;gap:12px;opacity:0"><svg width="40" height="40" viewBox="0 0 40 40" style="flex:none"><circle cx="20" cy="20" r="16" fill="#FFB627" stroke="#4A2511" stroke-width="5"/><path id="c03-pabakal-hand" d="M20 20 V10 M20 20 h7" stroke="#4A2511" stroke-width="4" stroke-linecap="round"/></svg>12:10 PM</div>
+<div id="c03-pabakal-cap0" class="c03-pabakal-cap" style="opacity:0"><span data-layout-allow-overlap>Lunch break. Hungry, but too lazy to go out?</span></div>
+<div id="c03-pabakal-cap1" class="c03-pabakal-cap" style="opacity:0"><span data-layout-allow-overlap>Same! With Pabakal, a rider shops for you,</span></div>
+<div id="c03-pabakal-cap2" class="c03-pabakal-cap" style="opacity:0"><span data-layout-allow-overlap>even from different stores.</span></div>
+<div id="c03-pabakal-cap3" class="c03-pabakal-cap" style="opacity:0"><span data-layout-allow-overlap>Inasal from one, pan de sal from another.</span></div>
+<div id="c03-pabakal-cap4" class="c03-pabakal-cap" style="opacity:0"><span data-layout-allow-overlap>Cash on delivery, with the receipt!</span></div>
   </div>
 </div>
 <script>
 (function () {
-  var P = 'c03-pabakal-', D = 10.2;
+  var P = 'c03-pabakal-';
   var $ = function (id) { return '#' + P + id; };
+  var D = 13.79;
+  var W = [[0.6,0.768],[0.768,1.115],[1.486,1.833],[1.845,1.983],[1.983,2.169],[2.169,2.423],[2.423,2.481],[2.481,2.643],[2.643,2.886],[3.268,3.639],[4.009,4.113],[4.113,4.796],[5.166,5.201],[5.271,5.583],[5.583,5.907],[5.907,6.058],[6.058,6.231],[6.497,6.706],[6.706,6.821],[6.821,7.088],[7.088,7.597],[7.979,8.407],[8.407,8.581],[8.581,8.893],[9.264,9.483],[9.483,9.576],[9.588,9.958],[9.97,10.097],[10.097,10.49],[10.861,11.104],[11.104,11.22],[11.22,11.717],[11.902,12.018],[12.03,12.088],[12.099,12.597]];
   var tl = gsap.timeline({ paused: true });
-  var seen = {};
-  // fromTo that only pre-renders the first tween of each target/property
-  function F(id, from, to, at) {
-    var again = Object.keys(from).some(function (k) { return seen[id + k]; });
-    Object.keys(from).forEach(function (k) { seen[id + k] = 1; });
-    if (again) to.immediateRender = false;
-    tl.fromTo($(id), from, to, at);
-  }
-  function pop(id, at, off) {
-    F(id, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.7)' }, at);
-    if (off) F(id, { opacity: 1 }, { opacity: 0, duration: 0.15 }, off);
-  }
-  function talk(closed, open, a, b) {
-    for (var t = a; t < b - 0.12; t += 0.24) {
-      tl.set($(open), { opacity: 1 }, t); tl.set($(closed), { opacity: 0 }, t);
-      tl.set($(open), { opacity: 0 }, t + 0.12); tl.set($(closed), { opacity: 1 }, t + 0.12);
+  // Every tween is queued, then added in one pass: per target+property only the EARLIEST tween renders immediately,
+  // so a render worker that seeks straight into the scene sees the right state (frame.md motion rules).
+  var Q = [];
+  var T = {
+    fromTo: function (t, a, b, p) { Q.push([t, a, b, p]); return T; },
+    set: function (t, v, p) { Q.push([t, null, v, p]); return T; }
+  };
+
+
+
+var A = {
+
+
+  talk(tl, open, shut, windows, head, headOrigin) {
+    for (const [a, b] of windows) {
+      let t = a, on = true, k = 0
+      while (t < b - 0.04) {
+        tl.set(open, { opacity: on ? 1 : 0 }, t); tl.set(shut, { opacity: on ? 0 : 1 }, t)
+        t += on ? 0.10 + (k % 3) * 0.02 : 0.07 + (k % 2) * 0.02; on = !on; k++
+      }
+      tl.set(open, { opacity: 0 }, b); tl.set(shut, { opacity: 1 }, b)
+      if (head) tl.fromTo(head, { rotation: 0 }, { rotation: 3, svgOrigin: headOrigin, duration: Math.max(0.2, (b - a) / 2), ease: 'sine.inOut', yoyo: true, repeat: 1 }, a)
     }
-  }
-  function loop(id, from, to, half, at) {
-    var o = Object.assign({ duration: half, ease: 'sine.inOut', yoyo: true, repeat: Math.max(1, Math.floor((D - at) / half) - 1) }, to);
-    tl.fromTo($(id), from, o, at);
-  }
-  function breatheTotoy() { gsap.set($('nn-all'), { svgOrigin: '130 532' }); loop('nn-all', { scaleY: 1 }, { scaleY: 1.02 }, 0.8, 0); }
-  function breatheLazee() { gsap.set($('lz-body'), { svgOrigin: '200 440' }); loop('lz-body', { scaleY: 1 }, { scaleY: 1.02 }, 0.8, 0.1); }
-  function sit() {
-    gsap.set($('nn-legL'), { svgOrigin: '113 358', scaleY: 0.66, rotation: 9 });
-    gsap.set($('nn-legR'), { svgOrigin: '149 358', scaleY: 0.66, rotation: -9 });
-    gsap.set($('nn-armL'), { svgOrigin: '84 222' }); gsap.set($('nn-armR'), { svgOrigin: '176 222' }); gsap.set($('nn-head'), { svgOrigin: '130 190' });
-  }
-  function lazeeSet() { gsap.set($('lz-head'), { svgOrigin: '200 250' }); gsap.set($('lz-armL'), { svgOrigin: '112 300' }); }
+  },
 
-  // iris in / out (frame.md seams)
-  F('iris', { clipPath: 'circle(0px at 50% 50%)' }, { clipPath: 'circle(1200px at 50% 50%)', duration: 0.55, ease: 'power3.out' }, 0.10);
-  F('iris', { clipPath: 'circle(1200px at 50% 50%)' }, { clipPath: 'circle(0px at 50% 50%)', duration: 0.54, ease: 'power3.in' }, D - 0.62);
+  blink(tl, eyes, origin, times) {
+    for (const t of times) {
+      tl.fromTo(eyes, { scaleY: 1 }, { scaleY: 0.1, svgOrigin: origin, duration: 0.06, ease: 'power1.in' }, t)
+      tl.fromTo(eyes, { scaleY: 0.1 }, { scaleY: 1, svgOrigin: origin, duration: 0.09, ease: 'power1.out', immediateRender: false }, t + 0.06)
+    }
+  },
 
-  // captions
-  var caps = [0.6,2.7,3.4,6,7.5];
-  caps.forEach(function (t, i) {
-    F('cap' + i, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.18, ease: 'back.out(2)' }, t);
-    if (i < caps.length - 1) tl.set($('cap' + i), { opacity: 0 }, caps[i + 1]);
-    else F('cap' + i, { opacity: 1 }, { opacity: 0, duration: 0.15 }, 9.8);
+  breathe(tl, el, origin, t0, t1, amt = 0.025, period = 1.6) {
+    const half = period / 2, n = Math.max(1, Math.floor((t1 - t0) / half))
+    tl.fromTo(el, { scaleY: 1 }, { scaleY: 1 + amt, svgOrigin: origin, duration: half, ease: 'sine.inOut', yoyo: true, repeat: n - 1 }, t0)
+  },
+
+  walk(tl, legL, legR, oL, oR, body, t0, t1, step = 0.26, ang = 20) {
+    const n = Math.max(1, Math.floor((t1 - t0) / step))
+    tl.fromTo(legL, { rotation: -ang }, { rotation: ang, svgOrigin: oL, duration: step, ease: 'sine.inOut', yoyo: true, repeat: n - 1 }, t0)
+    tl.fromTo(legR, { rotation: ang }, { rotation: -ang, svgOrigin: oR, duration: step, ease: 'sine.inOut', yoyo: true, repeat: n - 1 }, t0)
+    if (body) tl.fromTo(body, { y: 0 }, { y: -8, duration: step / 2, ease: 'sine.inOut', yoyo: true, repeat: n * 2 - 1 }, t0)
+    tl.set([legL, legR], { rotation: 0, svgOrigin: oL }, t1)
+  },
+
+  wave(tl, arm, origin, t0, from, to, times = 3, each = 0.18) {
+    tl.fromTo(arm, { rotation: from }, { rotation: to, svgOrigin: origin, duration: each, ease: 'sine.inOut', yoyo: true, repeat: times * 2 - 1 }, t0)
+  },
+
+  wheels(tl, wheels, origins, t0, t1, turns) {
+    wheels.forEach((w, i) => tl.fromTo(w, { rotation: 0 }, { rotation: 360 * turns, svgOrigin: origins[i], duration: t1 - t0, ease: 'none' }, t0))
+  },
+
+  bounce(tl, el, t0, t1, amp = 4, period = 0.16) {
+    const n = Math.max(1, Math.floor((t1 - t0) / period))
+    tl.fromTo(el, { y: 0 }, { y: -amp, duration: period, ease: 'sine.inOut', yoyo: true, repeat: n - 1 }, t0)
+  },
+
+  squash(tl, el, origin, t) {
+    tl.fromTo(el, { scaleX: 1, scaleY: 1 }, { scaleX: 1.08, scaleY: 0.9, svgOrigin: origin, duration: 0.08, ease: 'power2.out' }, t)
+    tl.fromTo(el, { scaleX: 1.08, scaleY: 0.9 }, { scaleX: 1, scaleY: 1, svgOrigin: origin, duration: 0.35, ease: 'back.out(3)', immediateRender: false }, t + 0.08)
+  },
+
+  loopY(tl, el, dist, t0, t1, period) {
+    const n = Math.max(1, Math.floor((t1 - t0) / period))
+    tl.fromTo(el, { y: 0 }, { y: dist, duration: period, ease: 'none', repeat: n - 1 }, t0)
+  },
+}
+
+  function ft(t, a, b, dur, at, ease) {
+    var v = Object.assign({ duration: dur, ease: ease || 'power2.out' }, b);
+    Object.keys(a).forEach(function (k) { if (!(k in v)) v[k] = a[k]; });
+    T.fromTo(t, a, v, at);
+  }
+  function yo(t, a, b, half, t0, t1, ease) {
+    var n = Math.max(1, Math.floor((t1 - t0) / half + 1e-6));
+    var v = Object.assign({ duration: half, ease: ease || 'sine.inOut', yoyo: true, repeat: n - 1 }, b);
+    Object.keys(a).forEach(function (k) { if (!(k in v)) v[k] = a[k]; });
+    T.fromTo(t, a, v, t0);
+  }
+  // repeating one-way loop (drips, ripples, rings): a -> b, restart, n times inside t0..t1
+  function lp(t, a, b, period, t0, t1, ease) {
+    var n = Math.max(1, Math.floor((t1 - t0) / period + 1e-6));
+    var v = Object.assign({ duration: period, ease: ease || 'power1.in', repeat: n - 1, immediateRender: false }, b);
+    Object.keys(a).forEach(function (k) { if (!(k in v)) v[k] = a[k]; });
+    T.fromTo(t, a, v, t0);
+  }
+  // authored start state for something whose first move comes later (hidden behind the sofa, off stage...)
+  function init(t, v) { ft(t, v, Object.assign({}, v), 0.01, 0, 'none'); }
+  function on(t, at) { T.set(t, { opacity: 1 }, at); }
+  function off(t, at) { T.set(t, { opacity: 0 }, at); }
+  function pop(t, at, out, s) {
+    ft(t, { opacity: 0, scale: s || 0.4 }, { opacity: 1, scale: 1 }, 0.3, at, 'back.out(2)');
+    if (out != null) ft(t, { opacity: 1 }, { opacity: 0 }, 0.16, out, 'power2.in');
+  }
+  function bub(id, at, out) { pop($(id), at, out); yo($(id), { y: 0 }, { y: -8 }, 0.5, at + 0.3, out); }
+  function slam(id, at, out) {
+    ft($(id), { opacity: 0, scale: 2.2, rotation: -8 }, { opacity: 1, scale: 1, rotation: 0 }, 0.35, at, 'back.out(2.2)');
+    yo($(id), { y: 0 }, { y: -10 }, 0.7, at + 0.4, out || D - 0.1);
+    if (out != null) ft($(id), { opacity: 1 }, { opacity: 0 }, 0.2, out, 'power2.in');
+  }
+  // the narrator voices a character's quoted words: mouth flaps on the words that start inside t0..t1
+  function say(pre, head, origin, t0, t1, shut) {
+    var w = [];
+    W.forEach(function (x) { if (x[0] >= t0 - 0.01 && x[0] < t1) { var l = w[w.length - 1]; if (l && x[0] - l[1] < 0.15) l[1] = x[1]; else w.push([x[0], x[1]]); } });
+    A.talk(T, $(pre + '-mouth-open'), $(shut || (pre + '-mouth-smile')), w, head ? $(head) : null, origin);
+  }
+  // a natural expression: open mouth (gasp / laugh) from t0 to t1
+  function gasp(pre, t0, t1, shut) { off($(shut || (pre + '-mouth-smile')), t0); on($(pre + '-mouth-open'), t0); on($(shut || (pre + '-mouth-smile')), t1); off($(pre + '-mouth-open'), t1); }
+  function blinks(t0, t1, gap, off) { var r = []; for (var t = t0 + (off || 0); t < t1 - 0.2; t += gap) r.push(+t.toFixed(2)); return r; }
+  function caps(list) {
+    list.forEach(function (c, i) {
+      var t = $('cap' + i);
+      ft(t, { y: 20, opacity: 0 }, { y: 0, opacity: 1 }, 0.18, c[1], 'back.out(2)');
+      var nxt = list[i + 1] ? list[i + 1][1] : null;
+      var end = c[2];
+      if (nxt != null && nxt < end + 0.05) end = nxt - 0.01;
+      ft(t, { opacity: 1 }, { opacity: 0 }, 0.01, end, 'none');
+    });
+  }
+  ft($('iris'), { clipPath: 'circle(0px at 50% 50%)' }, { clipPath: 'circle(1200px at 50% 50%)' }, 0.55, 0.10, 'power3.out');
+  ft($('iris'), { clipPath: 'circle(1200px at 50% 50%)' }, { clipPath: 'circle(0px at 50% 50%)' }, 0.54, D - 0.62, 'power3.in');
+
+  caps([["Lunch break. Hungry, but too lazy to go out?",0.54,3.198],["Same! With Pabakal, a rider shops for you,",3.208,6.427],["even from different stores.",6.437,7.909],["Inasal from one, pan de sal from another.",7.919,10.791],["Cash on delivery, with the receipt!",10.801,13.09]]);
+  pop($('clock'), 0.5); ft($('hand'), { rotation: 0 }, { rotation: 360, svgOrigin: '20 20' }, D - 1.2, 0.6, 'none');
+
+
+  A.loopY(T, $('winrain'), 300, 0, D, 0.4);
+  ft($('scloud0'), { x: 0 }, { x: 110 }, D, 0, 'sine.inOut');
+  ft($('scloud1'), { x: 0 }, { x: -80 }, D, 0, 'sine.inOut');
+
+  // ---- camera: living room, pan to the street montage, pan back to the door
+  ft($('world'), { x: 0, y: 0, scale: 1 }, { x: -60, y: -40, scale: 1.06 }, 4.9, 0, 'sine.inOut');
+  ft($('world'), { x: -60, y: -40, scale: 1.06 }, { x: -1920, y: 0, scale: 1 }, 0.6, 4.95, 'power2.inOut');
+  ft($('world'), { x: -1920, y: 0, scale: 1 }, { x: -1990, y: -20, scale: 1.03 }, 4.55, 5.6, 'sine.inOut');
+  ft($('world'), { x: -1990, y: -20, scale: 1.03 }, { x: 0, y: 0, scale: 1 }, 0.55, 10.2, 'power2.inOut');
+  ft($('world'), { x: 0, y: 0, scale: 1 }, { x: -70, y: -40, scale: 1.05 }, 2.9, 10.8, 'sine.inOut');
+
+  // ---- "Lunch break": Totoy walks in and flops onto the sofa
+  A.breathe(T, $('nn-all'), '130 540', 0, D - 0.1, 0.025, 1.4);
+  ft($('nonoy'), { x: -900 }, { x: -440 }, 0.6, 0.0, 'power1.out');
+  ft($('shadow'), { x: -460, opacity: 1 }, { x: 0, opacity: 1 }, 0.6, 0.0, 'power1.out');
+  A.walk(T, $('nn-legL'), $('nn-legR'), '110 360', '150 360', null, 0.0, 0.6, 0.15, 22);
+  ft($('shadow'), { opacity: 1 }, { opacity: 0 }, 0.15, 0.62);
+  A.squash(T, $('nn-sq'), '130 540', 0.6);
+  ft($('nonoy'), { x: -440 }, { x: 0 }, 0.45, 0.66, 'power1.inOut');
+  ft($('nonoy'), { y: 0 }, { y: -170 }, 0.22, 0.66, 'power2.out');
+  ft($('nonoy'), { y: -170 }, { y: 55 }, 0.24, 0.88, 'power2.in');
+  ft($('nn-legL'), { scaleY: 1 }, { scaleY: 0.55, svgOrigin: '110 360' }, 0.2, 0.9);
+  ft($('nn-legR'), { scaleY: 1 }, { scaleY: 0.55, svgOrigin: '150 360' }, 0.2, 0.9);
+  ft($('nn-armL'), { rotation: 0 }, { rotation: 150, svgOrigin: '84 222' }, 0.2, 0.66, 'back.out(1.7)');
+  ft($('nn-armR'), { rotation: 0 }, { rotation: -150, svgOrigin: '176 222' }, 0.2, 0.66, 'back.out(1.7)');
+  gasp('nn', 0.7, 1.15);
+  A.squash(T, $('nn-sq'), '130 540', 1.12);
+  // "Hungry": stomach growls, hands on his belly
+  ft($('nn-armL'), { rotation: 150 }, { rotation: -25, svgOrigin: '84 222' }, 0.3, 1.3, 'power2.inOut');
+  ft($('nn-armR'), { rotation: -150 }, { rotation: 25, svgOrigin: '176 222' }, 0.3, 1.3, 'power2.inOut');
+  ft($('nn-brows'), { y: 0 }, { y: -8 }, 0.2, 1.45);
+  off($('nn-mouth-smile'), 1.45); on($('nn-worry'), 1.45);
+  ft($('growl'), { opacity: 0 }, { opacity: 1 }, 0.15, 1.45);
+  yo($('growl'), { scale: 0.9 }, { scale: 1.15 }, 0.12, 1.45, 2.4);
+  ft($('growl'), { opacity: 1 }, { opacity: 0 }, 0.2, 2.4);
+  yo($('nonoy'), { x: -4 }, { x: 4 }, 0.05, 1.5, 1.9);
+  bub('bubN1', 1.5, 2.45);
+  // "but too lazy to go out?": slumps, head back, looks at the rainy window, sighs
+  ft($('nn-sq'), { scaleY: 1, scaleX: 1 }, { scaleY: 0.93, scaleX: 1.03, svgOrigin: '130 540' }, 0.4, 2.0, 'power2.inOut');
+  ft($('nn-armL'), { rotation: -25 }, { rotation: 10, svgOrigin: '84 222' }, 0.35, 2.05, 'power2.in');
+  ft($('nn-armR'), { rotation: 25 }, { rotation: -10, svgOrigin: '176 222' }, 0.35, 2.05, 'power2.in');
+  ft($('nn-tilt'), { rotation: 0 }, { rotation: -14, svgOrigin: '130 200' }, 0.45, 2.15, 'sine.inOut');
+  ft($('nn-tilt'), { rotation: -14 }, { rotation: 10, svgOrigin: '130 200' }, 0.4, 2.85, 'sine.inOut');
+  // "With Pabakal": perks up, arm up
+  off($('nn-worry'), 4.05); on($('nn-mouth-smile'), 4.05);
+  ft($('nn-sq'), { scaleY: 0.93, scaleX: 1.03 }, { scaleY: 1, scaleX: 1, svgOrigin: '130 540' }, 0.35, 4.05, 'back.out(3)');
+  ft($('nn-brows'), { y: -8 }, { y: -14 }, 0.15, 4.05);
+  ft($('nn-eyes'), { scale: 1 }, { scale: 1.3, svgOrigin: '130 124' }, 0.15, 4.05, 'back.out(2)');
+  ft($('nn-eyes'), { scale: 1.3 }, { scale: 1, svgOrigin: '130 124' }, 0.25, 4.6);
+  gasp('nn', 4.1, 4.75);
+  ft($('nn-armL'), { rotation: 10 }, { rotation: 150, svgOrigin: '84 222' }, 0.22, 4.2, 'back.out(2)');
+  A.wave(T, $('nn-armL'), '84 222', 4.42, 150, 166, 1, 0.12);
+  ft($('nn-armL'), { rotation: 150 }, { rotation: 6, svgOrigin: '84 222' }, 0.3, 9.8);
+  ft($('nn-brows'), { y: -14 }, { y: 0 }, 0.3, 9.8);
+  ft($('nn-tilt'), { rotation: 10 }, { rotation: 4, svgOrigin: '130 200' }, 0.3, 9.8);
+  // back at the door: "Cash on delivery" pays cash; "with the receipt!" happy bounce
+  ft($('nn-tilt'), { rotation: 4 }, { rotation: -6, svgOrigin: '130 200' }, 0.3, 10.7);
+  ft($('nn-armR'), { rotation: -10 }, { rotation: -72, svgOrigin: '176 222' }, 0.3, 10.8, 'back.out(1.7)');
+  ft($('cash'), { opacity: 0, x: 0, y: 0 }, { opacity: 1, x: 0, y: 0 }, 0.15, 10.9);
+  ft($('cash'), { x: 0, y: 0 }, { x: 740, y: -40 }, 0.45, 11.05, 'power2.inOut');
+  ft($('cash'), { opacity: 1 }, { opacity: 0 }, 0.15, 11.5);
+  ft($('nn-armR'), { rotation: -72 }, { rotation: -140, svgOrigin: '176 222' }, 0.25, 12.1, 'back.out(1.7)');
+  ft($('nn-armL'), { rotation: 6 }, { rotation: 140, svgOrigin: '84 222' }, 0.25, 12.1, 'back.out(1.7)');
+  gasp('nn', 12.15, 12.9);
+  A.squash(T, $('nn-sq'), '130 540', 12.2);
+  ft($('nonoy'), { y: 55 }, { y: 15 }, 0.15, 12.32, 'power2.out');
+  ft($('nonoy'), { y: 15 }, { y: 55 }, 0.15, 12.47, 'power2.in');
+  A.squash(T, $('nn-sq'), '130 540', 12.62);
+  bub('bubN2', 12.3, 13.1);
+  A.blink(T, $('nn-eyes'), '130 124', [1.9, 3.5, 7.9, 11.6]);
+
+  // ---- Lazee rises from behind the sofa: "Same!" (narrator voices Lazee), then the phone
+  init($('lazee'), { y: 480 }); init($('bike'), { opacity: 0 }); on($('bike'), 5.2);
+  ft($('lazee'), { y: 480 }, { y: 0 }, 0.45, 2.95, 'back.out(1.4)');
+  A.breathe(T, $('lz-all'), '200 450', 0, D - 0.1, 0.03, 1.8);
+  ft($('lz-tilt'), { rotation: 0 }, { rotation: -10, svgOrigin: '200 250' }, 0.3, 3.2, 'back.out(2)');
+  yo($('lz-tilt'), { rotation: -10 }, { rotation: -4, svgOrigin: '200 250' }, 0.8, 3.6, D - 0.1);
+  off($('lz-eyes-shut'), 3.22); on($('lz-eyes-open'), 3.22); off($('lz-eyes-open'), 3.9); on($('lz-eyes-shut'), 3.9);
+  bub('bubL1', 3.18, 3.98);
+  say('lz', 'lz-head', '200 250', 3.2, 3.7);
+  ft($('lz-armR'), { rotation: 0 }, { rotation: -30, svgOrigin: '288 300' }, 0.3, 4.0, 'back.out(2)');
+  ft($('lz-phone'), { scale: 1 }, { scale: 1.3, svgOrigin: '313 248' }, 0.3, 4.05, 'back.out(2)');
+  yo($('lz-armR'), { rotation: -30 }, { rotation: -24, svgOrigin: '288 300' }, 0.35, 4.4, 9.9);
+  ft($('lz-armR'), { rotation: -30 }, { rotation: 0, svgOrigin: '288 300' }, 0.4, 10.0, 'sine.inOut');
+  ft($('lz-armL'), { rotation: 0 }, { rotation: 40, svgOrigin: '112 300' }, 0.4, 12.2, 'sine.inOut');
+  slam('title', 4.05, 10.15);
+  pop($('phone'), 4.15, 4.95);
+
+  // ---- street montage: the rider shops at two stores
+  A.wheels(T, [$('rb-w1'), $('rb-w2')], ['70 210', '250 210'], 5.3, 6.1, 3);
+  A.wheels(T, [$('rb-w1'), $('rb-w2')], ['70 210', '250 210'], 8.55, 9.2, 4);
+  A.wheels(T, [$('rb-w1'), $('rb-w2')], ['70 210', '250 210'], 10.0, 10.35, 2);
+  ft($('bike'), { x: 0 }, { x: 560 }, 0.8, 5.3, 'power2.out');
+  ft($('bike'), { x: 560 }, { x: 1620 }, 0.65, 8.55, 'power2.inOut');
+  ft($('bike'), { x: 1620 }, { x: 2400 }, 0.35, 10.0, 'power2.in');
+  A.bounce(T, $('rb-all'), 5.3, 6.1, 4, 0.08);
+  A.bounce(T, $('rb-all'), 6.15, 8.5, 1.5, 0.12);
+  A.bounce(T, $('rb-all'), 8.55, 9.2, 4, 0.08);
+  A.bounce(T, $('rb-all'), 9.25, 9.95, 1.5, 0.12);
+  A.bounce(T, $('rb-all'), 10.0, 10.35, 4, 0.08);
+  yo($('rb-head'), { rotation: 0 }, { rotation: -6, svgOrigin: '164 80' }, 0.3, 6.2, 7.9);
+  yo($('rb-head'), { rotation: 0 }, { rotation: 5, svgOrigin: '164 80' }, 0.25, 9.3, 9.9);
+  ft($('speed'), { opacity: 0, x: 0 }, { opacity: 1, x: 560 }, 0.8, 5.3, 'power2.out');
+  ft($('speed'), { opacity: 1, x: 560 }, { opacity: 0, x: 1620 }, 0.65, 8.55, 'power2.inOut');
+  // "even from different stores": pins drop, the Pabakal list pops
+  ft($('pin1'), { y: -140, opacity: 0 }, { y: 0, opacity: 1 }, 0.35, 6.45, 'bounce.out');
+  ft($('pin2'), { y: -140, opacity: 0 }, { y: 0, opacity: 1 }, 0.35, 6.95, 'bounce.out');
+  pop($('list'), 6.6);
+  yo($('list'), { y: 0 }, { y: -8 }, 0.5, 6.9, 10.0);
+  // "Inasal from one", "pan de sal from another": bags pop, the list ticks
+  pop($('bag1'), 7.95);
+  ft($('tick0'), { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1 }, 0.25, 8.0, 'back.out(3)');
+  ft($('bag1'), { x: 0, y: 0 }, { x: -140, y: 150 }, 0.35, 8.2, 'power2.in');
+  ft($('bag1'), { opacity: 1 }, { opacity: 0 }, 0.08, 8.52);
+  pop($('bag2'), 9.25);
+  ft($('tick1'), { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1 }, 0.25, 9.3, 'back.out(3)');
+  ft($('bag2'), { x: 0, y: 0 }, { x: -140, y: 150 }, 0.3, 9.55, 'power2.in');
+  ft($('bag2'), { opacity: 1 }, { opacity: 0 }, 0.08, 9.83);
+
+  // ---- back home: doorbell, rider hands over the bags and the receipt
+  pop($('bell'), 10.6, 11.2);
+  yo($('bell'), { rotation: -12 }, { rotation: 12 }, 0.07, 10.75, 11.15);
+  bub('bubD', 10.6, 11.25);
+  ft($('door'), { scaleX: 1 }, { scaleX: 0.12 }, 0.35, 10.75, 'power2.out');
+  ft($('rider'), { opacity: 0, x: 60 }, { opacity: 1, x: 0 }, 0.3, 10.8, 'power2.out');
+  A.breathe(T, $('rs-nn-all'), '130 540', 10.8, D - 0.1, 0.025, 1.4);
+  A.blink(T, $('rs-nn-eyes'), '130 124', [11.9, 13.2]);
+  yo($('rs-nn-tilt'), { rotation: -3 }, { rotation: 4, svgOrigin: '130 200' }, 0.6, 11.1, D - 0.1);
+  ft($('rs-nn-armL'), { rotation: 0 }, { rotation: 60, svgOrigin: '84 222' }, 0.3, 10.9, 'back.out(1.7)');
+  pop($('bagr1'), 10.85); pop($('bagr2'), 10.9);
+  ft($('bagr1'), { x: 0, y: 0 }, { x: -700, y: 50 }, 0.5, 11.3, 'power2.inOut');
+  ft($('bagr2'), { x: 0, y: 0 }, { x: -650, y: 30 }, 0.5, 11.4, 'power2.inOut');
+  ft($('rs-nn-armL'), { rotation: 60 }, { rotation: 5, svgOrigin: '84 222' }, 0.3, 11.75);
+  ft($('rs-nn-armR'), { rotation: 0 }, { rotation: -60, svgOrigin: '176 222' }, 0.25, 11.9, 'back.out(1.7)');
+  ft($('receipt'), { opacity: 0, scaleY: 0.05 }, { opacity: 1, scaleY: 1 }, 0.4, 11.95, 'back.out(1.4)');
+  yo($('receipt'), { rotation: -3 }, { rotation: 3 }, 0.3, 12.4, D - 0.1);
+  pop($('chip1'), 10.88); pop($('chip2'), 12.05);
+  yo($('chip1'), { y: 0 }, { y: -6 }, 0.5, 11.2, D - 0.1);
+
+
+  // flush the queue
+  var key = function (t) { return Array.isArray(t) ? t.join(',') : String(t); };
+  var SKIP = { svgOrigin: 1, transformOrigin: 1 };
+  var first = {};
+  Q.forEach(function (q, i) {
+    if (!q[1]) return;
+    Object.keys(q[1]).forEach(function (k) { if (SKIP[k]) return; var kk = key(q[0]) + '|' + k; if (!(kk in first) || q[3] < Q[first[kk]][3]) first[kk] = i; });
   });
-
-  sit(); lazeeSet(); breatheTotoy(); breatheLazee();
-  gsap.set($('wh1'), { svgOrigin: '70 240' }); gsap.set($('wh2'), { svgOrigin: '270 240' });
-  F('drops', { y: 0 }, { y: 300, duration: D, ease: 'none' }, 0);
-
-  // 0.6 flop onto the sofa
-  F('nnw', { y: -230 }, { y: 0, duration: 0.3, ease: 'power2.in' }, 0.38);
-  F('nnw', { scaleY: 1, scaleX: 1 }, { scaleY: 0.84, scaleX: 1.08, duration: 0.1 }, 0.68);
-  F('nnw', { scaleY: 0.84, scaleX: 1.08 }, { scaleY: 1, scaleX: 1, duration: 0.35, ease: 'back.out(2.5)' }, 0.78);
-  F('sofa', { scaleY: 1 }, { scaleY: 0.94, duration: 0.1, yoyo: true, repeat: 1 }, 0.68);
-  F('growl', { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.9);
-  F('growl', { x: -7 }, { x: 7, duration: 0.09, yoyo: true, repeat: 9, ease: 'sine.inOut' }, 0.9);
-  F('growl', { opacity: 1 }, { opacity: 0, duration: 0.15 }, 1.85);
-  talk('nn-mouth-smile', 'nn-mouth-open', 0.95, 1.3);
-  // 1.3 looks at the door, then sinks
-  F('nn-head', { rotation: 0, x: 0 }, { rotation: 13, x: 14, duration: 0.3, ease: 'back.out(1.7)' }, 1.35);
-  F('nn-head', { rotation: 13, x: 14 }, { rotation: -6, x: 0, duration: 0.35, ease: 'power2.inOut' }, 2.0);
-  F('nnw', { y: 0 }, { y: 48, duration: 0.45, ease: 'power2.inOut' }, 2.05);
-  F('nnw', { scaleY: 1 }, { scaleY: 0.9, duration: 0.45, ease: 'power2.inOut' }, 2.05);
-  F('sofa', { scaleY: 1 }, { scaleY: 0.96, duration: 0.25, yoyo: true, repeat: 1 }, 2.1);
-  // 2.7 Lazee rises from behind the sofa
-  F('lzw', { y: 290 }, { y: 0, duration: 0.85, ease: 'sine.inOut' }, 2.25);
-  pop('same', 2.7, 3.9);
-  talk('lz-mouth-smile', 'lz-mouth-open', 2.75, 3.4);
-  [5.2, 8.4].forEach(function (t) { F('lz-head', { y: 0 }, { y: 8, duration: 0.2, yoyo: true, repeat: 1 }, t); });
-  F('lz-head', { rotation: 0 }, { rotation: 7, duration: 0.9, ease: 'sine.inOut' }, 3.2);
-  // 3.4 title
-  F('title', { opacity: 0, y: -90, scaleY: 1.3 }, { opacity: 1, y: 0, scaleY: 1, duration: 0.3, ease: 'power3.in' }, 3.25);
-  F('title', { scaleY: 1 }, { scaleY: 0.82, duration: 0.08, yoyo: true, repeat: 1 }, 3.55);
-  // 4.6 pan to the stores
-  F('world', { x: 0 }, { x: -1920, duration: 0.5, ease: 'power2.inOut' }, 4.15);
-  F('bike', { x: -340 }, { x: 290, duration: 0.45, ease: 'power3.out' }, 4.5);
-  F('wh1', { rotation: 0 }, { rotation: 2160, duration: 3, ease: 'none' }, 4.3);
-  F('wh2', { rotation: 0 }, { rotation: 2160, duration: 3, ease: 'none' }, 4.3);
-  pop('pin1', 4.9); pop('fly1', 4.9);
-  F('fly1', { x: 0, y: 0 }, { x: -238, y: 112, duration: 0.3, ease: 'power2.in' }, 5.35);
-  F('fly1', { opacity: 1 }, { opacity: 0, duration: 0.05 }, 5.65);
-  tl.set($('rack1'), { opacity: 1 }, 5.66);
-  // 6.0 second store
-  F('bike', { x: 290 }, { x: 1290, duration: 0.5, ease: 'power2.inOut' }, 5.8);
-  pop('pin2', 6.4); pop('fly2', 6.4);
-  F('fly2', { x: 0, y: 0 }, { x: -184, y: 112, duration: 0.3, ease: 'power2.in' }, 6.8);
-  F('fly2', { opacity: 1 }, { opacity: 0, duration: 0.05 }, 7.1);
-  tl.set($('rack2'), { opacity: 1 }, 7.11);
-  // back in the room (set while off screen)
-  tl.set($('doorc'), { opacity: 0 }, 5.2); tl.set($('dooro'), { opacity: 1 }, 5.2);
-  tl.set($('rider'), { opacity: 1 }, 5.2); tl.set($('hold1'), { opacity: 1 }, 5.2); tl.set($('hold2'), { opacity: 1 }, 5.2);
-  F('nnw', { y: 48, scaleY: 0.9 }, { y: 0, scaleY: 1, duration: 0.3 }, 5.3);
-  F('world', { x: -1920 }, { x: 0, duration: 0.45, ease: 'power2.inOut' }, 7.1);
-  // 7.5 cash on delivery
-  F('rider', { y: 0 }, { y: -26, duration: 0.14, yoyo: true, repeat: 1, ease: 'power2.out' }, 7.45);
-  pop('chip', 7.5);
-  F('nn-armR', { rotation: 0 }, { rotation: -56, duration: 0.3, ease: 'back.out(1.7)' }, 7.5);
-  pop('money', 7.65);
-  F('money', { x: 0 }, { x: 62, duration: 0.3, ease: 'power2.inOut' }, 8.05);
-  F('money', { opacity: 1 }, { opacity: 0, duration: 0.15 }, 8.35);
-  // bags hop over to the sofa
-  [['hold1', -650, 30, 7.85], ['hold2', -345, 25, 8.05]].forEach(function (b) {
-    F(b[0], { x: 0 }, { x: b[1], duration: 0.45, ease: 'sine.inOut' }, b[3]);
-    F(b[0], { y: 0 }, { y: -170, duration: 0.22, ease: 'power2.out' }, b[3]);
-    F(b[0], { y: -170 }, { y: b[2], duration: 0.23, ease: 'power2.in' }, b[3] + 0.22);
+  Q.forEach(function (q, i) {
+    if (!q[1]) { tl.set(q[0], q[2], q[3]); return; }
+    // only a tween that starts the scene renders immediately; anything later waits for its start time, so the
+    // element keeps its authored (CSS) state until then - also when a render worker seeks straight into the scene
+    var own = q[3] <= 0.05 && Object.keys(q[1]).every(function (k) { return SKIP[k] || first[key(q[0]) + '|' + k] === i; });
+    var v = Object.assign({}, q[2]);
+    if (!own) v.immediateRender = false;
+    tl.fromTo(q[0], q[1], v, q[3]);
   });
-  // 8.5 receipt unrolls, Yum
-  F('receipt', { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: 0.45, ease: 'back.out(1.4)' }, 8.45);
-  F('nn-armR', { rotation: -56 }, { rotation: -10, duration: 0.3 }, 8.6);
-  pop('yum', 8.6, 9.5);
-  talk('nn-mouth-smile', 'nn-mouth-open', 8.65, 9.45);
-  F('nnw', { y: 0 }, { y: -30, duration: 0.16, yoyo: true, repeat: 1, ease: 'power2.out' }, 8.65);
-
   window.__timelines = window.__timelines || {};
   window.__timelines['c03-pabakal'] = tl;
 })();

@@ -133,7 +133,7 @@ class KaonDemoSeeder extends Seeder
         }
         if (! \App\Models\Announcement::where('city_id', $city->id)->exists()) {
             foreach ([
-                ['system', 'LazeePH is live in Kabankalan', 'Rides, food, Pabakal and Padala in one app. Every driver is accredited by CTRAMO and every rider is approved by their group.', null, 2],
+                ['system', 'LazeePH is live in Kabankalan', 'Rides, food, Pabakal and Padala in one app. Every driver and rider is checked and approved by LazeePH.', null, 2],
                 ['safety', 'Rainy days: ride safe', 'Wait for your driver under a roof and check the plate number in the app before you get on. Press SOS any time you feel unsafe.', '/ride/book', 1],
                 ['deal', 'Payday treats this week', 'Stores on Kaon have codes running until Sunday. Open Deals to see them all.', '/ride/food', 0],
             ] as [$kind, $title, $body, $link, $daysAgo]) {

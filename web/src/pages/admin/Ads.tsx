@@ -4,7 +4,7 @@ import { AdPreview } from '../../components/Ads'
 import { Modal } from '../../components/ui'
 import { api } from '../../lib/api'
 import { ago } from '../../lib/format'
-import { ErrorNote, Loading, PageHead, Pill, apost, useLoad } from './aui'
+import { act, apost, change, ErrorNote, Loading, PageHead, Pill, swap, useLoad, toast } from './aui'
 import { money } from './charts'
 
 export type Rate = { advertiser_type: string; placement: string; per_day: number; per_week: number; per_month: number }
@@ -23,19 +23,19 @@ const TABS = [['all', 'All'], ['review', 'In review'], ['live', 'Live'], ['unpai
 
 /**
  * Sponsored cards. The Business admin sells and drafts ads; only the super admin approves what customers see
- * and sets the rate card. Prices depend on who is advertising (store, local business, brand, rider group, government).
+ * and sets the rate card. Prices depend on who is advertising (store, local business, brand, government).
  */
 export function Ads() {
-  const { data, error, reload } = useLoad<AdsData>('/admin/ads')
+  const { data, error, reload, setData } = useLoad<AdsData>('/admin/ads')
   const [edit, setEdit] = useState<AdminAd | 'new' | null>(null)
   const [review, setReview] = useState<AdminAd | null>(null)
   const [tab, setTab] = useState<(typeof TABS)[number][0]>('all')
   const [rates, setRates] = useState(!!(useLocation().state as { rates?: boolean } | null)?.rates)
-  const [err, setErr] = useState<string | null>(null)
-  const quick = async (a: AdminAd, body: Record<string, any>) => {
+  const quick = (a: AdminAd, body: Partial<AdminAd>, done: string) => {
     const fd = new FormData()
     Object.entries(body).forEach(([k, v]) => fd.append(k, typeof v === 'boolean' ? (v ? '1' : '0') : String(v)))
-    try { await api(`/admin/ads/${a.id}`, { scope: 'admin', body: fd }); reload() } catch (e: any) { setErr(e.message) }
+    void act(() => api(`/admin/ads/${a.id}`, { scope: 'admin', body: fd }), { done, after: reload,
+      apply: () => change(setData, (d) => ({ ...d, ads: swap(d.ads, a.id, body) })) })
   }
   const ads = data?.ads ?? []
   const shown = ads.filter((a) => tab === 'all' || (tab === 'review' ? a.review_status === 'pending' : tab === 'live' ? a.state === 'live' : !a.paid && a.contract_amount > 0 && a.review_status === 'approved'))
@@ -47,7 +47,7 @@ export function Ads() {
     <>
       <PageHead title="Ads" subtitle={data?.can_review ? 'You approve what advertisers show customers, and set the prices.' : 'Sponsored cards on the passenger home and Kaon screens. New ads and content changes are approved by the platform admin.'}
         actions={<><button className="c-btn-ghost" onClick={() => setRates(true)}>Rate card</button><button className="c-btn-primary" onClick={() => setEdit('new')}>New ad</button></>} />
-      <ErrorNote error={error ?? err} />
+      <ErrorNote error={error} />
       {!data ? <Loading /> : (
         <>
           <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -83,8 +83,8 @@ export function Ads() {
                     <div className="mt-3 flex flex-wrap gap-2">
                       {data.can_review && a.review_status !== 'approved' && <button className="c-btn-primary" onClick={() => setReview(a)}>Review</button>}
                       <button className="c-btn-ghost" onClick={() => setEdit(a)}>Edit</button>
-                      {a.review_status === 'approved' && <button className="c-btn-ghost" onClick={() => quick(a, { active: !a.active })}>{a.active ? 'Pause' : 'Resume'}</button>}
-                      {!a.paid && a.contract_amount > 0 && a.review_status === 'approved' && <button className="c-btn-ghost" onClick={() => quick(a, { paid: true })}>Mark paid</button>}
+                      {a.review_status === 'approved' && <button className="c-btn-ghost" onClick={() => quick(a, { active: !a.active }, a.active ? `${a.headline} paused` : `${a.headline} resumed`)}>{a.active ? 'Pause' : 'Resume'}</button>}
+                      {!a.paid && a.contract_amount > 0 && a.review_status === 'approved' && <button className="c-btn-ghost" onClick={() => quick(a, { paid: true }, `${a.headline} marked paid`)}>Mark paid</button>}
                       {data.can_review && a.review_status === 'approved' && <button className="c-btn-ghost" onClick={() => setReview(a)}>Take down</button>}
                     </div>
                   </article>
@@ -95,7 +95,7 @@ export function Ads() {
         </>
       )}
       {edit && data && <AdEditor ad={edit === 'new' ? null : edit} data={data} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); reload() }} />}
-      {review && <ReviewAd ad={review} onClose={() => setReview(null)} onDone={() => { setReview(null); reload() }} />}
+      {review && <ReviewAd ad={review} onClose={() => setReview(null)} onDone={reload} mark={(p) => change(setData, (d) => ({ ...d, ads: swap(d.ads, review.id, p) }))} />}
       {rates && data && <Modal open dark title="Ad rate card" onClose={() => setRates(false)}><RateCard rates={data.rates} types={data.types} placements={data.placements} editable={data.can_set_rates} onSaved={reload} /></Modal>}
     </>
   )
@@ -107,13 +107,12 @@ const Tile = ({ k, v, warn }: { k: string; v: string; warn?: boolean }) => (
 const Cell = ({ k, v }: { k: string; v: string }) => <div><dt className="text-xs text-console-mute">{k}</dt><dd className="font-semibold tabular-nums text-white">{v}</dd></div>
 
 /** Approve, reject (with a reason the seller sees) or take down an ad. Super admin only. */
-function ReviewAd({ ad, onClose, onDone }: { ad: AdminAd; onClose: () => void; onDone: () => void }) {
+function ReviewAd({ ad, onClose, onDone, mark }: { ad: AdminAd; onClose: () => void; onDone: () => void; mark: (p: Partial<AdminAd>) => () => void }) {
   const [note, setNote] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState<string | null>(null)
   const decide = async (decision: 'approve' | 'reject') => {
-    setBusy(true); setErr(null)
-    try { await apost(`/admin/ads/${ad.id}/review`, { decision, note: note || undefined }); onDone() } catch (e: any) { setErr(e.message) } finally { setBusy(false) }
+    onClose()
+    void act(() => apost(`/admin/ads/${ad.id}/review`, { decision, note: note || undefined }), { done: decision === 'approve' ? `${ad.advertiser}'s ad approved` : `${ad.advertiser}'s ad ${ad.review_status === 'approved' ? 'taken down' : 'rejected'}`,
+      apply: () => mark({ review_status: decision === 'approve' ? 'approved' : 'rejected', review_note: note || null }), after: onDone })
   }
   return (
     <Modal open dark title={`Review: ${ad.advertiser}`} onClose={onClose}>
@@ -128,10 +127,9 @@ function ReviewAd({ ad, onClose, onDone }: { ad: AdminAd; onClose: () => void; o
         <p className="text-xs text-console-mute">Check the content is true, legal, and suitable for all ages, and that any link goes where it says. {ad.reviewed_at && `Last reviewed ${ago(ad.reviewed_at)}.`}</p>
         <div><label htmlFor="rv-note" className="mb-1 block text-console-mute">Reason (required to reject; the seller sees it)</label>
           <input id="rv-note" className="c-field" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Remove the price claim, or use a clearer photo" /></div>
-        <ErrorNote error={err} />
         <div className="flex gap-2">
-          <button className="c-btn-danger flex-1" disabled={busy || !note.trim()} onClick={() => decide('reject')}>{ad.review_status === 'approved' ? 'Take down' : 'Reject'}</button>
-          {ad.review_status !== 'approved' && <button className="c-btn-primary flex-1" disabled={busy} onClick={() => decide('approve')}>Approve and allow to run</button>}
+          <button className="c-btn-danger flex-1" disabled={!note.trim()} onClick={() => decide('reject')}>{ad.review_status === 'approved' ? 'Take down' : 'Reject'}</button>
+          {ad.review_status !== 'approved' && <button className="c-btn-primary flex-1" onClick={() => decide('approve')}>Approve and allow to run</button>}
         </div>
       </div>
     </Modal>
@@ -224,11 +222,11 @@ function AdEditor({ ad, data, onClose, onSaved }: { ad: AdminAd | null; data: Ad
     Object.entries(f).forEach(([k, v]) => { if (k === 'contract_amount' && v === '') return; fd.append(k, typeof v === 'boolean' ? (v ? '1' : '0') : v) })
     if (image) fd.append('image', image)
     if (removeImage) fd.append('remove_image', '1')
-    try { await api(ad ? `/admin/ads/${ad.id}` : '/admin/ads', { scope: 'admin', body: fd }); onSaved() } catch (e: any) { setErr(e.message) } finally { setBusy(false) }
+    try { await api(ad ? `/admin/ads/${ad.id}` : '/admin/ads', { scope: 'admin', body: fd }); toast.ok(ad ? 'Ad saved' : data.can_review ? 'Ad created' : 'Ad sent for approval'); onSaved() } catch (e: any) { setErr(e.message) } finally { setBusy(false) }
   }
   const remove = async () => {
     if (!ad || !confirm(`Delete the ${ad.advertiser} ad and its statistics?`)) return
-    try { await api(`/admin/ads/${ad.id}`, { method: 'DELETE', scope: 'admin' }); onSaved() } catch (e: any) { setErr(e.message) }
+    try { await api(`/admin/ads/${ad.id}`, { method: 'DELETE', scope: 'admin' }); toast.ok('Ad deleted'); onSaved() } catch (e: any) { setErr(e.message) }
   }
   const inp = (k: keyof typeof f, l: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div><label htmlFor={`ad-${k}`} className="mb-1 block text-console-mute">{l}</label><input id={`ad-${k}`} className="c-field" value={f[k] as string} onChange={set(k)} {...props} /></div>

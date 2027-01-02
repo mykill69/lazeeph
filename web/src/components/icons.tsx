@@ -1,8 +1,9 @@
-// Original SVG icon set (no emoji as icons). All decorative unless given a title by the caller.
+// Original SVG icon set (no emoji as icons). One outline family: 24 px grid, 1.5 px stroke, round caps and joins,
+// colour from currentColor so icons take the text colour. All decorative unless given a title by the caller.
 import type { SVGProps } from 'react'
 import { MARK } from './brandPaths'
 type P = SVGProps<SVGSVGElement> & { size?: number }
-const base = (size = 20, p: P) => ({ width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true, ...p, style: { flexShrink: 0, ...p.style } })
+const base = (size = 20, p: P) => ({ width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true, ...p, style: { flexShrink: 0, ...p.style } })
 
 export const IconBack = ({ size, ...p }: P) => <svg {...base(size, p)}><path d="M15 18l-6-6 6-6" /></svg>
 export const IconMenu = ({ size, ...p }: P) => <svg {...base(size, p)}><path d="M4 7h16M4 12h16M4 17h10" /></svg>
@@ -53,6 +54,14 @@ export const IconPrinter = ({ size, ...p }: P) => <svg {...base(size, p)}><path 
 export const TRIKE_SVG = (fill = 'currentColor') =>
   `<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect x="8.5" y="4" width="7" height="24" rx="3.5" fill="${fill}"/><rect x="5" y="8" width="14" height="2.6" rx="1.3" fill="${fill}"/><rect x="17" y="10.5" width="9.5" height="15" rx="3.2" fill="${fill}" opacity=".7"/><circle cx="12" cy="16" r="2" fill="#fff"/></svg>`
 
+/** A motorcycle seen from above, nose up (riders on the map; turned to their heading like the tricycle). */
+export const MOTO_SVG = (fill = 'currentColor') =>
+  `<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect x="13.8" y="2" width="4.4" height="8" rx="2.2" fill="${fill}"/><rect x="7.5" y="9" width="17" height="2.6" rx="1.3" fill="${fill}"/><rect x="11.5" y="10.5" width="9" height="13" rx="4.5" fill="${fill}"/><rect x="13.8" y="22" width="4.4" height="8" rx="2.2" fill="${fill}" opacity=".7"/><circle cx="16" cy="15.5" r="2" fill="#fff"/></svg>`
+
+/** Which map icon a courier gets: tricycle drivers and riders on a tricycle get the tricycle, every other rider the motorcycle. */
+export const vehicleOf = (c: { kind?: string | null; vehicle?: string | null; vehicle_type?: string | null } | null | undefined): 'trike' | 'moto' =>
+  c && c.kind === 'rider' && !/tricycle/i.test(c.vehicle_type ?? c.vehicle ?? '') ? 'moto' : 'trike'
+
 export function TrikeIcon({ size = 24, className }: { size?: number; className?: string }) {
   return <span className={className} style={{ display: 'inline-flex', width: size, height: size }} dangerouslySetInnerHTML={{ __html: TRIKE_SVG().replace('width="22" height="22"', `width="${size}" height="${size}"`) }} />
 }
@@ -66,4 +75,16 @@ export const IconBasket = ({ size, ...p }: P) => <svg {...base(size, p)}><path d
 export const IconPill = ({ size, ...p }: P) => <svg {...base(size, p)}><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)" /><path d="M8.6 8.6l6.8 6.8" /></svg>
 export const IconTag = ({ size, ...p }: P) => <svg {...base(size, p)}><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z" /><circle cx="7.5" cy="7.5" r="1.5" /></svg>
 export const IconCalendar = ({ size, ...p }: P) => <svg {...base(size, p)}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg>
+export const IconCamera = ({ size, ...p }: P) => <svg {...base(size, p)}><path d="M4 8a2 2 0 012-2h1.5l1.5-2h6l1.5 2H18a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2z" /><circle cx="12" cy="13" r="3.5" /></svg>
+export const IconArrowLeft = ({ size, ...p }: P) => <svg {...base(size, p)}><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+export const IconArrowRight = ({ size, ...p }: P) => <svg {...base(size, p)}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+export const IconMore = ({ size, ...p }: P) => <svg {...base(size, p)}><path d="M6 12h.01M12 12h.01M18 12h.01" strokeWidth={2.5} /></svg>
 export const IconGift = ({ size, ...p }: P) => <svg {...base(size, p)}><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13M19 12v7a2 2 0 01-2 2H7a2 2 0 01-2-2v-7M7.5 8a2.5 2.5 0 010-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 010 5" /></svg>
+// Organizer and action icons (iLista and the feature screens), same outline family.
+export const IconSparkle = ({ size, ...p }: P) => <svg {...base(size, p)}><path d="M12 3l1.8 4.9L18.7 9.7l-4.9 1.8L12 16.4l-1.8-4.9L5.3 9.7l4.9-1.8z" /><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" /></svg>
+export const IconSliders = ({ size, ...p }: P) => <svg {...base(size, p)}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+export const IconTrash = ({ size, ...p }: P) => <svg {...base(size, p)}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3" /></svg>
+export const IconPencil = ({ size, ...p }: P) => <svg {...base(size, p)}><path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></svg>
+export const IconArchive = ({ size, ...p }: P) => <svg {...base(size, p)}><rect x="3" y="4" width="18" height="5" rx="1.5" /><path d="M5 9v9a2 2 0 002 2h10a2 2 0 002-2V9M10 13h4" /></svg>
+export const IconRepeat = ({ size, ...p }: P) => <svg {...base(size, p)}><path d="M17 2l3 3-3 3" /><path d="M4 11V9a4 4 0 014-4h12M7 22l-3-3 3-3" /><path d="M20 13v2a4 4 0 01-4 4H4" /></svg>
+export const IconNote = ({ size, ...p }: P) => <svg {...base(size, p)}><path d="M5 4h14a1 1 0 011 1v10l-5 5H5a1 1 0 01-1-1V5a1 1 0 011-1z" /><path d="M15 20v-5h5M8 9h8M8 13h5" /></svg>

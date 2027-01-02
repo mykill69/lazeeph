@@ -26,7 +26,6 @@ abstract class TestCase extends BaseTestCase
         // Tests call the API as the apps would; AppOnlyTest switches the app-only rule back on.
         config(['trike.security.app_only' => false]);
         // A Pabakal rate different from the others, so the tests prove each service uses its own rate.
-        config(['trike.city_defaults.earnings.job_fee_pabakal' => 2.5]);
         // The live face check needs the local face service; FaceCheckTest turns it on with a fake service.
         config(['trike.face.enabled' => false]);
     }

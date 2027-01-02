@@ -49,12 +49,12 @@ export default function NativeSocialButtons({ providers, onToken, onError }: {
     <div className="space-y-3">
       {ordered.map((p) => p === 'facebook' ? (
         <button key={p} type="button" onClick={() => go('facebook')} disabled={!!busy}
-          className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-[#1877F2] text-[16px] font-semibold text-white active:opacity-80 disabled:opacity-60">
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#1877F2] text-[16px] font-semibold text-white active:opacity-80 disabled:opacity-60">
           {busy === 'facebook' ? <Spinner /> : <FacebookLogo />}Continue with Facebook
         </button>
       ) : p === 'apple' ? (
         <button key={p} type="button" onClick={() => go('apple')} disabled={!!busy}
-          className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-black text-[16px] font-semibold text-white active:opacity-80 disabled:opacity-60">
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-black text-[16px] font-semibold text-white active:opacity-80 disabled:opacity-60">
           {busy === 'apple' ? <Spinner /> : <AppleLogo />}Sign in with Apple
         </button>
       ) : (

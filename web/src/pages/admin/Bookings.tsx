@@ -1,50 +1,38 @@
 import { useState } from 'react'
 import { Modal } from '../../components/ui'
 import { BOOKING_LABEL, dateTime, km } from '../../lib/format'
-import { ErrorNote, Loading, PageHead, Pager, Pill, Table, apost, can, statusTone, useLoad, useStaff } from './aui'
+import { ErrorNote, Loading, PageHead, Pill, apost, can, statusTone, useLoad, useStaff, toast } from './aui'
+import DataTable, { type Col } from './DataTable'
 
 export default function Bookings() {
   const [status, setStatus] = useState('')
-  const [q, setQ] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
-  const [page, setPage] = useState(1)
   const [open, setOpen] = useState<number | null>(null)
-  const list = useLoad<any>(`/admin/bookings?status=${status}&q=${encodeURIComponent(q)}&from=${from}&to=${to}&page=${page}`)
+  const [reloadKey, setReloadKey] = useState(0)
+  const columns: Col<any>[] = [
+    { key: 'reference', label: 'Reference', sort: true, className: 'font-mono text-xs', render: (b) => <button className="hover:underline" onClick={() => setOpen(b.id)}>{b.reference}</button> },
+    { key: 'booked', label: 'Booked', sort: true, className: 'text-console-mute', render: (b) => dateTime(b.created_at) },
+    { key: 'passenger', label: 'Passenger', render: (b) => b.passenger.label },
+    { key: 'driver', label: 'Driver / plate', render: (b) => <>{b.driver?.name ?? '—'}<span className="block font-mono text-xs text-console-mute">{b.driver?.plate_no}</span></> },
+    { key: 'route', label: 'Pickup → destination', className: 'max-w-[260px] truncate', render: (b) => <>{b.pickup.address ?? 'Pin'} → {b.destination.address ?? 'Pin'}</> },
+    { key: 'distance', label: 'Distance', sort: true, render: (b) => km(b.distance_m) },
+    { key: 'status', label: 'Status', sort: true, render: (b) => <Pill tone={statusTone(b.status)}>{BOOKING_LABEL[b.status]}</Pill> },
+  ]
   return (
     <div>
       <PageHead title="Trips & bookings" subtitle="All booking records for the city. Completed trips are also archived in the transaction database." />
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <label htmlFor="bq" className="sr-only">Search</label>
-        <input id="bq" className="c-field max-w-xs" placeholder="Reference, plate, driver ID, place" value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} />
-        <label htmlFor="bs" className="sr-only">Status</label>
-        <select id="bs" className="c-field max-w-[180px]" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }}>
-          <option value="">All statuses</option><option value="active">Active now</option>{Object.entries(BOOKING_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
-        <label htmlFor="bf" className="text-xs text-console-mute">From</label><input id="bf" type="date" className="c-field max-w-[160px]" value={from} onChange={(e) => setFrom(e.target.value)} />
-        <label htmlFor="bt" className="text-xs text-console-mute">To</label><input id="bt" type="date" className="c-field max-w-[160px]" value={to} onChange={(e) => setTo(e.target.value)} />
-      </div>
-      <section className="c-panel">
-        {!list.data ? <Loading /> : (
-          <>
-            <Table head={['Reference', 'Booked', 'Passenger', 'Driver / plate', 'Pickup → destination', 'Distance', 'Status']} empty={!list.data.data.length}>
-              {list.data.data.map((b: any) => (
-                <tr key={b.id} className="cursor-pointer hover:bg-console-panel2" onClick={() => setOpen(b.id)}>
-                  <td className="c-td font-mono text-xs"><button className="hover:underline" onClick={() => setOpen(b.id)}>{b.reference}</button></td>
-                  <td className="c-td text-console-mute">{dateTime(b.created_at)}</td>
-                  <td className="c-td">{b.passenger.label}</td>
-                  <td className="c-td">{b.driver?.name ?? '—'}<span className="block font-mono text-xs text-console-mute">{b.driver?.plate_no}</span></td>
-                  <td className="c-td max-w-[260px] truncate">{b.pickup.address ?? 'Pin'} → {b.destination.address ?? 'Pin'}</td>
-                  <td className="c-td">{km(b.distance_m)}</td>
-                  <td className="c-td"><Pill tone={statusTone(b.status)}>{BOOKING_LABEL[b.status]}</Pill></td>
-                </tr>
-              ))}
-            </Table>
-            <Pager page={list.data.current_page} last={list.data.last_page} onPage={setPage} />
-          </>
-        )}
-      </section>
-      {open && <BookingDetail id={open} onClose={() => { setOpen(null); list.reload() }} />}
+      <DataTable<any> title="Bookings" source={`/admin/bookings?status=${status}&from=${from}&to=${to}`} reloadKey={reloadKey} columns={columns} rowKey={(b) => b.id}
+        defaultSort={{ k: 'booked', dir: 'desc' }} searchPlaceholder="Reference, plate, driver ID, place" empty="No bookings." onRowClick={(b) => setOpen(b.id)} minWidth={860}
+        filters={<>
+          <label htmlFor="bs" className="sr-only">Status</label>
+          <select id="bs" className="c-field w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
+            <option value="">All statuses</option><option value="active">Active now</option>{Object.entries(BOOKING_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+          <label htmlFor="bf" className="text-xs text-console-mute">From</label><input id="bf" type="date" className="c-field w-auto" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <label htmlFor="bt" className="text-xs text-console-mute">To</label><input id="bt" type="date" className="c-field w-auto" value={to} onChange={(e) => setTo(e.target.value)} />
+        </>} />
+      {open && <BookingDetail id={open} onClose={() => { setOpen(null); setReloadKey((n) => n + 1) }} />}
     </div>
   )
 }
@@ -54,7 +42,7 @@ function BookingDetail({ id, onClose }: { id: number; onClose: () => void }) {
   const { data, reload } = useLoad<any>(`/admin/bookings/${id}`)
   const [reason, setReason] = useState('')
   const [err, setErr] = useState<string | null>(null)
-  const cancel = async () => { setErr(null); try { await apost(`/admin/bookings/${id}/cancel`, { reason }); reload() } catch (e: any) { setErr(e.message) } }
+  const cancel = async () => { setErr(null); try { await apost(`/admin/bookings/${id}/cancel`, { reason }); toast.ok('Booking cancelled'); reload() } catch (e: any) { setErr(e.message) } }
   return (
     <Modal open onClose={onClose} title={data ? `Booking ${data.reference}` : 'Booking'} dark>
       {!data ? <Loading /> : (

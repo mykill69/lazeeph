@@ -7,7 +7,7 @@ This is a city-run tricycle booking, dispatching and public-safety platform. Its
 - Passengers book only **accredited** tricycles.
 - Every trip is **traceable**.
 - Passengers can raise an **SOS** that reaches the city's emergency team.
-- **CTRAMO** (City Tricycle Regulatory and Management Office) can accredit, monitor and report on the fleet.
+- **LazeePH staff** verify drivers and riders, monitor the fleet and report on it from the admin console. (The console also has staff roles for city office staff; the apps make no claim of city approval.)
 
 Kabankalan City is the first deployment. More cities are added through configuration, not code.
 
@@ -42,7 +42,7 @@ The permission map lives in `backend/config/trike.php`. It is checked by the `pe
 | F12 | SOS: hold-to-trigger, offline outbox and retry, location trail, a short cancel window, then a console workflow (new → acknowledged → assigned → responding → resolved → closed). Every step is logged | Built and tested |
 | F13 | Driver applications with document uploads (private storage); approve, reject or ask for more info | Built |
 | F14 | Driver QR ID; public verification **reads the live database** (suspensions show at once) | Built and tested |
-| F15 | CTRAMO console: KPIs, live map, accreditation, driver scorecard, trips table, alerts | Built |
+| F15 | Admin console: KPIs, live map, accreditation, driver scorecard, trips table, alerts | Built |
 | F16 | Reports (bookings, drivers, SOS, complaints) with CSV and print-to-PDF | Built |
 | F17 | City-level data isolation | Built and tested |
 | F18 | Multi-city configuration: service area, timeouts, fares, operating hours, emergency contact, brand colour | Built |

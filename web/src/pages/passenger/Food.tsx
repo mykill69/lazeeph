@@ -5,7 +5,7 @@ import type { Map as MLMap } from 'maplibre-gl'
 import { AdCarousel } from '../../components/Ads'
 import { Banner, Modal, PrivateImage, Spinner, StarInput, Toast } from '../../components/ui'
 import { DetailSkeleton, StorePageSkeleton, StoreRowsSkeleton } from '../../components/Skeleton'
-import { IconBack, IconCart, IconChat, IconCheck, IconChevronRight, IconChevronUp, IconCrosshair, IconMinus, IconParcel, IconPhone, IconPill, IconPin, IconPlus, IconSearch, IconStar, IconStore, IconTag, IconX } from '../../components/icons'
+import { IconBack, IconCart, IconChat, IconCheck, IconChevronRight, IconChevronUp, IconCrosshair, IconMinus, IconParcel, IconPhone, IconPill, IconPin, IconPlus, IconSearch, IconStar, IconStore, IconTag, IconX, vehicleOf } from '../../components/icons'
 import { api, newKey } from '../../lib/api'
 import { useConfig } from '../../lib/config'
 import { useGeolocation, useNow, usePoll } from '../../lib/hooks'
@@ -23,6 +23,7 @@ import { ResultList, usePlaceSearch } from '../../components/PlaceSearch'
 import ShoppingList from '../../components/ShoppingList'
 import { useUnreadMessages } from '../../lib/inbox'
 import { locationSignals } from '../../lib/native'
+import { FormBar, useScrolled } from '../../components/screen'
 
 /** Kaon: browse stores, build a cart, check out (cash on delivery), follow the order. */
 export default function FoodApp({ me }: { me: Me }) {
@@ -53,7 +54,7 @@ export default function FoodApp({ me }: { me: Me }) {
 }
 
 type Shared = { deliverTo: DeliverTo | null; onChangeAddress: () => void; locating: boolean }
-const backBtn = 'grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-ink shadow-card transition-transform hover:bg-paper active:scale-95'
+const backBtn = 'liquid grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink transition-transform active:scale-95'
 
 // ---------------------------------------------------------------- Store list
 
@@ -82,15 +83,15 @@ function FoodHome({ deliverTo, onChangeAddress, locating }: Shared) {
 
   return (
     <div className="screen-in flex h-full flex-col bg-paper">
-      <header className="bg-white px-4 pb-3 pt-[max(0.9rem,env(safe-area-inset-top))] shadow-[0_1px_0_rgba(17,20,24,0.06)]">
+      <header className="bg-paper px-4 pb-4 pt-[max(0.5rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-2">
-          <button className={backBtn + ' shadow-none'} onClick={() => nav('/ride')} aria-label="Back to home"><IconBack size={22} /></button>
+          <button className={backBtn} onClick={() => nav('/ride')} aria-label="Back to home"><IconBack size={22} /></button>
           <button onClick={onChangeAddress} className="min-w-0 flex-1 rounded-xl px-2 py-1 text-left hover:bg-paper">
             <span className="block text-xs font-medium text-ink-3">Deliver to</span>
             <span className="flex items-center gap-1 font-semibold"><IconPin size={16} className="shrink-0 text-brand" /><span className="truncate">{deliverTo ? deliverTo.address ?? 'Your current location' : locating ? 'Finding your location…' : 'Set your address'}</span><IconChevronRight size={16} className="shrink-0 rotate-90 text-ink-3" /></span>
           </button>
         </div>
-        <label className="mt-3 flex h-12 items-center gap-2.5 rounded-2xl bg-paper px-4 focus-within:ring-4 focus-within:ring-brand/15">
+        <label className="mt-4 flex h-11 items-center gap-2 rounded-full bg-ink/[0.06] px-4 focus-within:ring-4 focus-within:ring-brand/15">
           <IconSearch size={20} className="text-ink-3" />
           <input className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-4" placeholder={`Search a ${noun}`} value={q} onChange={(e) => setQ(e.target.value)} autoFocus={params.has('search')} enterKeyHint="search" aria-label="Search food" />
           {q && <button onClick={() => setQ('')} aria-label="Clear search" className="text-ink-3"><IconX size={18} /></button>}
@@ -117,17 +118,17 @@ function FoodHome({ deliverTo, onChangeAddress, locating }: Shared) {
       <main className="min-h-0 flex-1 overflow-y-auto pb-28">
         {!term && !cat && type === 'food' && <AdCarousel placement="food" className="mt-2 bg-white px-5 py-4" />}
         <div className="mt-2 bg-white px-5 pt-4">
-        {type === 'pharmacy' && <p className="mb-4 rounded-2xl bg-sky-50 px-4 py-3 text-sm text-sky-900">Medicines marked <b className="font-semibold">Rx</b> need a photo of your doctor's prescription. Only the pharmacy sees it, and it is deleted after 30 days.</p>}
+        {type === 'pharmacy' && <p className="mb-4 rounded-2xl bg-brand-50 px-4 py-3 text-sm text-ink">Medicines marked <b className="font-semibold">Rx</b> need a photo of your doctor's prescription. Only the pharmacy sees it, and it is deleted after 30 days.</p>}
         {list.data && !list.data.enabled ? <p className="py-16 text-center text-ink-3">Food delivery is not available in your city yet.</p>
           : !list.data ? <StoreRowsSkeleton />
           : !all.length ? <p className="py-16 text-center text-ink-3">{term ? `Nothing matches “${term}”.` : type === 'food' ? 'No stores on Kaon yet.' : `No ${STORE_TYPES[type].toLowerCase()} stores yet.`}</p>
           : (
             <>
               {!stores.length && (
-                <div className="mb-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">
+                <div className="mb-6 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">
                   <p className="font-semibold">No store delivers to {deliverTo?.address ?? 'your address'} yet</p>
                   <p className="mt-1">Kaon riders deliver up to {list.data.max_km} km from a store. The stores below are farther than that from you. To order, set a delivery address closer to them.</p>
-                  <button className="mt-2.5 font-semibold underline underline-offset-4" onClick={onChangeAddress}>Change delivery address</button>
+                  <button className="mt-2 font-semibold underline underline-offset-4" onClick={onChangeAddress}>Change delivery address</button>
                 </div>
               )}
               {[[stores, term ? `Results for “${term}”` : cat ?? (type === 'food' ? 'Stores near you' : `${STORE_TYPES[type]} near you`)], [far, `Outside your delivery area`]].map(([group, title]) => !(group as MerchantCard[]).length ? null : (
@@ -136,19 +137,19 @@ function FoodHome({ deliverTo, onChangeAddress, locating }: Shared) {
               <ul className="divide-y divide-line">
                 {(group as MerchantCard[]).map((m) => (
                   <li key={m.id}>
-                    <button onClick={() => nav(`/ride/food/m/${m.id}`)} className={`flex w-full items-start gap-3.5 py-3.5 text-left active:bg-paper ${m.is_open && m.deliverable !== false ? '' : 'opacity-75'}`}>
+                    <button onClick={() => nav(`/ride/food/m/${m.id}`)} className={`flex w-full items-start gap-4 py-4 text-left active:bg-paper ${m.is_open && m.deliverable !== false ? '' : 'opacity-75'}`}>
                       <StoreCover m={m} className="h-[92px] w-[92px] shrink-0 rounded-xl" />
                       <span className="block min-w-0 flex-1">
                         <span className="block truncate text-[16px] font-semibold">{m.name}</span>
                         <span className="block truncate text-sm text-ink-3">{m.category}{m.tagline ? ` · ${m.tagline}` : ''}</span>
-                        <span className="mt-1 flex items-center gap-2 text-[13px] text-ink-2 tnum">
+                        <span className="mt-1 flex items-center gap-2 t-caption text-ink-2 tnum">
                           {m.rating_count > 0 && <span className="flex items-center gap-0.5 font-semibold text-ink"><IconStar size={13} filled className="text-amber-500" />{m.rating_avg.toFixed(1)}</span>}
                           <span className="truncate">
                         {m.deliverable === false ? <span className="font-semibold text-amber-700">Too far to deliver{m.distance_m != null && ` · ${km(m.distance_m)} away`}</span>
                           : m.is_open ? <>{m.eta_min ? `${m.eta_min} min` : `${m.prep_minutes} min prep`}{m.distance_m != null && ` · ${km(m.distance_m)}`}{m.delivery_fee != null && ` · ${peso(m.delivery_fee)} delivery`}</> : <span className="font-semibold text-ink-3">Closed now</span>}
                           </span>
                         </span>
-                        {m.deal && <span className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-orange-50 px-2 py-0.5 text-xs font-bold text-orange-800"><IconTag size={12} />{m.deal}</span>}
+                        {m.deal && <span className="mt-2 inline-flex items-center gap-1 rounded-md bg-orange-50 px-2 py-0.5 text-xs font-bold text-orange-800"><IconTag size={12} />{m.deal}</span>}
                       </span>
                     </button>
                   </li>
@@ -170,9 +171,9 @@ function CartBar() {
   const nav = useNavigate()
   if (!cart.count) return null
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <div className="hide-on-kb pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <button onClick={() => nav('/ride/food/checkout')} className="pointer-events-auto mx-auto flex h-14 w-full max-w-lg items-center gap-3 rounded-2xl bg-brand px-4 text-white shadow-float transition-transform active:scale-[0.99]">
-        <span className="relative"><IconCart size={22} /><span className="absolute -right-2 -top-2 min-w-[18px] rounded-full bg-white px-1 text-center text-[11px] font-bold leading-[18px] text-brand-700">{cart.count}</span></span>
+        <span className="relative"><IconCart size={22} /><span className="absolute -right-2 -top-2 min-w-[18px] rounded-full bg-white px-1 text-center t-caption font-bold leading-[18px] text-brand-700">{cart.count}</span></span>
         <span className="min-w-0 flex-1 truncate text-left font-semibold">View cart · {cart.merchant?.name}</span>
         <span className="font-bold tnum">{peso(cart.subtotal)}</span>
       </button>
@@ -231,9 +232,9 @@ function Store({ deliverTo }: Shared) {
           <StoreCover m={m} className="h-[200px]" big />
           <button className={`${backBtn} absolute left-4 top-[max(0.9rem,env(safe-area-inset-top))]`} onClick={() => nav('/ride/food')} aria-label="Back to stores"><IconBack size={22} /></button>
         </div>
-        <section className="relative -mt-5 rounded-t-3xl bg-white px-5 pt-5">
+        <section className="relative -mt-6 rounded-t-3xl bg-white px-5 pt-6">
           <p className="text-sm font-medium text-ink-3">{m.category}</p>
-          <h1 className="text-[26px] font-bold leading-tight">{m.name}</h1>
+          <h1 className="t-title">{m.name}</h1>
           {m.tagline && <p className="mt-1 text-ink-2">{m.tagline}</p>}
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-2 tnum">
             {m.rating_count > 0 && <span className="flex items-center gap-1 font-semibold"><IconStar size={14} filled className="text-amber-500" />{m.rating_avg.toFixed(1)} <span className="font-normal text-ink-3">({m.rating_count})</span></span>}
@@ -247,7 +248,7 @@ function Store({ deliverTo }: Shared) {
           {!!data.data.promos?.length && (
             <ul className="mt-4 space-y-2" aria-label="Deals">
               {data.data.promos.map((p) => (
-                <li key={p.id} className="flex items-center gap-3 rounded-xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 text-orange-900">
+                <li key={p.id} className="flex items-center gap-3 rounded-xl border border-orange-200 bg-orange-50 px-4 py-2.5 text-orange-900">
                   <IconTag size={18} className="shrink-0" />
                   <span className="min-w-0 flex-1"><span className="block font-semibold">{p.title}</span><span className="block text-xs">{p.summary}{p.new_customers_only ? ' · first order here' : ''}{p.kind === 'referral' ? ` · use a friend's code; they get ${peso(p.reward_value)}` : ''}</span></span>
                   {p.code && p.kind === 'code' && <span className="shrink-0 rounded-lg border border-dashed border-orange-400 px-2 py-1 font-mono text-sm font-bold">{p.code}</span>}
@@ -259,7 +260,7 @@ function Store({ deliverTo }: Shared) {
             <div className="-mx-5 mt-4 flex snap-x gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Photos of the store">
               {m.photos.map((p) => (
                 <figure key={p.id} className="w-40 shrink-0 snap-start">
-                  <img src={p.url} alt={p.caption ?? `${m.name} stall`} className="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
+                  <img src={p.url} alt={p.caption ?? `${m.name} stall`} className="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" decoding="async" />
                   {p.caption && <figcaption className="mt-1 truncate text-xs text-ink-3">{p.caption}</figcaption>}
                 </figure>
               ))}
@@ -268,7 +269,7 @@ function Store({ deliverTo }: Shared) {
         </section>
 
         {sections.length > 1 && (
-          <nav className="sticky top-0 z-10 mt-4 flex gap-1 overflow-x-auto border-b border-line bg-white px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Menu sections">
+          <nav className="liquid sticky top-0 z-10 mt-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Menu sections">
             {sections.map((s) => (
               <button key={s.key} onClick={() => jump(s.key)} className={`relative shrink-0 px-3 py-3 text-sm font-semibold transition-colors ${active === s.key ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}>
                 {s.name}{active === s.key && <span className="absolute inset-x-3 bottom-0 h-[3px] rounded-full bg-brand" aria-hidden />}
@@ -278,7 +279,7 @@ function Store({ deliverTo }: Shared) {
         )}
 
         {sections.map((s) => (
-          <section key={s.key} id={`sec-${s.key}`} className="px-5 pt-5">
+          <section key={s.key} id={`sec-${s.key}`} className="px-5 pt-6">
             <h2 className="section-title mb-1">{s.name}</h2>
             <ul className="divide-y divide-line">
               {s.items.map((i) => {
@@ -286,15 +287,15 @@ function Store({ deliverTo }: Shared) {
                 return (
                   <li key={i.id} className={`flex gap-3 py-4 ${i.available ? '' : 'opacity-50'}`}>
                     <button className="min-w-0 flex-1 text-left" onClick={() => i.available && canOrder && setOpen(i)} disabled={!i.available || !canOrder}>
-                      <p className="font-semibold">{i.name}{i.requires_rx && <span className="ml-1.5 rounded bg-sky-100 px-1.5 py-0.5 align-middle text-[11px] font-bold text-sky-800" title="Prescription needed">Rx</span>}</p>
+                      <p className="font-semibold">{i.name}{i.requires_rx && <span className="ml-1.5 rounded bg-brand-50 px-1.5 py-0.5 align-middle t-caption font-bold text-brand-800" title="Prescription needed">Rx</span>}</p>
                       {i.description && <p className="mt-0.5 line-clamp-2 text-sm text-ink-3">{i.description}</p>}
-                      <p className="mt-1.5 font-semibold tnum">{peso(i.price)}{i.unit && <span className="font-normal text-ink-3"> / {i.unit}</span>}{!i.available ? <span className="ml-2 text-sm font-medium text-ink-3">Sold out</span> : i.left != null && <span className="ml-2 rounded-md bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-800">Only {i.left} left</span>}</p>
+                      <p className="mt-2 font-semibold tnum">{peso(i.price)}{i.unit && <span className="font-normal text-ink-3"> / {i.unit}</span>}{!i.available ? <span className="ml-2 text-sm font-medium text-ink-3">Sold out</span> : i.left != null && <span className="ml-2 rounded-md bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-800">Only {i.left} left</span>}</p>
                     </button>
                     <div className="relative shrink-0">
-                      {i.photo_url ? <img src={i.photo_url} alt="" className="h-[88px] w-[88px] rounded-xl object-cover" loading="lazy" /> : <div className="h-[88px] w-[4px]" />}
+                      {i.photo_url ? <img src={i.photo_url} alt="" width={88} height={88} className="h-[88px] w-[88px] rounded-xl object-cover" loading="lazy" decoding="async" /> : <div className="h-[88px] w-[4px]" />}
                       {i.available && canOrder && (qty > 0
                         ? <Stepper qty={qty} onChange={(n) => cart.setQty(i.id, n)} className="absolute -bottom-2 right-0" />
-                        : <button onClick={() => add(i)} aria-label={`Add ${i.name}`} className="absolute -bottom-2 right-0 grid h-9 w-9 place-items-center rounded-full bg-white text-brand-700 shadow-float ring-1 ring-line transition-transform active:scale-90"><IconPlus size={20} /></button>)}
+                        : <button onClick={() => add(i)} aria-label={`Add ${i.name}`} className="tap-44 absolute -bottom-2 right-0 grid h-9 w-9 place-items-center rounded-full bg-white text-brand-700 shadow-float ring-1 ring-line transition-transform active:scale-90"><IconPlus size={20} /></button>)}
                     </div>
                   </li>
                 )
@@ -308,7 +309,7 @@ function Store({ deliverTo }: Shared) {
       {open && <ItemSheet item={open} onClose={() => setOpen(null)} onAdd={(qty, note) => { add(open, qty, note); setOpen(null) }} />}
       <Modal open={!!conflict} onClose={() => setConflict(null)} title="Start a new cart?">
         <p className="text-ink-2">Your cart has items from {cart.merchant?.name}. One order comes from one store, so adding this will clear it.</p>
-        <div className="mt-5 grid grid-cols-2 gap-2">
+        <div className="mt-6 grid grid-cols-2 gap-2">
           <button className="btn-quiet" onClick={() => setConflict(null)}>Keep cart</button>
           <button className="btn-brand" onClick={() => { if (conflict) cart.replaceWith(m, conflict.item, conflict.qty, conflict.note); setConflict(null) }}>New cart</button>
         </div>
@@ -320,9 +321,9 @@ function Store({ deliverTo }: Shared) {
 function Stepper({ qty, onChange, className = '' }: { qty: number; onChange: (n: number) => void; className?: string }) {
   return (
     <div className={`flex h-9 items-center rounded-full bg-white shadow-float ring-1 ring-line ${className}`}>
-      <button onClick={() => onChange(qty - 1)} className="grid h-9 w-9 place-items-center text-brand-700" aria-label="One less"><IconMinus size={18} /></button>
+      <button onClick={() => onChange(qty - 1)} className="tap-44 relative grid h-9 w-9 place-items-center text-brand-700" aria-label="One less"><IconMinus size={18} /></button>
       <span className="min-w-[20px] text-center text-sm font-bold tnum" aria-live="polite">{qty}</span>
-      <button onClick={() => onChange(qty + 1)} disabled={qty >= 20} className="grid h-9 w-9 place-items-center text-brand-700 disabled:opacity-40" aria-label="One more"><IconPlus size={18} /></button>
+      <button onClick={() => onChange(qty + 1)} disabled={qty >= 20} className="tap-44 relative grid h-9 w-9 place-items-center text-brand-700 disabled:opacity-40" aria-label="One more"><IconPlus size={18} /></button>
     </div>
   )
 }
@@ -332,10 +333,10 @@ function ItemSheet({ item, onClose, onAdd }: { item: MenuItem; onClose: () => vo
   const [note, setNote] = useState('')
   return (
     <Modal open onClose={onClose} title={item.name}>
-      {item.photo_url && <img src={item.photo_url} alt="" className="-mt-1 mb-4 aspect-[16/10] w-full rounded-2xl object-cover" />}
+      {item.photo_url && <img src={item.photo_url} alt="" decoding="async" className="-mt-1 mb-4 aspect-[16/10] w-full rounded-2xl object-cover" />}
       {item.description && <p className="text-ink-2">{item.description}</p>}
       <p className="mt-2 text-lg font-bold tnum">{peso(item.price)}</p>
-      <label htmlFor="item-note" className="label mt-5">Note to the store <span className="font-normal text-ink-3">(optional)</span></label>
+      <label htmlFor="item-note" className="label mt-6">Note to the store <span className="font-normal text-ink-3">(optional)</span></label>
       <input id="item-note" className="field" maxLength={120} placeholder="e.g. no onions, extra sauce" value={note} onChange={(e) => setNote(e.target.value)} />
       <div className="mt-6 flex items-center gap-3">
         <div className="flex h-[52px] items-center rounded-2xl border border-line-2">
@@ -357,6 +358,7 @@ function Checkout({ deliverTo, onChangeAddress, me }: Shared & { me: Me }) {
   const { city } = useConfig()
   const nav = useNavigate()
   const cart = useCart()
+  const { ref: scroller, scrolled } = useScrolled()
   const [quote, setQuote] = useState<Quote | null>(null)
   const [qErr, setQErr] = useState<string | null>(null)
   const [riderNote, setRiderNote] = useState('')
@@ -418,7 +420,7 @@ function Checkout({ deliverTo, onChangeAddress, me }: Shared & { me: Me }) {
     return (
       <div className="screen-in flex h-full flex-col items-center justify-center bg-white px-8 text-center">
         <span className="icon-tile h-16 w-16 rounded-2xl bg-paper text-ink-3"><IconCart size={30} /></span>
-        <h1 className="mt-4 text-xl font-semibold">Your cart is empty</h1>
+        <h1 className="t-headline mt-4">Your cart is empty</h1>
         <p className="mt-1 text-ink-3">Add something from a store to check out.</p>
         <button className="btn-brand mt-6 w-full max-w-xs" onClick={() => nav('/ride/food')}>Browse stores</button>
       </div>
@@ -428,13 +430,10 @@ function Checkout({ deliverTo, onChangeAddress, me }: Shared & { me: Me }) {
 
   return (
     <div className="screen-in flex h-full flex-col bg-paper">
-      <header className="flex items-center gap-2 bg-white px-4 pb-3 pt-[max(0.9rem,env(safe-area-inset-top))]">
-        <button className={backBtn + ' shadow-none'} onClick={() => nav(-1)} aria-label="Back"><IconBack size={22} /></button>
-        <div className="min-w-0"><h1 className="text-lg font-bold leading-tight">Checkout</h1><p className="truncate text-sm text-ink-3">{cart.merchant?.name}</p></div>
-      </header>
-
-      <main className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3 pb-36">
-        <section className="overflow-hidden rounded-2xl bg-white shadow-card">
+      <main ref={scroller as React.RefObject<HTMLElement>} className="min-h-0 flex-1 overflow-y-auto pb-44">
+        <FormBar title="Checkout" sub={cart.merchant?.name} onBack={() => nav(-1)} compact={scrolled} />
+        <div className="mt-2 space-y-3 px-4">
+        <section className="overflow-hidden rounded-[20px] bg-white shadow-card">
           {deliverTo && (
             <div className="pointer-events-none h-[120px]">
               <MapView styleUrl={city.map.style_url} center={[deliverTo.lng, deliverTo.lat]} zoom={16} markers={markers} controls={false} />
@@ -451,7 +450,7 @@ function Checkout({ deliverTo, onChangeAddress, me }: Shared & { me: Me }) {
           </div>
         </section>
 
-        <section className="rounded-2xl bg-white p-4 shadow-card">
+        <section className="rounded-[20px] bg-white p-4 shadow-card">
           <div className="mb-1 flex items-baseline justify-between"><h2 className="section-title">Your order</h2><button className="text-sm font-semibold text-brand-700" onClick={() => nav(`/ride/food/m/${cart.merchant?.id}`)}>Add items</button></div>
           <ul className="divide-y divide-line">
             {cart.lines.map((l) => (
@@ -467,10 +466,10 @@ function Checkout({ deliverTo, onChangeAddress, me }: Shared & { me: Me }) {
         </section>
 
         {quote?.needs_prescription && (
-          <section className="rounded-2xl bg-white p-4 shadow-card">
-            <h2 className="section-title flex items-center gap-2"><IconPill size={18} className="text-sky-700" />Prescription</h2>
+          <section className="rounded-[20px] bg-white p-4 shadow-card">
+            <h2 className="section-title flex items-center gap-2"><IconPill size={18} className="text-brand-700" />Prescription</h2>
             <p className="mt-1 text-sm text-ink-3">{quote.rx_items?.join(', ')} {quote.rx_items && quote.rx_items.length > 1 ? 'need' : 'needs'} your doctor's prescription. Only the pharmacy sees the photo; it is deleted after 30 days.</p>
-            {rx && <img src={rx.preview} alt="Your prescription" className="mt-3 h-36 w-full rounded-xl object-cover" />}
+            {rx && <img src={rx.preview} alt="Your prescription" loading="lazy" decoding="async" className="mt-3 h-36 w-full rounded-xl object-cover" />}
             <label className={`btn-quiet mt-3 w-full cursor-pointer ${rxBusy ? 'pointer-events-none opacity-60' : ''}`}>
               {rxBusy ? <Spinner /> : rx ? 'Change photo' : 'Add a photo of the prescription'}
               <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { uploadRx(e.target.files?.[0]); e.target.value = '' }} />
@@ -478,18 +477,18 @@ function Checkout({ deliverTo, onChangeAddress, me }: Shared & { me: Me }) {
           </section>
         )}
 
-        <section className="rounded-2xl bg-white p-4 shadow-card">
+        <section className="rounded-[20px] bg-white p-4 shadow-card">
           <PromoField ctx={quote && cart.merchant ? { type: 'store', merchant_id: cart.merchant.id, subtotal: quote.subtotal, delivery_fee: quote.delivery_fee } : null} value={promo} onChange={setPromo} />
         </section>
 
-        <section className="rounded-2xl bg-white p-4 shadow-card">
+        <section className="rounded-[20px] bg-white p-4 shadow-card">
           <h2 className="section-title mb-2">Payment</h2>
-          <div className="flex items-center gap-3 rounded-xl border-2 border-brand bg-brand-50 px-3.5 py-3">
+          <div className="flex items-center gap-3 rounded-xl border-2 border-brand bg-brand-50 px-4 py-3">
             <span className="text-2xl" aria-hidden>₱</span>
             <span className="min-w-0 flex-1"><span className="block font-semibold">Cash on delivery</span><span className="block text-sm text-ink-3">Pay the rider when your food arrives.</span></span>
             <IconCheck size={20} className="text-brand-700" />
           </div>
-          <dl className="mt-4 space-y-1.5 text-[15px] tnum">
+          <dl className="mt-4 space-y-1.5 t-body tnum">
             <div className="flex justify-between"><dt className="text-ink-3">Subtotal</dt><dd>{peso(quote?.subtotal ?? cart.subtotal)}</dd></div>
             <div className="flex justify-between"><dt className="text-ink-3">Delivery fee{quote && <span className="text-ink-4"> · {km(quote.distance_m)}</span>}</dt><dd>{quote ? peso(quote.delivery_fee) : '—'}</dd></div>
             {promo && <div className="flex justify-between text-orange-700"><dt>{promo.label}</dt><dd>−{peso(promo.discount)}</dd></div>}
@@ -498,9 +497,10 @@ function Checkout({ deliverTo, onChangeAddress, me }: Shared & { me: Me }) {
         </section>
         {(qErr || err) && <Banner tone="error">{err ?? qErr}</Banner>}
         {!me.name && <Banner tone="warn">Add your name in Account before ordering.</Banner>}
+        </div>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+      <div className="hide-on-kb liquid fixed inset-x-0 bottom-0 z-20 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
         <button className="btn-brand mx-auto flex w-full max-w-lg" disabled={!quote || busy || !deliverTo || (!!quote?.needs_prescription && !rx)} onClick={place}>
           {busy ? <Spinner /> : quote?.needs_prescription && !rx ? 'Add the prescription photo first' : quote ? <>Place order · {peso(total)}</> : deliverTo ? 'Checking your order…' : 'Set your address first'}
         </button>
@@ -563,7 +563,7 @@ const PABAKAL_STEPS: readonly (readonly [string, string])[] = [['placed', 'Findi
 const PADALA_STEPS: readonly (readonly [string, string])[] = [['placed', 'Finding rider'], ['accepted', 'Picking up'], ['picked_up', 'On the way'], ['delivered', 'Delivered']]
 const stepOf = (s: string) => ({ placed: 0, accepted: 1, ready: 1, picked_up: 2, delivered: 3 } as Record<string, number>)[s] ?? -1
 
-type Near = { nearby: number; groups: { id: number; name: string; online_nearby: number }[] }
+type Near = { nearby: number }
 
 function Track() {
   const { id } = useParams()
@@ -603,7 +603,7 @@ function Track() {
     ]
     if (o.driver?.location) {
       const on = snapToRoute(o.driver.location, riderRoute?.coordinates) // on the road, not beside it
-      m.push({ id: 'rider', kind: 'trike-selected', lat: on.lat, lng: on.lng, heading: o.driver.location.heading, label: o.driver.name ?? 'Rider' })
+      m.push({ id: 'rider', kind: 'trike-selected', vehicle: vehicleOf(o.driver), lat: on.lat, lng: on.lng, heading: o.driver.location.heading, label: o.driver.name ?? 'Rider' })
     }
     return m
   }, [o, riderRoute])
@@ -621,6 +621,14 @@ function Track() {
     try { await api(`/passenger/food/orders/${id}/${path}`, { scope: 'passenger', method: 'POST', body }); if (ok) setToast(ok); q.reload() }
     catch (e: any) { setToast(e.message); q.reload() } finally { setBusy(false); setConfirm(false) }
   }
+  // Optimistic: the new budget shows at once; the server's answer (or the next poll) confirms or undoes it.
+  const raiseBudget = async (budget: number) => {
+    const prev = q.data
+    if (prev) q.setData({ order: { ...prev.order, budget } })
+    setBusy(true)
+    try { await api(`/passenger/food/orders/${id}/budget`, { scope: 'passenger', body: { budget } }); setToast(`Budget raised to ${peso(budget)}. Your rider is told.`) }
+    catch (e: any) { if (prev) q.setData(prev); setToast(e.message) } finally { setBusy(false); q.reload() }
+  }
   const onDone = useCallback(() => setToast(null), [])
 
   if (!o) return q.error ? <div className="grid h-full place-items-center"><div className="text-center"><p className="text-ink-3">{q.error.message}</p><button className="btn-quiet mt-4" onClick={() => nav('/ride')}>Home</button></div></div> : <DetailSkeleton />
@@ -634,7 +642,7 @@ function Track() {
   const canCancel = o.status === 'placed' || (pab && o.status === 'accepted')
   const eta = o.accepted_at && o.prep_minutes && live ? new Date(new Date(o.accepted_at).getTime() + (o.prep_minutes + Math.ceil((o.distance_m ?? 1500) / 300) + 5) * 60000) : null
   const waited = Math.max(0, Math.floor((now - new Date(o.placed_at).getTime()) / 1000))
-  const nearCount = o.rider_group ? near?.groups.find((g) => g.id === o.rider_group!.id)?.online_nearby : near?.nearby
+  const nearCount = near?.nearby
   const atMost = o.type === 'pabakal' && o.items_total == null
   const code = o.parcel?.handover_code
 
@@ -645,9 +653,9 @@ function Track() {
           mapRef={(m) => { trackMap.current = m; m?.on('dragstart', () => setFollow(false)) }} />
         {tracking && (
           <>
-            <div className="absolute bottom-7 left-4 right-4 flex items-center gap-2.5 rounded-2xl bg-white/95 px-3.5 py-2.5 shadow-float backdrop-blur" role="status" aria-live="polite">
+            <div className="liquid absolute bottom-8 left-4 right-4 flex items-center gap-2 rounded-2xl px-4 py-2" role="status" aria-live="polite">
               <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden><span className="sos-ping absolute inset-0 rounded-full bg-sos/60" /><span className="relative h-2.5 w-2.5 rounded-full bg-sos" /></span>
-              <span className="text-[11px] font-bold tracking-wider text-sos">LIVE</span>
+              <span className="t-caption font-bold tracking-wider text-sos">LIVE</span>
               <span className="min-w-0 flex-1 truncate text-sm">
                 {rider
                   ? <><b className="font-semibold tnum">{riderRoute ? mins(riderRoute.duration_s) : '…'}</b><span className="text-ink-3"> · {riderRoute ? km(riderRoute.distance_m) : ''} · {o.status === 'picked_up' ? (pad ? 'to the receiver' : 'on the way to you') : pad ? 'going to pick up' : `going to ${o.merchant.name}`}</span></>
@@ -663,23 +671,22 @@ function Track() {
         <button className={`${backBtn} absolute left-4 top-[max(0.9rem,env(safe-area-inset-top))]`} onClick={() => nav('/ride')} aria-label="Home"><IconBack size={22} /></button>
       </div>
 
-      <main className="relative -mt-5 min-h-0 flex-1 space-y-3 overflow-y-auto rounded-t-3xl bg-paper px-4 pb-8 pt-4">
+      <main className="relative -mt-6 min-h-0 flex-1 space-y-3 overflow-y-auto rounded-t-3xl bg-paper px-4 pb-8 pt-4">
         {/* Status */}
-        <section className="rounded-2xl bg-white p-5 shadow-card">
+        <section className="rounded-[20px] bg-white p-6 shadow-card">
           {searching ? (
             <div className="flex items-start gap-4">
               <span className="relative mt-1 flex h-12 w-12 shrink-0 items-center justify-center" aria-hidden>
-                <span className="sos-ping absolute inset-0 rounded-full bg-sky-500/30" />
-                <span className="sos-ping absolute inset-0 rounded-full bg-sky-500/20 [animation-delay:.7s]" />
-                <span className="relative grid h-9 w-9 place-items-center rounded-full bg-sky-700 text-white"><IconSearch size={18} /></span>
+                <span className="sos-ping absolute inset-0 rounded-full bg-brand-500/30" />
+                <span className="sos-ping absolute inset-0 rounded-full bg-brand-500/20 [animation-delay:.7s]" />
+                <span className="relative grid h-9 w-9 place-items-center rounded-full bg-brand-700 text-white"><IconSearch size={18} /></span>
               </span>
               <div className="min-w-0 flex-1">
-                <h1 className="text-[21px] font-bold leading-tight">{head.title}</h1>
+                <h1 className="t-headline">{head.title}</h1>
                 <p className="mt-0.5 text-sm text-ink-3 tnum">Searching · {Math.floor(waited / 60)}:{String(waited % 60).padStart(2, '0')}</p>
-                <p className="mt-2 text-[15px] text-ink-2">
+                <p className="mt-2 t-body text-ink-2">
                   {nearCount === undefined ? 'Notifying riders…'
                     : nearCount > 0 ? <><b className="font-semibold">{nearCount} rider{nearCount > 1 ? 's' : ''}</b> online near {o.merchant.name} {nearCount > 1 ? 'have' : 'has'} your request.</>
-                    : o.rider_group ? `No ${o.rider_group.name} rider is online nearby right now. They were notified and may come online.`
                     : 'No rider is online near the store right now. We keep your request open and alert riders as they come online.'}
                 </p>
               </div>
@@ -692,10 +699,10 @@ function Track() {
             </>
           )}
           {!failed && (
-            <ol className="mt-5 flex items-center" aria-label="Progress">
+            <ol className="mt-6 flex items-center" aria-label="Progress">
               {steps.map(([k, label], i) => (
                 <li key={k} className="flex flex-1 items-center last:flex-none" title={label}>
-                  <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold ${i < step ? 'bg-brand text-white' : i === step ? 'bg-brand text-white ring-4 ring-brand/20' : 'bg-line text-ink-4'}`}>{i < step ? <IconCheck size={13} /> : i + 1}</span>
+                  <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full t-caption font-bold ${i < step ? 'bg-brand text-white' : i === step ? 'bg-brand text-white ring-4 ring-brand/20' : 'bg-line text-ink-4'}`}>{i < step ? <IconCheck size={13} /> : i + 1}</span>
                   {i < steps.length - 1 && <span className={`mx-1 h-0.5 flex-1 rounded-full ${i < step ? 'bg-brand' : 'bg-line'}`} />}
                   <span className="sr-only">{label}</span>
                 </li>
@@ -703,28 +710,23 @@ function Track() {
             </ol>
           )}
           {!failed && <p className="mt-2 text-xs font-semibold text-ink-3">{steps[Math.max(0, step)]?.[1]}</p>}
-          {searching && o.rider_group && (
-            <button className="mt-4 w-full rounded-2xl bg-sky-700 px-4 py-3 font-semibold text-white disabled:opacity-50" disabled={busy} onClick={() => call('open-to-all', undefined, 'Sent to all riders nearby')}>
-              Send to all riders nearby
-            </button>
-          )}
           {failed && <button className="btn-brand mt-4 w-full" onClick={() => nav(pad ? '/ride/food/padala' : pab ? '/ride/food/pabakal' : `/ride/food/m/${o.merchant.id}`)}>{pad ? 'Send again' : pab ? 'Try Pabakal again' : 'Order again'}</button>}
         </section>
 
         {pad && code && live && (
-          <section className="rounded-2xl bg-violet-50 p-4 text-violet-950 shadow-card">
+          <section className="rounded-[20px] bg-brand-50 p-4 text-ink">
             <p className="text-sm font-semibold">Hand-over code</p>
             <p className="mt-1 font-mono text-[34px] font-bold leading-none tracking-[0.3em] tnum" aria-label={`Code ${code.split('').join(' ')}`}>{code}</p>
             <p className="mt-2 text-sm">Send this to {o.parcel?.receiver_name}. They tell it to the rider to receive the parcel. Don't give it to the rider yourself.</p>
             {o.status === 'picked_up' && (
-              <button className="mt-3 w-full rounded-xl border border-violet-300 bg-white px-4 py-2.5 text-sm font-semibold text-violet-800 disabled:opacity-50" disabled={busy}
+              <button className="mt-3 w-full rounded-xl border border-line-2 bg-white px-4 py-2.5 text-sm font-semibold text-brand-800 disabled:opacity-50" disabled={busy}
                 onClick={() => call('received', undefined, 'Marked as received')}>The receiver has it (no code)</button>
             )}
           </section>
         )}
 
         {o.status === 'delivered' && !o.my_rating && (
-          <section className="rounded-2xl bg-white p-4 text-center shadow-card">
+          <section className="rounded-[20px] bg-white p-4 text-center shadow-card">
             <h2 className="section-title">How was {pab ? o.driver?.name ?? 'your rider' : o.merchant.name}?</h2>
             <div className="mt-3 flex justify-center"><StarInput value={stars} onChange={setStars} /></div>
             <button className="btn-brand mt-4 w-full" disabled={!stars || busy} onClick={() => call('rating', { stars }, 'Thanks for rating!')}>Submit rating</button>
@@ -732,33 +734,33 @@ function Track() {
         )}
 
         {o.driver && live && (
-          <section className="rounded-2xl bg-white p-4 shadow-card">
+          <section className="rounded-[20px] bg-white p-4 shadow-card">
             <div className="flex items-center gap-3">
-              {o.driver.photo_url ? <img src={o.driver.photo_url} alt="" className="h-12 w-12 rounded-full object-cover" /> : <span className="grid h-12 w-12 place-items-center rounded-full font-bold text-white" style={{ background: o.driver.group_color ?? 'rgb(var(--brand))' }}>{o.driver.name?.[0]}</span>}
+              {o.driver.photo_url ? <img src={o.driver.photo_url} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 rounded-full object-cover" /> : <span className="grid h-12 w-12 place-items-center rounded-full font-bold text-white" style={{ background: 'rgb(var(--brand))' }}>{o.driver.name?.[0]}</span>}
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{o.driver.name}{!!o.driver.rating_count && <span className="ml-1.5 text-sm font-medium text-ink-3">{o.driver.rating_avg?.toFixed(1)}★</span>}</p>
-                <p className="truncate text-sm text-ink-3">{o.driver.group ?? (o.driver.kind === 'driver' ? 'Tricycle rider' : 'Rider')}{o.driver.plate_no && ` · ${o.driver.plate_no}`}</p>
+                <p className="truncate font-semibold">{o.driver.name}{!!o.driver.rating_count && <span className="ml-2 inline-flex items-center gap-1 text-sm font-medium text-ink-3"><IconStar filled size={14} className="-mt-px inline-block align-middle text-accent-700" />{o.driver.rating_avg?.toFixed(1)}</span>}</p>
+                <p className="truncate text-sm text-ink-3">{o.driver.kind === 'driver' ? 'Tricycle rider' : 'Rider'}{o.driver.plate_no && ` · ${o.driver.plate_no}`}</p>
               </div>
               {o.driver.phone && <a href={`tel:${o.driver.phone}`} className="grid h-11 w-11 place-items-center rounded-full bg-paper text-ink-2" aria-label="Call rider"><IconPhone size={20} /></a>}
             </div>
-            <button onClick={() => setChatOpen(true)} className={`relative mt-3 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 font-semibold ${o.type === 'pabakal' && o.status === 'accepted' ? 'bg-sky-700 text-white' : 'bg-brand-50 text-brand-700'}`}>
+            <button onClick={() => setChatOpen(true)} className={`relative mt-3 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 font-semibold ${o.type === 'pabakal' && o.status === 'accepted' ? 'bg-brand-700 text-white' : 'bg-brand-50 text-brand-700'}`}>
               <IconChat size={19} />{o.type === 'pabakal' && o.status === 'accepted' ? 'Chat to confirm your items' : 'Message rider'}
-              {unread > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-sos px-1 text-[11px] font-bold text-white">{unread}</span>}
+              {unread > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-sos px-1 t-caption font-bold text-white">{unread}</span>}
             </button>
           </section>
         )}
 
         {/* Order */}
-        <section className="overflow-hidden rounded-2xl bg-white shadow-card">
+        <section className="overflow-hidden rounded-[20px] bg-white shadow-card">
           <div className="space-y-3 p-4">
             <div className="flex items-start gap-3">
-              <span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white ${pad ? 'bg-violet-700' : 'bg-sky-700'}`}>{pad ? <IconParcel size={16} /> : <IconStore size={16} />}</span>
+              <span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white ${pad ? 'bg-brand-700' : 'bg-brand-700'}`}>{pad ? <IconParcel size={16} /> : <IconStore size={16} />}</span>
               <div className="min-w-0 flex-1"><p className="truncate font-semibold">{o.merchant.name}</p>{o.merchant.address && <p className="truncate text-xs text-ink-3">{o.merchant.address}</p>}</div>
               {o.merchant.phone && live && <a href={`tel:${o.merchant.phone}`} className="text-sm font-semibold text-brand-700">Call</a>}
             </div>
             {(o.extra_stores ?? []).map((x, i) => (
               <div key={i} className="flex items-start gap-3">
-                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-sky-700 text-white"><IconStore size={16} /></span>
+                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-700 text-white"><IconStore size={16} /></span>
                 <div className="min-w-0 flex-1"><p className="truncate font-semibold">{x.name}</p><p className="truncate text-xs text-ink-3">Store {i + 2}{x.address ? ` · ${x.address}` : ''}</p></div>
               </div>
             ))}
@@ -771,13 +773,13 @@ function Track() {
             </div>
           </div>
           <div className="border-t border-line p-4">
-            {pad ? <p className="text-[15px]">{o.parcel?.description} <span className="text-ink-3">· {o.parcel?.size}{o.parcel?.declared_value ? ` · worth ${peso(o.parcel.declared_value)}` : ''}</span></p>
+            {pad ? <p className="t-body">{o.parcel?.description} <span className="text-ink-3">· {o.parcel?.size}{o.parcel?.declared_value ? ` · worth ${peso(o.parcel.declared_value)}` : ''}</span></p>
               : pab
               ? <ShoppingList order={o} path={`/passenger/food/orders/${o.id}`} scope="passenger" label="What to buy" onChanged={(n) => q.setData({ order: n })} />
-              : <ul className="space-y-1.5 text-[15px]">{o.items.map((i, k) => <li key={k} className="flex gap-3"><span className="w-6 font-semibold tnum">{i.qty}×</span><span className="min-w-0 flex-1">{i.name}{i.note && <span className="block text-sm text-ink-3">“{i.note}”</span>}</span><span className="tnum">{peso(i.line_total)}</span></li>)}</ul>}
+              : <ul className="space-y-1.5 t-body">{o.items.map((i, k) => <li key={k} className="flex gap-3"><span className="w-6 font-semibold tnum">{i.qty}×</span><span className="min-w-0 flex-1">{i.name}{i.note && <span className="block text-sm text-ink-3">“{i.note}”</span>}</span><span className="tnum">{peso(i.line_total)}</span></li>)}</ul>}
             {o.has_receipt && <div className="mt-3"><PrivateImage path={`/passenger/food/orders/${o.id}/receipt`} scope="passenger" alt="Receipt" className="h-36 w-full rounded-xl" /></div>}
           </div>
-          <button onClick={() => setDetails((d) => !d)} aria-expanded={details} className="flex w-full items-center justify-between border-t border-line px-4 py-3.5 text-left">
+          <button onClick={() => setDetails((d) => !d)} aria-expanded={details} className="flex w-full items-center justify-between border-t border-line px-4 py-4 text-left">
             <span><span className="block text-xs text-ink-3">{atMost ? (o.budget != null ? 'You pay at most · cash' : 'Fee · cash, plus the receipt amount') : pad ? `Rider fee · cash, ${o.parcel?.fee_payer === 'receiver' ? 'the receiver pays' : 'you pay at pickup'}` : 'Total · cash'}</span><span className="text-lg font-bold tnum">{atMost ? peso((o.budget ?? 0) + o.delivery_fee - (o.budget != null ? 0 : o.discount)) : peso(o.total)}</span></span>
             <span className="text-sm font-semibold text-ink-3">{details ? 'Hide' : 'Details'}</span>
           </button>
@@ -787,24 +789,32 @@ function Track() {
                 : <div className="flex justify-between"><dt className="text-ink-3">Subtotal</dt><dd>{peso(o.subtotal)}</dd></div>}
               <div className="flex justify-between"><dt className="text-ink-3">{pad ? 'Rider fee' : pab ? 'Delivery and buying fee' : 'Delivery fee'}{o.distance_m ? ` · ${km(o.distance_m)}` : ''}</dt><dd>{peso(o.delivery_fee - (o.extra_store_fee || 0))}</dd></div>
               {o.extra_store_fee > 0 && <div className="flex justify-between"><dt className="text-ink-3">{o.extra_stores.filter((x) => x.status !== 'pending').length} more store{o.extra_stores.filter((x) => x.status !== 'pending').length > 1 ? 's' : ''}</dt><dd>{peso(o.extra_store_fee)}</dd></div>}
-              {o.discount > 0 && <div className="flex justify-between text-orange-700"><dt>{o.promo?.title ?? 'Promo'}{o.promo?.funded_by === 'store' ? ' (from the store)' : ' (from the rider group)'}</dt><dd>−{peso(o.discount)}</dd></div>}
+              {o.discount > 0 && <div className="flex justify-between text-orange-700"><dt>{o.promo?.title ?? 'Promo'}{o.promo?.funded_by === 'store' ? ' (from the store)' : o.promo?.funded_by === 'lazee' ? ' (from LazeePH)' : ''}</dt><dd>−{peso(o.discount)}</dd></div>}
               <div className="flex justify-between"><dt className="text-ink-3">Order</dt><dd className="font-mono text-xs">{o.reference}</dd></div>
             </dl>
           )}
         </section>
 
+        {o.type === 'pabakal' && o.budget != null && o.items_total == null && ['placed', 'accepted'].includes(o.status) && (
+          <div className="space-y-2 rounded-2xl border border-line p-4">
+            <p className="t-body">Prices higher than you thought? Raise your budget so the rider can buy everything. They can't charge more than your budget.</p>
+            <div className="grid grid-cols-3 gap-2">
+              {[50, 100, 200].map((n) => <button key={n} disabled={busy} className="btn-quiet tnum" onClick={() => raiseBudget(o.budget! + n)}>+{peso(n)}</button>)}
+            </div>
+          </div>
+        )}
         {canCancel && <button className="w-full py-2 text-sm font-semibold text-ink-3 hover:text-sos" onClick={() => setConfirm(true)}>Cancel order</button>}
       </main>
 
       <Modal open={confirm} onClose={() => setConfirm(false)} title="Cancel this order?">
         <p className="text-ink-2">{pad ? (o.driver ? `${o.driver.name} hasn't picked up the parcel yet, so you can still cancel. Let them know in chat.` : 'No rider has taken it yet, so you can cancel for free.') : pab ? (o.driver ? `${o.driver.name} hasn't bought anything yet, so you can still cancel for free. Let them know in chat.` : 'No rider has taken it yet, so you can cancel for free.') : `${o.merchant.name} hasn't started on it yet, so you can still cancel for free.`}</p>
-        <div className="mt-5 grid grid-cols-2 gap-2">
+        <div className="mt-6 grid grid-cols-2 gap-2">
           <button className="btn-quiet" onClick={() => setConfirm(false)}>Keep order</button>
           <button className="btn-sos" disabled={busy} onClick={() => call('cancel', { reason: 'Cancelled by customer' })}>{busy ? <Spinner /> : 'Cancel order'}</button>
         </div>
       </Modal>
       {canChat && <Chat path={`/passenger/food/orders/${o.id}/messages`} scope="passenger" open={chatOpen} onClose={() => setChatOpen(false)}
-        title={o.driver?.name ?? 'Your rider'} subtitle={`${o.driver?.group ?? 'Rider'} · closes when the order ends`}
+        title={o.driver?.name ?? 'Your rider'} subtitle="Rider · closes when the order ends"
         quick={pad ? ['The parcel is ready', 'Please call when outside', 'Where are you now?'] : pab && o.status === 'accepted' ? ['Any substitute is OK', 'Please call me if out of stock', 'Please get the receipt'] : ['I am at home', 'Please call when outside', 'Where are you now?']} />}
       <Toast message={toast} onDone={onDone} />
     </div>

@@ -28,6 +28,7 @@
         <env name="DB_RIDES_DATABASE" value="trike_rides_test"/>
         <env name="DB_PASUGO_DATABASE" value="trike_pasugo_test"/>
         <env name="DB_FOOD_DATABASE" value="trike_food_test"/>
+        <env name="DB_ILISTA_DATABASE" value="trike_ilista_test"/>
         <env name="APP_URL" value="http://localhost"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

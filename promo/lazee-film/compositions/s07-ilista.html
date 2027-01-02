@@ -1,0 +1,171 @@
+<template>
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+@font-face { font-family: 'Nunito'; font-weight: 200 1000; src: url('assets/fonts/nunito.woff2') format('woff2'); }
+#root { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; font-family: 'Nunito', sans-serif; }
+.s07-ilista-layer { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.s07-ilista-world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+.s07-ilista-phone { position: absolute; left: -247.25px; top: -508.3px; will-change: transform; }
+.s07-ilista-ban { position: absolute; left: -210.45px; top: -441px; will-change: transform, opacity; }
+.s07-ilista-card { position: absolute; left: -272px; top: -90px; will-change: transform, opacity; }
+.s07-ilista-ui { font-family: 'Nunito', sans-serif; color: #2B170C; }
+.s07-ilista-ui p { margin: 0; }
+.s07-ilista-row { width: 340px; box-sizing: border-box; position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 22px; background: #fff; overflow: hidden;
+  box-shadow: 0 1px 2px rgba(43,23,12,.06), 0 8px 24px rgba(43,23,12,.10); }
+.s07-ilista-tick { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #A8978A; box-sizing: border-box; flex: none; }
+.s07-ilista-t { font: 600 17px/1.25 'Nunito', sans-serif; }
+.s07-ilista-cap { font: 500 13px/1.35 'Nunito', sans-serif; color: #7A6252; white-space: nowrap; }
+.s07-ilista-bar { position: absolute; left: 0; top: 16px; bottom: 16px; width: 5px; border-radius: 0 4px 4px 0; background: #FFB627; }
+.s07-ilista-pill { padding: 4px 11px; border-radius: 999px; background: #FFF4D6; color: #8C5E00; font: 600 13px/1.2 'Nunito', sans-serif; flex: none; }
+.s07-ilista-chev { width: 16px; height: 16px; fill: none; stroke: #A8978A; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.s07-ilista-list { width: 340px; box-sizing: border-box; padding: 14px 16px 8px; border-radius: 22px; background: #fff; box-shadow: 0 1px 2px rgba(43,23,12,.06), 0 8px 24px rgba(43,23,12,.10); }
+.s07-ilista-lh { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; }
+.s07-ilista-lico { width: 40px; height: 40px; border-radius: 14px; background: #FFF1DF; color: #C24B06; display: grid; place-items: center; flex: none; }
+.s07-ilista-lico svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.s07-ilista-li { display: flex; align-items: center; gap: 12px; padding: 9px 2px; border-top: 1px solid #F0E6DA; font: 500 15px/1.3 'Nunito', sans-serif; }
+.s07-ilista-li i { width: 20px; height: 20px; border-radius: 6px; border: 2px solid #A8978A; box-sizing: border-box; flex: none; }
+.s07-ilista-bn { width: 366px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 16px; background: #2B170C; color: #fff; font: 500 14px/1.35 'Nunito', sans-serif;
+  box-shadow: 0 2px 6px rgba(43,23,12,.10), 0 12px 32px rgba(43,23,12,.24); }
+.s07-ilista-bn b { display: block; font-weight: 700; }
+.s07-ilista-dot { width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: #F58A3D; flex: none; }
+.s07-ilista-txt { position: absolute; left: 140px; will-change: transform, opacity; }
+.s07-ilista-pulse { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; border: 5px solid #F58A3D; box-sizing: border-box; opacity: 0; will-change: transform, opacity; }
+.s07-ilista-disc { position: absolute; width: 240px; height: 240px; margin-left: -120px; margin-top: -120px; border-radius: 50%; background: #EE6A12; will-change: transform; }
+</style>
+<div id="root" data-composition-id="s07-ilista" data-width="1920" data-height="1080">
+  <div id="s07-ilista-ground" class="clip kit-ground" data-start="0" data-duration="7.6364" data-track-index="0"></div>
+  <div id="s07-ilista-stage" class="clip" data-start="0" data-duration="7.6364" data-track-index="1" style="position:absolute; inset:0; perspective:1866px; perspective-origin:50% 50%;">
+    <div id="s07-ilista-drift" class="s07-ilista-layer">
+      <div id="s07-ilista-cam" class="s07-ilista-layer">
+
+        <!-- the iLista rows that fly out of the phone (rebuilt from ilista-tasks.png at film size) -->
+        <div id="s07-ilista-c1" class="s07-ilista-world"><div class="s07-ilista-card"><div class="kit-zoom" style="--z:1.6">
+          <div class="s07-ilista-row s07-ilista-ui"><i class="s07-ilista-tick"></i><div style="flex:1; min-width:0"><p class="s07-ilista-t">Call the plumber</p><p class="s07-ilista-cap">Today · 10:00 AM · Personal</p></div><svg class="s07-ilista-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        </div></div></div>
+        <div id="s07-ilista-c2" class="s07-ilista-world"><div class="s07-ilista-card"><div class="kit-zoom" style="--z:1.6">
+          <div class="s07-ilista-row s07-ilista-ui"><i class="s07-ilista-bar"></i><i class="s07-ilista-tick"></i><div style="flex:1; min-width:0"><p class="s07-ilista-t">Electric bill</p><p class="s07-ilista-cap">Bill · Today · 5:00 PM · ₱1,850</p></div><span class="s07-ilista-pill">High</span></div>
+        </div></div></div>
+        <div id="s07-ilista-c3" class="s07-ilista-world"><div class="s07-ilista-card"><div class="kit-zoom" style="--z:1.6">
+          <div class="s07-ilista-list s07-ilista-ui">
+            <div class="s07-ilista-lh"><i class="s07-ilista-lico"><svg viewBox="0 0 24 24"><path d="M3 5h2l2.2 10.2a1.5 1.5 0 001.5 1.2h8.6a1.5 1.5 0 001.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg></i><div style="flex:1"><p class="s07-ilista-t">Shopping list</p><p class="s07-ilista-cap">3 items to buy</p></div></div>
+            <p class="s07-ilista-li"><i></i>Bigas, 5 kilos</p><p class="s07-ilista-li"><i></i>1 tray itlog</p><p class="s07-ilista-li"><i></i>Sabon panlaba</p>
+          </div>
+        </div></div></div>
+
+        <!-- phone + its reminder banner travel together -->
+        <div id="s07-ilista-grp" class="s07-ilista-world">
+          <div class="s07-ilista-phone">
+            <div class="kit-zoom" style="--z:1.15">
+              <div class="kit-iphone">
+                <div class="kit-iphone-bezel"></div>
+                <div class="kit-iphone-screen">
+                  <div class="kit-iphone-sb" style="--sb:linear-gradient(90deg,#F58A3D,#F37F2A 50%,#F89520); --sb-ink:#fff">
+                    <span>9:41</span>
+                    <span class="kit-sb-r">
+                      <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+                      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.2c2.4 0 4.6.9 6.2 2.5l1.3-1.3A10.6 10.6 0 0 0 8 .3 10.6 10.6 0 0 0 .5 3.4l1.3 1.3A8.8 8.8 0 0 1 8 2.2Zm0 3.6c1.4 0 2.7.5 3.7 1.5L13 6a7 7 0 0 0-10 0l1.3 1.3c1-1 2.3-1.5 3.7-1.5Zm0 3.5c-.6 0-1.1.2-1.5.6L8 11.4l1.5-1.5c-.4-.4-.9-.6-1.5-.6Z"/></svg>
+                      <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="currentColor"/><rect x="24.5" y="4.5" width="2" height="4" rx="1" fill="currentColor" opacity=".4"/></svg>
+                    </span>
+                  </div>
+                  <div class="kit-iphone-island"></div>
+                  <div class="kit-iphone-view">
+                    <img src="assets/captures/ilista.png" alt="">
+                    <img id="s07-ilista-tasks" src="assets/captures/ilista-tasks.png" alt="" style="position:absolute; left:0; top:0; opacity:0">
+                  </div>
+                  <div class="kit-iphone-safe" style="--safe:#FBF6EF"></div>
+                  <div class="kit-iphone-hi" style="--hi:#2B170C"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="s07-ilista-ban" class="s07-ilista-ban"><div class="kit-zoom" style="--z:1.15">
+            <div class="s07-ilista-bn"><i class="s07-ilista-dot"></i><span style="flex:1; min-width:0"><b>Reminder: Electric bill</b><span style="color:rgba(255,255,255,.75)">Due 5:00 PM today · ₱1,850</span></span><span style="align-self:center; font-size:12px; font-weight:700; color:#FFB27A">Open</span></div>
+          </div></div>
+          <div id="s07-ilista-pulse" class="s07-ilista-pulse"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- film copy (2D, left third) -->
+  <div id="s07-ilista-copy" class="clip" data-start="0" data-duration="7.6364" data-track-index="2" style="position:absolute; inset:0;">
+    <div id="s07-ilista-eyebrow" class="s07-ilista-txt kit-eyebrow" style="top:118px; text-transform:none">iLISTA</div>
+    <div id="s07-ilista-h1" class="s07-ilista-txt kit-h1" style="top:160px">Ayos ang araw mo.</div>
+    <div id="s07-ilista-chip" class="s07-ilista-txt kit-chip brand" style="top:280px"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 004 0"/></svg><span>Paalala sa tamang oras</span></div>
+  </div>
+
+  <!-- seam in: the solid orange from s06 collapses into the iLista header -->
+  <div id="s07-ilista-plate-in" class="clip" data-start="0" data-duration="7.6364" data-track-index="5" style="position:absolute; left:1390px; top:250px; width:4000px; height:4000px; margin:-2000px 0 0 -2000px; border-radius:50%; background:#EE6A12;"></div>
+  <!-- seam out: an orange disc grows from the header to the solid frame s08 starts on -->
+  <div id="s07-ilista-outwrap" class="clip" data-start="0" data-duration="7.6364" data-track-index="6" style="position:absolute; inset:0; pointer-events:none;">
+    <div id="s07-ilista-disc" class="s07-ilista-disc" style="left:1460px; top:330px"></div>
+  </div>
+  <div id="s07-ilista-plate-out" class="clip" data-start="0" data-duration="7.6364" data-track-index="7" style="position:absolute; inset:0; background:#EE6A12; opacity:0;"></div>
+  <div id="s07-ilista-grain" class="clip kit-grain" data-start="0" data-duration="7.6364" data-track-index="9"></div>
+</div>
+<script>
+(function () {
+  var P = 's07-ilista-';
+  var $ = function (id) { return '#' + P + id; };
+  var D = 7.6364;
+  var tl = gsap.timeline({ paused: true });
+
+  // ---- static poses
+  var G = { x: 430, y: 10, z: 0, ry: -12 };
+  gsap.set($('cam'), { transformOrigin: '50% 50% 0', force3D: true });
+  gsap.set($('grp'), { x: G.x, y: G.y, z: G.z, rotationY: G.ry, force3D: true });
+  gsap.set($('ban'), { y: -160, z: 30, opacity: 0, force3D: true });
+  gsap.set($('pulse'), { x: 0, y: -400, z: 40, force3D: true });
+  gsap.set($('disc'), { scale: 0 });
+  // rows: start inside the phone screen (tasks list rows), land in the air to the left
+  var C = [
+    { id: 'c1', sy: 60,  tx: -360, ty: -75, tz: 60,  ry: 10, at: 2.42 },
+    { id: 'c2', sy: 215, tx: -290, ty: 95,  tz: 120, ry: 8,  at: 3.12 },
+    { id: 'c3', sy: 330, tx: -150, ty: 215, tz: 170, ry: 6,  at: 3.6 }
+  ];
+  C.forEach(function (c) { gsap.set($(c.id), { x: G.x, y: c.sy, z: 10, rotationY: G.ry, scale: 0.55, opacity: 0, force3D: true }); });
+  gsap.set([$('eyebrow'), $('h1'), $('chip')], { opacity: 0 });
+
+  // ---- constant drift + camera legs
+  tl.fromTo($('drift'), { scale: 1, rotationY: -1 }, { scale: 1.025, rotationY: 1, duration: D, ease: 'sine.inOut', force3D: true }, 0);
+  tl.fromTo($('cam'), { z: -220, rotationY: 6 }, { z: 0, rotationY: 0, duration: 2.4, ease: 'power2.inOut', force3D: true }, 0.1);
+  tl.fromTo($('cam'), { x: 0 }, { x: 60, duration: 3.6, ease: 'sine.inOut', force3D: true }, 2.4);
+
+  // ---- seam in: orange holds, then collapses into the phone's orange header
+  tl.fromTo($('plate-in'), { scale: 1, opacity: 1 }, { scale: 0.03, opacity: 0, duration: 0.6, ease: 'power2.inOut', force3D: true }, 0.1);
+
+  // ---- "And iLista keeps your day in order:" (0.45-1.99)
+  tl.fromTo($('eyebrow'), { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: 'expo.out' }, 0.45);
+  tl.fromTo($('h1'), { x: -80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: 'expo.out' }, 1.0);
+
+  // ---- "tasks," 2.42 / "bills," 3.12 / "shopping lists," 3.6: the screen turns to Tasks, rows fly out
+  tl.fromTo($('tasks'), { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.inOut' }, 2.1);
+  C.forEach(function (c) {
+    tl.fromTo($(c.id), { opacity: 0 }, { opacity: 1, duration: 0.15, ease: 'power2.out' }, c.at - 0.08);
+    tl.fromTo($(c.id), { x: G.x, y: c.sy, z: 10, rotationY: G.ry, scale: 0.55 },
+      { x: c.tx, y: c.ty, z: c.tz, rotationY: c.ry, scale: 1, duration: 0.75, ease: 'back.out(1.5)', force3D: true }, c.at - 0.08);
+  });
+
+  // ---- "and reminders that come right on time." (4.39-6.41): the reminder drops onto the phone
+  tl.fromTo($('ban'), { y: -160, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'back.out(1.6)', force3D: true, immediateRender: false }, 4.55);
+  tl.fromTo($('pulse'), { scale: 0.4, opacity: 0.9 }, { scale: 3.2, opacity: 0, duration: 0.9, ease: 'power2.out', force3D: true }, 4.75);
+  tl.fromTo($('c2'), { scale: 1 }, { scale: 1.06, duration: 0.2, ease: 'power2.out', force3D: true, immediateRender: false }, 4.75);
+  tl.fromTo($('c2'), { scale: 1.06 }, { scale: 1, duration: 0.45, ease: 'back.out(1.6)', force3D: true, immediateRender: false }, 4.95);
+  tl.fromTo($('chip'), { y: 24, scale: 0.9, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(1.6)' }, 5.35);
+
+  // ---- exit: text + rows clear, orange grows from the header to the solid frame s08 starts on
+  tl.fromTo([$('eyebrow'), $('h1'), $('chip')], { x: 0, opacity: 1 }, { x: -50, opacity: 0, duration: 0.4, ease: 'power2.in', stagger: 0.05, immediateRender: false }, 6.45);
+  C.forEach(function (c, i) {
+    tl.fromTo($(c.id), { z: c.tz, opacity: 1 }, { z: c.tz - 260, opacity: 0, duration: 0.5, ease: 'power2.in', force3D: true, immediateRender: false }, 6.5 + i * 0.05);
+  });
+  tl.set($('disc'), { scale: 0 }, 6.6);
+  tl.fromTo($('disc'), { scale: 0.05 }, { scale: 20, duration: 0.9, ease: 'expo.in', force3D: true, immediateRender: false }, 6.6);
+  tl.set($('plate-out'), { opacity: 1 }, 7.52);
+  tl.set($('stage'), { opacity: 0 }, 7.52);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines['s07-ilista'] = tl;
+})();
+</script>
+</template>

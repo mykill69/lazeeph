@@ -28,15 +28,15 @@ export default function LedgerView({ path, scope, who }: { path: string; scope: 
 
   if (error && !d) return <Banner tone="error">{error.message}</Banner>
   if (!d) return <ListSkeleton rows={5} />
-  const feeRule = who === 'store' ? `${d.rates.store_commission_pct}% of the food you sell` : `${jobFees(d.rates)}, paid by your group`
-  // A group that takes a share pays LazeePH out of it, so the rider keeps the fee minus the group's share.
-  const gs = who === 'rider' && d.group_share && d.group_share.share_value > 0 ? d.group_share : null
+  const feeRule = who === 'store' ? `${d.rates.store_commission_pct}% of the food you sell` : jobFees(d.rates)
 
   return (
     <div className="space-y-4">
       {d.on_hold
-        ? <Banner tone="error"><b>Paused for an unpaid LazeePH bill.</b> {who === 'store' ? 'Customers can’t order until it is paid.' : 'You can’t take new jobs until your group pays.'} {d.rates.pay_note}</Banner>
+        ? <Banner tone="error"><b>Paused for an unpaid LazeePH bill.</b> {who === 'store' ? 'Customers can’t order until it is paid.' : 'You can’t take new jobs until it is paid.'} {d.rates.pay_note}</Banner>
         : d.owing > 0 && <Banner tone="warn"><b>{php(d.owing)} to pay LazeePH.</b> {d.rates.pay_note}</Banner>}
+
+      {!!d.promo_owed && <Banner tone="info"><b>LazeePH owes you {php(d.promo_owed)}</b> for promo orders where the customer paid you less. It pays your next LazeePH job fees, so you don’t pay those until it is used up.</Banner>}
 
       {d.next_rates && (
         <Banner tone="info">
@@ -50,39 +50,15 @@ export default function LedgerView({ path, scope, who }: { path: string; scope: 
         <p className="text-sm font-semibold text-ink-3">This week so far</p>
         <div className="mt-2 grid grid-cols-3 gap-2 text-center">
           <div><p className="text-xs text-ink-3">{earnedWord}</p><p className="text-lg font-bold tnum">{php(d.this_week.earned)}</p></div>
-          {gs
-            ? <div><p className="text-xs text-ink-3">{gs.group} share</p><p className="text-lg font-bold tnum">{php(gs.this_week)}</p></div>
-            : <div><p className="text-xs text-ink-3">LazeePH fee</p><p className="text-lg font-bold tnum">{php(d.this_week.fees)}</p></div>}
-          <div><p className="text-xs text-ink-3">You keep</p><p className="text-lg font-bold tnum text-brand">{php(gs ? d.this_week.earned - gs.this_week : d.this_week.kept)}</p></div>
+          <div><p className="text-xs text-ink-3">LazeePH fee</p><p className="text-lg font-bold tnum">{php(d.this_week.fees)}</p></div>
+          <div><p className="text-xs text-ink-3">You keep</p><p className="text-lg font-bold tnum text-brand">{php(d.this_week.kept)}</p></div>
         </div>
-        <p className="mt-3 text-xs text-ink-3">{d.this_week.jobs} {who === 'store' ? 'delivered orders' : 'jobs'}. {gs
-          ? <>{gs.group} takes {gs.share_type === 'percent' ? `${gs.share_value}% of each delivery fee` : `₱${gs.share_value} per job`} and pays LazeePH’s fee from it. Customers pay you in cash; hand the group’s share to your group owner.</>
-          : <>LazeePH’s fee is {feeRule}. Customers pay you in cash; {who === 'store' ? 'you pay LazeePH once a week.' : 'your group pays LazeePH once a week.'}</>}</p>
+        <p className="mt-3 text-xs text-ink-3">{d.this_week.jobs} {who === 'store' ? 'delivered orders' : 'jobs'}. LazeePH’s fee is {feeRule}. Customers pay you in cash; you pay LazeePH once a week.</p>
       </section>
-
-      {gs && (
-        <section className="rounded-2xl bg-white p-4 shadow-card">
-          <div className="flex items-baseline justify-between">
-            <p className="text-sm font-semibold text-ink-3">To hand over to {gs.group}</p>
-            <p className={`text-xl font-bold tnum ${gs.owed > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>{php(gs.owed)}</p>
-          </div>
-          <p className="mt-1 text-xs text-ink-3">{gs.owed > 0 ? 'Give this cash to your group owner. They record it and give you a receipt number.' : 'All handed over. Thank you!'}</p>
-          {!!gs.remittances.length && (
-            <ul className="mt-3 divide-y divide-line border-t border-line text-sm">
-              {gs.remittances.map((x) => (
-                <li key={x.id} className={`flex justify-between py-2 ${x.voided ? 'text-ink-4 line-through' : ''}`}>
-                  <span>{dateTime(x.at)}{x.receipt_no ? <span className="text-ink-3"> · #{x.receipt_no}</span> : null}</span>
-                  <span className="font-semibold tnum">{php(x.amount)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
 
       <section className="rounded-2xl bg-white shadow-card">
         <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-          <h2 className="mr-auto font-semibold">{who === 'store' ? 'Orders' : 'Jobs'}</h2>
+          <h2 className="t-headline mr-auto">{who === 'store' ? 'Orders' : 'Jobs'}</h2>
           <select aria-label="Date range" className="rounded-lg border border-line bg-white px-2 py-1.5 text-sm" value={range} onChange={(e) => { setRange(e.target.value); setPage(1) }}>
             {RANGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
@@ -99,7 +75,7 @@ export default function LedgerView({ path, scope, who }: { path: string; scope: 
                 </div>
                 <div className="shrink-0 text-right tnum">
                   <p className="font-semibold">{php(e.earned)}</p>
-                  <p className="text-xs text-ink-3">fee {php(e.fee)} · keep {php(e.earned - e.fee)}</p>
+                  <p className="text-xs text-ink-3">fee {php(e.fee)}{e.promo_credit ? ` (+ ${php(e.promo_credit)} paid by LazeePH promo credit)` : ''} · keep {php(e.earned - e.fee)}</p>
                 </div>
               </li>
             ))}
@@ -116,7 +92,7 @@ export default function LedgerView({ path, scope, who }: { path: string; scope: 
 
       {d.statements.length > 0 && (
         <section className="rounded-2xl bg-white shadow-card">
-          <h2 className="border-b border-line px-4 py-3 font-semibold">Weekly bills from LazeePH</h2>
+          <h2 className="t-headline border-b border-line px-4 py-3">Weekly bills from LazeePH</h2>
           <ul className="divide-y divide-line">
             {d.statements.map((s) => (
               <li key={s.id} className="flex items-center justify-between gap-3 px-4 py-3">

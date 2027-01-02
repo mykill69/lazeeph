@@ -6,6 +6,7 @@ import { api } from '../../lib/api'
 import { useConfig } from '../../lib/config'
 import { usePoll } from '../../lib/hooks'
 import { BOOKING_LABEL, initials, time } from '../../lib/format'
+import { useBackClose } from '../../lib/back'
 
 export type TrustedContact = { id: number; user_id: number | null; name: string | null; phone: string | null; status: 'pending' | 'accepted' }
 export type ContactsOverview = {
@@ -33,13 +34,13 @@ export function TrustedContactsPanel() {
   if (!data) return <div className="grid place-items-center py-8"><Spinner /></div>
   const full = data.contacts.length >= data.max
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <p className="text-sm text-ink-3">Trusted contacts can follow a ride live, only when you choose to share it, and only until it ends. They must have a LazeePH account and accept your request. If you press SOS, they are alerted too.</p>
       {note && <Banner tone={note.tone}>{note.text}</Banner>}
 
       {data.requests.length > 0 && (
         <section>
-          <h3 className="mb-2 text-sm font-semibold">Requests for you</h3>
+          <h3 className="mb-2 t-body font-semibold">Requests for you</h3>
           <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line">
             {data.requests.map((r) => (
               <li key={r.id} className="flex items-center gap-3 px-3 py-3">
@@ -54,7 +55,7 @@ export function TrustedContactsPanel() {
       )}
 
       <section>
-        <h3 className="mb-2 text-sm font-semibold">Your trusted contacts <span className="font-normal text-ink-3">({data.contacts.length} of {data.max})</span></h3>
+        <h3 className="mb-2 t-body font-semibold">Your trusted contacts <span className="font-normal text-ink-3">({data.contacts.length} of {data.max})</span></h3>
         {data.contacts.length > 0 && (
           <ul className="mb-3 divide-y divide-line overflow-hidden rounded-2xl border border-line">
             {data.contacts.map((c) => (
@@ -62,7 +63,7 @@ export function TrustedContactsPanel() {
                 <Avatar name={c.name} size={36} />
                 <span className="min-w-0 flex-1"><span className="block truncate font-medium">{c.name ?? c.phone ?? 'LazeePH passenger'}</span>
                   <span className="text-xs text-ink-3">{c.status === 'accepted' ? 'Can follow rides you share' : 'Waiting for them to accept'}</span></span>
-                <button className="grid h-9 w-9 place-items-center rounded-full text-ink-3 hover:bg-paper hover:text-sos" disabled={busy} aria-label={`Remove ${c.name ?? 'contact'}`}
+                <button className="tap-44 relative grid h-9 w-9 place-items-center rounded-full text-ink-3 hover:bg-paper hover:text-sos" disabled={busy} aria-label={`Remove ${c.name ?? 'contact'}`}
                   onClick={() => confirm(`Remove ${c.name ?? 'this contact'}? They will stop seeing any ride you shared.`) && call(`/passenger/trusted-contacts/${c.id}`, 'DELETE')}><IconX size={16} /></button>
               </li>
             ))}
@@ -84,7 +85,7 @@ export function TrustedContactsPanel() {
 
       {data.following.length > 0 && (
         <section>
-          <h3 className="mb-1 text-sm font-semibold">You can follow</h3>
+          <h3 className="mb-1 t-body font-semibold">You can follow</h3>
           <p className="text-sm text-ink-3">{data.following.map((f) => f.name ?? 'LazeePH passenger').join(', ')}. You'll be notified when they share a ride.</p>
         </section>
       )}
@@ -146,7 +147,7 @@ export function SharedTripsCard({ onOpen }: { onOpen: (bookingId: number) => voi
   if (!data?.trips.length) return null
   return (
     <section className="mt-2 bg-white px-4 py-4" aria-label="Rides shared with you">
-      <h2 className="mb-2 text-[17px] font-bold">Shared with you</h2>
+      <h2 className="t-headline mb-2">Shared with you</h2>
       <div className="divide-y divide-line">
         {data.trips.map((t) => (
           <button key={t.booking_id} onClick={() => onOpen(t.booking_id)} className="flex w-full items-center gap-3 py-3 text-left first:pt-1 last:pb-0">
@@ -162,6 +163,7 @@ export function SharedTripsCard({ onOpen }: { onOpen: (bookingId: number) => voi
 
 /** Full screen: follow a ride someone shared with you. */
 export function FollowTrip({ bookingId, onClose }: { bookingId: number; onClose: () => void }) {
+  useBackClose(true, onClose)
   const { city } = useConfig()
   const { data, error } = usePoll<{ trip: Followed }>(`/passenger/shared-trips/${bookingId}`, 5000, 'passenger')
   const t = data?.trip
@@ -176,14 +178,14 @@ export function FollowTrip({ bookingId, onClose }: { bookingId: number; onClose:
     <div className="screen-in fixed inset-0 z-50 flex flex-col bg-paper" role="dialog" aria-modal="true" aria-label="Follow ride">
       <div className="flex items-center gap-2 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <button className="grid h-11 w-11 place-items-center rounded-full hover:bg-line" onClick={onClose} aria-label="Back"><IconBack size={22} /></button>
-        <h1 className="truncate text-lg font-semibold">{t ? `${t.passenger.name ?? 'Your contact'}'s ride` : 'Shared ride'}</h1>
+        <h1 className="t-headline truncate">{t ? `${t.passenger.name ?? 'Your contact'}'s ride` : 'Shared ride'}</h1>
       </div>
       {error && !t ? <div className="p-4"><Banner tone="error">This ride is no longer shared with you.</Banner></div> : !t ? <div className="grid flex-1 place-items-center"><Spinner /></div> : <>
         <div className="relative min-h-0 flex-1">
           <MapView styleUrl={city.map.style_url} center={city.map.center} zoom={city.map.zoom} markers={markers} fit={fit} className="h-full w-full" />
         </div>
-        <div className="space-y-3 rounded-t-3xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(0,0,0,0.08)]">
-          {t.sos_open && <Banner tone="error">SOS is active on this ride. City responders were alerted. Call them if you can help.</Banner>}
+        <div className="liquid space-y-4 rounded-t-3xl p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          {t.sos_open && <Banner tone="error">SOS is active on this ride. The LazeePH safety monitor on duty was alerted. Call them if you can help.</Banner>}
           {!t.live && <Banner tone={t.status === 'completed' ? 'ok' : 'info'}>{t.status === 'completed' ? `Arrived${t.completed_at ? ` at ${time(t.completed_at)}` : ''}. Sharing has ended.` : `This ride was ${t.status}. Sharing has ended.`}</Banner>}
           {t.live && <p className="eyebrow text-brand-700">{BOOKING_LABEL[t.status] ?? t.status}</p>}
           <p className="text-sm text-ink-2">To <span className="font-semibold">{t.destination.address ?? 'the drop-off point'}</span></p>

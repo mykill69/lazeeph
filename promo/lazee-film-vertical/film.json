@@ -1,5 +1,5 @@
 {
-  "_doc": "Scene timing for the LazeePH promo. scenes=[id,bars]; 110 BPM, beat 0.5455s, bar 2.1818s; total 26.5 bars = 57.82s.",
+  "_doc": "Scene timing for the LazeePH promo (vertical, narrated v2 2027-01-02). scenes=[id,bars]; 110 BPM, beat 0.5455s, bar 2.1818s; total 29 bars = 63.273s. Voice lines start 0.45s into each scene (voice-schedule.json).",
   "name": "lazee-promo-vertical",
   "hyperframes": "0.8.117",
   "gsap": "3.14.2",
@@ -10,251 +10,60 @@
   "beats_per_bar": 4,
   "ground": "#FFF4E2",
   "scenes": [
-    [
-      "s01-hook",
-      2.5
-    ],
-    [
-      "s02-home",
-      3.5
-    ],
-    [
-      "s03-sakay",
-      5
-    ],
-    [
-      "s04-sos",
-      4
-    ],
-    [
-      "s05-pabakal",
-      4.5
-    ],
-    [
-      "s06-padala",
-      4
-    ],
-    [
-      "s07-close",
-      3
-    ]
+    ["s01-hook", 2.5],
+    ["s02-home", 3],
+    ["s03-sakay", 5],
+    ["s04-sos", 4],
+    ["s05-pabakal", 3.5],
+    ["s06-padala", 3],
+    ["s07-ilista", 3.5],
+    ["s08-close", 4.5]
   ],
-  "bgm": {
-    "src": "assets/audio/bgm-edit.wav",
-    "volume": 0.62
-  },
+  "bgm": { "src": "assets/audio/bgm-promo.wav", "volume": 1 },
+  "audio": [
+    { "id": "voice", "src": "assets/audio/voice-promo.wav", "volume": 1, "track": 9 }
+  ],
   "sfx": {
-    "click": [
-      "click.wav",
-      0.4
-    ],
-    "pop": [
-      "pop.wav",
-      0.3
-    ],
-    "whoosh": [
-      "whoosh.wav",
-      0.3
-    ],
-    "impact": [
-      "impact.wav",
-      0.35
-    ],
-    "ping": [
-      "ping.wav",
-      0.22
-    ]
+    "click": ["click.wav", 0.4],
+    "pop": ["pop.wav", 0.3],
+    "whoosh": ["whoosh.wav", 0.3],
+    "impact": ["impact.wav", 0.35],
+    "ping": ["ping.wav", 0.22]
   },
   "cues": [
-    [
-      "s01-hook",
-      0.55,
-      "pop",
-      0.22
-    ],
-    [
-      "s01-hook",
-      "2*b",
-      "pop",
-      0.22
-    ],
-    [
-      "s01-hook",
-      "6*b",
-      "whoosh"
-    ],
-    [
-      "s02-home",
-      "4*b",
-      "pop"
-    ],
-    [
-      "s02-home",
-      "5*b",
-      "pop"
-    ],
-    [
-      "s02-home",
-      "6*b",
-      "pop"
-    ],
-    [
-      "s02-home",
-      "7*b",
-      "ping"
-    ],
-    [
-      "s02-home",
-      6.0,
-      "whoosh",
-      0.35
-    ],
-    [
-      "s03-sakay",
-      "6*b",
-      "whoosh",
-      0.25
-    ],
-    [
-      "s03-sakay",
-      "10*b",
-      "pop"
-    ],
-    [
-      "s03-sakay",
-      "12*b",
-      "ping"
-    ],
-    [
-      "s03-sakay",
-      9.5,
-      "whoosh",
-      0.35
-    ],
-    [
-      "s04-sos",
-      "5*b",
-      "click"
-    ],
-    [
-      "s04-sos",
-      "8*b",
-      "impact",
-      0.3
-    ],
-    [
-      "s04-sos",
-      "9*b",
-      "pop"
-    ],
-    [
-      "s04-sos",
-      "10*b",
-      "pop",
-      0.2
-    ],
-    [
-      "s04-sos",
-      "11*b",
-      "pop",
-      0.2
-    ],
-    [
-      "s04-sos",
-      "12*b",
-      "pop",
-      0.2
-    ],
-    [
-      "s04-sos",
-      7.4,
-      "whoosh",
-      0.35
-    ],
-    [
-      "s05-pabakal",
-      "4*b",
-      "pop"
-    ],
-    [
-      "s05-pabakal",
-      "5*b",
-      "pop"
-    ],
-    [
-      "s05-pabakal",
-      "6*b",
-      "pop"
-    ],
-    [
-      "s05-pabakal",
-      "12*b",
-      "ping",
-      0.18
-    ],
-    [
-      "s05-pabakal",
-      9.25,
-      "whoosh",
-      0.4
-    ],
-    [
-      "s06-padala",
-      "3*b",
-      "pop",
-      0.22
-    ],
-    [
-      "s06-padala",
-      "4*b",
-      "pop",
-      0.22
-    ],
-    [
-      "s06-padala",
-      "5*b",
-      "pop",
-      0.22
-    ],
-    [
-      "s06-padala",
-      "7*b",
-      "click"
-    ],
-    [
-      "s06-padala",
-      "8*b",
-      "impact",
-      0.25
-    ],
-    [
-      "s06-padala",
-      "12*b",
-      "ping"
-    ],
-    [
-      "s06-padala",
-      7.5,
-      "whoosh",
-      0.35
-    ],
-    [
-      "s07-close",
-      "2*b",
-      "impact",
-      0.35
-    ],
-    [
-      "s07-close",
-      "3*b",
-      "pop",
-      0.22
-    ],
-    [
-      "s07-close",
-      "6*b",
-      "ping",
-      0.2
-    ]
+    ["s01-hook", 0.55, "pop", 0.18],
+    ["s01-hook", 3.27, "whoosh", 0.22],
+    ["s02-home", 2.2, "pop", 0.2],
+    ["s02-home", 3.35, "pop", 0.2],
+    ["s02-home", 4.15, "pop", 0.2],
+    ["s02-home", 4.85, "ping", 0.18],
+    ["s02-home", 5.5, "whoosh", 0.25],
+    ["s03-sakay", 2.5, "whoosh", 0.18],
+    ["s03-sakay", 3.1, "pop", 0.18],
+    ["s03-sakay", 5.75, "pop", 0.2],
+    ["s03-sakay", 6.3, "ping", 0.18],
+    ["s03-sakay", 9.5, "whoosh", 0.25],
+    ["s04-sos", 1.85, "click", 0.3],
+    ["s04-sos", 3.8, "pop", 0.2],
+    ["s04-sos", 5.4, "ping", 0.18],
+    ["s04-sos", 7.4, "whoosh", 0.25],
+    ["s05-pabakal", 2.6, "pop", 0.2],
+    ["s05-pabakal", 3.1, "pop", 0.2],
+    ["s05-pabakal", 3.6, "pop", 0.2],
+    ["s05-pabakal", 4.8, "ping", 0.16],
+    ["s05-pabakal", 7.1, "whoosh", 0.3],
+    ["s06-padala", 1.7, "pop", 0.18],
+    ["s06-padala", 2.5, "click", 0.3],
+    ["s06-padala", 3.05, "impact", 0.2],
+    ["s06-padala", 3.55, "pop", 0.2],
+    ["s06-padala", 5.5, "whoosh", 0.25],
+    ["s07-ilista", 2.45, "pop", 0.18],
+    ["s07-ilista", 3.15, "pop", 0.18],
+    ["s07-ilista", 3.7, "pop", 0.18],
+    ["s07-ilista", 4.6, "ping", 0.2],
+    ["s07-ilista", 6.6, "whoosh", 0.25],
+    ["s08-close", 0.9, "impact", 0.28],
+    ["s08-close", 1.25, "pop", 0.18],
+    ["s08-close", 3.75, "pop", 0.18]
   ]
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { IconCheck, IconMore } from './icons'
 
 /** Things to read while the application is checked (rotates every few seconds). */
 const TIPS = [
@@ -45,7 +46,7 @@ export default function WaitingRide() {
           <li key={s.label} className="flex items-center gap-3">
             <span className={`relative grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${
               s.state === 'done' ? 'bg-emerald-500 text-white' : s.state === 'now' ? 'bg-amber-400 text-night' : 'bg-white/10 text-night-mute'}`}>
-              {s.state === 'done' ? '✓' : s.state === 'now' ? '…' : ''}
+              {s.state === 'done' ? <IconCheck size={16} strokeWidth={2} /> : s.state === 'now' ? <IconMore size={16} className="relative" /> : null}
               {s.state === 'now' && <span className="wait-pulse absolute inset-0 rounded-full bg-amber-400" />}
             </span>
             <span className={s.state === 'next' ? 'text-night-mute' : 'font-semibold'}>{s.label}</span>

@@ -103,6 +103,7 @@ export async function nativePushUnlink(scope: Scope) {
 /** Native look: status bar colour, hide the splash once the first screen is drawn. */
 export async function startNativeShell() {
   if (!isNative) return
+  document.documentElement.classList.add('native-shell')   // the page never scrolls; screens scroll inside (index.css)
   const [{ StatusBar, Style }, { SplashScreen }] = await Promise.all([import('@capacitor/status-bar'), import('@capacitor/splash-screen')])
   // Bar colours follow the light/dark choice (lib/theme). iPhone: icons only.
   if (nativePlatform === 'android') import('./theme').then((t) => t.applyTheme()).catch(() => {})

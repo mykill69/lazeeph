@@ -23,9 +23,9 @@ Common codes: `active_booking`, `passenger_has_active_booking`, `driver_taken`, 
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/health` | status of all three DB connections |
+| GET | `/health` | status of every database connection (details only with the health key) |
 | GET | `/cities` | active cities |
-| GET | `/config?city=kabankalan` | public city config: brand, center, service area, fare display, emergency contact, map styles |
+| GET | `/config?city=kabankalan` | public city config: brand, center, service area, fare display, emergency contact, map styles. `platform.support` lists the Support LazeePH donation accounts (empty: "Coming soon") |
 | GET | `/verify/{token}` | live driver verification (status, photo path, plate, expiry flags). Suspended or expired drivers show as **not valid** |
 | GET | `/media/driver/{code}` | driver photo, shown only while accredited |
 | GET | `/geo/search?q=` · `/geo/reverse?lat=&lng=` · `/geo/route?from=lat,lng&to=lat,lng` | cached proxies to Nominatim and OSRM. The route falls back to a straight-line estimate flagged `approximate: true` |
@@ -102,3 +102,21 @@ Common codes: `active_booking`, `passenger_has_active_booking`, `driver_taken`, 
 | GET | `/admin/audit` | audit.view |
 
 Staff below `super_admin` only ever see their own city. A request for another city's record returns **404** and records a `security_events` row.
+
+## Added 2027-01-02
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/me/avatar` | signed in (own picture only) | the profile picture, decrypted; `?v=` is the `avatar` value from the user payload |
+| POST | `/me/avatar` | signed in | multipart `photo` (jpeg/png/webp, at most 8 MB, 64 to 6000 px). Re-encoded to a 512 px JPEG without EXIF/GPS, stored encrypted |
+| DELETE | `/me/avatar` | signed in | removes the picture |
+| POST | `/passenger/food/padala/quote` | passenger | returns `delivery_fee`, `size_fee`, `sizes`, `max_kg` per size, `max_value`, `distance_m` |
+| POST | `/passenger/food/padala` | passenger | now requires `weight_kg` (above 0, at most the size's `max_kg`, never over 10). Gas tanks and fuel are refused (`parcel_not_allowed`), too heavy is `parcel_too_heavy` |
+| POST | `/passenger/food/pabakal/quote` | passenger | the fare (base for the first km, then per km) plus each extra store's fee. No separate buying fee any more |
+| GET | `/admin/delivery-pricing` | dashboard.view | Pabakal and Padala prices, LazeePH's cut, and worked examples (town, nearby barangay, CPSU Main) |
+| PUT | `/admin/delivery-pricing` | billing.rates (super admin) | `{ city_id, pabakal: { base, base_km, per_km, extra_store_fee, cut_pct, cut_multi_pct, cut_min, cut_cap }, padala: { base, base_km, per_km, cut_pct, size_fee{}, max_kg{} (at most 10), cut_cap{} } }`. New orders use it at once; a job keeps the cut it was taken with |
+
+Rider job cards and rider order views carry `lazeeph_fee` (what LazeePH will bill the rider for that job) and, for Padala, `parcel.kg`.
+
+Times: send date-times as ISO-8601. A time with a zone (for example `toISOString()`'s `...Z`) is converted to Manila time before it is used.
+

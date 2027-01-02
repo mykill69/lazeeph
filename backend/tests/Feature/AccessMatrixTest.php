@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\AppNotification;
-use App\Models\RiderGroup;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -30,9 +29,8 @@ class AccessMatrixTest extends TestCase
 
     public function test_each_role_reaches_only_the_pages_its_permissions_allow()
     {
-        foreach (['ctramo_admin', 'responder', 'city_admin', 'commerce_admin', 'group_admin'] as $role) {
+        foreach (['ctramo_admin', 'responder', 'city_admin', 'commerce_admin'] as $role) {
             $user = $this->staff($role);
-            if ($role === 'group_admin') $user->update(['rider_group_id' => RiderGroup::create(['city_id' => $user->city_id, 'name' => 'Pasugo'])->id]);
             $perms = $user->fresh()->permissions();
             foreach (self::PAGES as $url => $perm) {
                 $status = $this->actingAs($user)->getJson($url)->status();
@@ -66,5 +64,40 @@ class AccessMatrixTest extends TestCase
         $this->assertNotNull(AppNotification::find($fresh->id));
         $this->assertSame(0, $audit->table('activity_logs')->where('action', 'old.thing')->count());
         $this->assertSame(1, $audit->table('sos_logs')->where('action', 'note')->count());
+    }
+
+    public function test_audit_keeps_what_matters_and_stays_small()
+    {
+        $p = $this->passenger();
+        $audit = DB::connection('audit');
+        \App\Support\Audit::log('auth.logout', null, [], $p);   // noise: not written
+        \App\Support\Audit::log('promo.platform_saved', null, ['title' => str_repeat('x', 500), 'blob' => str_repeat('y', 5000)], $p);
+        $this->assertSame(0, $audit->table('activity_logs')->where('action', 'auth.logout')->count());
+        $meta = $audit->table('activity_logs')->where('action', 'promo.platform_saved')->value('meta');
+        $this->assertLessThanOrEqual(2048, strlen($meta));
+
+        // Everyday events go after 90 days; important ones stay the year.
+        $audit->table('activity_logs')->insert([['action' => 'food.delivered', 'created_at' => now()->subDays(120)],
+            ['action' => 'rider.approved', 'created_at' => now()->subDays(120)]]);
+        $this->artisan('trike:prune')->assertSuccessful();
+        $this->assertSame(0, $audit->table('activity_logs')->where('action', 'food.delivered')->count());
+        $this->assertSame(1, $audit->table('activity_logs')->where('action', 'rider.approved')->count());
+    }
+
+    public function test_audit_search_reads_like_the_screen()
+    {
+        $audit = DB::connection('audit');
+        $audit->table('activity_logs')->insert([
+            ['action' => 'rider.device_linked', 'subject_type' => 'Rider', 'subject_id' => 5, 'actor_id' => 44, 'actor_role' => 'rider', 'meta' => null, 'created_at' => now()],
+            ['action' => 'account.email_changed', 'subject_type' => 'User', 'subject_id' => 49, 'actor_id' => 49, 'actor_role' => 'passenger', 'meta' => null, 'created_at' => now()],
+            ['action' => 'promo.platform_saved', 'subject_type' => 'Promo', 'subject_id' => 4, 'actor_id' => 1, 'actor_role' => 'super_admin', 'meta' => '{"title":"Free delivery"}', 'created_at' => now()],
+        ]);
+        $admin = $this->staff('super_admin');
+        $hit = fn ($q) => collect($this->actingAs($admin)->getJson('/api/v1/admin/audit?q='.urlencode($q))->assertOk()->json('data'))->pluck('action')->all();
+        $this->assertSame(['rider.device_linked'], $hit('Rider #5'));
+        $this->assertSame(['rider.device_linked'], $hit('rider 5'));
+        $this->assertSame(['account.email_changed'], $hit('User #49'));
+        $this->assertSame(['rider.device_linked'], $hit('#44'));
+        $this->assertSame(['promo.platform_saved'], $hit('Free delivery'));
     }
 }

@@ -31,7 +31,8 @@ class Realtime
         $channels = array_values(array_unique(array_filter($channels)));
         if (! $channels || ! self::enabled()) return;
         self::$queue[] = ['channels' => $channels, 'event' => ['type' => $type] + $extra];
-        if (app()->runningInConsole() && ! app()->runningUnitTests()) { self::flush(); return; }   // queue workers, scheduler
+        // Queue workers, scheduler: send once the database change is committed, so an app that reloads sees it.
+        if (app()->runningInConsole() && ! app()->runningUnitTests()) { \Illuminate\Support\Facades\DB::afterCommit(fn () => self::flush()); return; }
         if (! self::$hooked) { self::$hooked = true; app()->terminating(fn () => self::flush()); }
     }
 

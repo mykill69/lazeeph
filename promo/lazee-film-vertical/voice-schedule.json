@@ -1,0 +1,62 @@
+{
+ "total": 58.9090909090909,
+ "bar": 2.1818181818181817,
+ "scenes": [
+  {
+   "scene": "s01-hook",
+   "scene_start": 0,
+   "scene_dur": 5.4545,
+   "voice_local_start": 0.45,
+   "voice_local_end": 2.638
+  },
+  {
+   "scene": "s02-home",
+   "scene_start": 5.4545,
+   "scene_dur": 6.5455,
+   "voice_local_start": 0.45,
+   "voice_local_end": 5.403
+  },
+  {
+   "scene": "s03-sakay",
+   "scene_start": 12.0,
+   "scene_dur": 10.9091,
+   "voice_local_start": 0.45,
+   "voice_local_end": 7.891
+  },
+  {
+   "scene": "s04-sos",
+   "scene_start": 22.9091,
+   "scene_dur": 8.7273,
+   "voice_local_start": 0.45,
+   "voice_local_end": 6.927
+  },
+  {
+   "scene": "s05-pabakal",
+   "scene_start": 31.6364,
+   "scene_dur": 7.6364,
+   "voice_local_start": 0.45,
+   "voice_local_end": 6.574
+  },
+  {
+   "scene": "s06-padala",
+   "scene_start": 39.2727,
+   "scene_dur": 6.5455,
+   "voice_local_start": 0.45,
+   "voice_local_end": 5.013
+  },
+  {
+   "scene": "s07-ilista",
+   "scene_start": 45.8182,
+   "scene_dur": 7.6364,
+   "voice_local_start": 0.45,
+   "voice_local_end": 6.417
+  },
+  {
+   "scene": "s08-close",
+   "scene_start": 53.4545,
+   "scene_dur": 5.4545,
+   "voice_local_start": 0.45,
+   "voice_local_end": 3.821
+  }
+ ]
+}

@@ -72,3 +72,18 @@ promo/*/snapshots/
 promo/LazeePH-videos/*.mp4
 promo/*/voice-tests/
 promo/*/web/*.mp4
+
+# Private business plans (ROI, costs) - never pushed
+business/
+
+# Database dumps and backups (deploy/backup.sh writes these): personal data, never in git
+*.sql
+*.sql.gz
+backups/
+files-*.tar.gz
+# Other big media
+*.webm
+*.mkv
+*.m4a
+*.mp3
+videos/

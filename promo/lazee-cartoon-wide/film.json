@@ -1,5 +1,5 @@
 {
-  "_doc": "LazeePH cartoon. Narrated: bpm 60 / 1 beat per bar, so scene lengths are seconds. Voice starts 0.6s into each scene.",
+  "_doc": "LazeePH cartoon (landscape), narrated story cut: one storyteller voice (voice.wav, word times in voice-schedule.json), a day in Totoy's life. bpm 60 / 1 beat per bar, so scene lengths are seconds.",
   "name": "lazee-cartoon-wide",
   "hyperframes": "0.8.117",
   "gsap": "3.14.2",
@@ -12,31 +12,35 @@
   "scenes": [
     [
       "c01-rain",
-      10.0
+      12.24
     ],
     [
       "c02-sakay",
-      9.5
+      13.22
     ],
     [
       "c03-pabakal",
-      10.2
+      13.79
     ],
     [
       "c04-padala",
-      7.5
+      10.32
     ],
     [
-      "c05-night",
-      8.7
+      "c05-ilista",
+      11.88
     ],
     [
-      "c06-end",
-      11.0
+      "c06-night",
+      12.32
+    ],
+    [
+      "c07-end",
+      14.32
     ]
   ],
   "bgm": {
-    "src": "assets/audio/bgm-bed.wav",
+    "src": "assets/audio/bgm-cartoon.wav",
     "volume": 1
   },
   "audio": [
@@ -55,9 +59,47 @@
     "pop": [
       "pop.wav",
       0.2
+    ],
+    "impact": [
+      "impact.wav",
+      0.3
+    ],
+    "ping": [
+      "ping.wav",
+      0.25
+    ],
+    "click": [
+      "click.wav",
+      0.25
+    ],
+    "rain": [
+      "rain.wav",
+      0.18
+    ],
+    "splash": [
+      "splash.wav",
+      0.3
+    ],
+    "doorbell": [
+      "doorbell.wav",
+      0.3
+    ],
+    "buzz": [
+      "buzz.wav",
+      0.35
+    ],
+    "ding": [
+      "ding.wav",
+      0.25
     ]
   },
   "cues": [
+    [
+      "c01-rain",
+      0.05,
+      "rain",
+      0.18
+    ],
     [
       "c01-rain",
       0.1,
@@ -65,8 +107,122 @@
       0.25
     ],
     [
+      "c01-rain",
+      2.36,
+      "pop",
+      0.15
+    ],
+    [
+      "c01-rain",
+      5.5,
+      "whoosh",
+      0.15
+    ],
+    [
+      "c01-rain",
+      9.32,
+      "pop",
+      0.2
+    ],
+    [
+      "c01-rain",
+      10.1,
+      "pop",
+      0.18
+    ],
+    [
+      "c01-rain",
+      10.68,
+      "click",
+      0.22
+    ],
+    [
+      "c02-sakay",
+      0.05,
+      "rain",
+      0.16
+    ],
+    [
       "c02-sakay",
       0.1,
+      "whoosh",
+      0.25
+    ],
+    [
+      "c02-sakay",
+      0.62,
+      "impact",
+      0.2
+    ],
+    [
+      "c02-sakay",
+      2.3,
+      "pop",
+      0.18
+    ],
+    [
+      "c02-sakay",
+      4.6,
+      "click",
+      0.2
+    ],
+    [
+      "c02-sakay",
+      5,
+      "whoosh",
+      0.3
+    ],
+    [
+      "c02-sakay",
+      5.1,
+      "splash",
+      0.3
+    ],
+    [
+      "c02-sakay",
+      5.75,
+      "impact",
+      0.2
+    ],
+    [
+      "c02-sakay",
+      6.3,
+      "pop",
+      0.18
+    ],
+    [
+      "c02-sakay",
+      7,
+      "whoosh",
+      0.25
+    ],
+    [
+      "c02-sakay",
+      7.7,
+      "ping",
+      0.2
+    ],
+    [
+      "c02-sakay",
+      8.72,
+      "ding",
+      0.22
+    ],
+    [
+      "c02-sakay",
+      9.42,
+      "whoosh",
+      0.2
+    ],
+    [
+      "c02-sakay",
+      9.75,
+      "pop",
+      0.18
+    ],
+    [
+      "c02-sakay",
+      11.55,
       "whoosh",
       0.25
     ],
@@ -77,22 +233,328 @@
       0.25
     ],
     [
+      "c03-pabakal",
+      1.12,
+      "impact",
+      0.2
+    ],
+    [
+      "c03-pabakal",
+      3.18,
+      "pop",
+      0.2
+    ],
+    [
+      "c03-pabakal",
+      4.05,
+      "impact",
+      0.2
+    ],
+    [
+      "c03-pabakal",
+      4.95,
+      "whoosh",
+      0.25
+    ],
+    [
+      "c03-pabakal",
+      6.6,
+      "pop",
+      0.18
+    ],
+    [
+      "c03-pabakal",
+      7.95,
+      "pop",
+      0.2
+    ],
+    [
+      "c03-pabakal",
+      8,
+      "ding",
+      0.14
+    ],
+    [
+      "c03-pabakal",
+      8.55,
+      "whoosh",
+      0.2
+    ],
+    [
+      "c03-pabakal",
+      9.25,
+      "pop",
+      0.2
+    ],
+    [
+      "c03-pabakal",
+      9.3,
+      "ding",
+      0.14
+    ],
+    [
+      "c03-pabakal",
+      10.2,
+      "whoosh",
+      0.22
+    ],
+    [
+      "c03-pabakal",
+      10.6,
+      "doorbell",
+      0.3
+    ],
+    [
+      "c03-pabakal",
+      10.88,
+      "pop",
+      0.18
+    ],
+    [
+      "c03-pabakal",
+      12.05,
+      "pop",
+      0.18
+    ],
+    [
       "c04-padala",
       0.1,
       "whoosh",
       0.25
     ],
     [
-      "c05-night",
+      "c04-padala",
+      0.65,
+      "buzz",
+      0.3
+    ],
+    [
+      "c04-padala",
+      2.05,
+      "pop",
+      0.18
+    ],
+    [
+      "c04-padala",
+      2.7,
+      "pop",
+      0.15
+    ],
+    [
+      "c04-padala",
+      3.72,
+      "pop",
+      0.18
+    ],
+    [
+      "c04-padala",
+      4.85,
+      "impact",
+      0.2
+    ],
+    [
+      "c04-padala",
+      5.35,
+      "click",
+      0.2
+    ],
+    [
+      "c04-padala",
+      5.72,
+      "whoosh",
+      0.25
+    ],
+    [
+      "c04-padala",
+      6,
+      "ping",
+      0.22
+    ],
+    [
+      "c04-padala",
+      6.88,
+      "pop",
+      0.18
+    ],
+    [
+      "c04-padala",
+      7.15,
+      "whoosh",
+      0.25
+    ],
+    [
+      "c04-padala",
+      7.9,
+      "whoosh",
+      0.18
+    ],
+    [
+      "c04-padala",
+      8.67,
+      "ding",
+      0.25
+    ],
+    [
+      "c04-padala",
+      8.75,
+      "pop",
+      0.15
+    ],
+    [
+      "c05-ilista",
       0.1,
       "whoosh",
       0.25
     ],
     [
-      "c06-end",
+      "c05-ilista",
+      1,
+      "buzz",
+      0.35
+    ],
+    [
+      "c05-ilista",
+      1.93,
+      "pop",
+      0.18
+    ],
+    [
+      "c05-ilista",
+      3,
+      "pop",
+      0.2
+    ],
+    [
+      "c05-ilista",
+      4.86,
+      "impact",
+      0.2
+    ],
+    [
+      "c05-ilista",
+      5.35,
+      "ding",
+      0.25
+    ],
+    [
+      "c05-ilista",
+      6.12,
+      "pop",
+      0.16
+    ],
+    [
+      "c05-ilista",
+      6.95,
+      "whoosh",
+      0.15
+    ],
+    [
+      "c05-ilista",
+      7.18,
+      "pop",
+      0.15
+    ],
+    [
+      "c05-ilista",
+      7.6,
+      "pop",
+      0.15
+    ],
+    [
+      "c05-ilista",
+      8.62,
+      "pop",
+      0.15
+    ],
+    [
+      "c05-ilista",
+      9.7,
+      "ding",
+      0.2
+    ],
+    [
+      "c06-night",
+      0.1,
+      "whoosh",
+      0.15
+    ],
+    [
+      "c06-night",
+      4.4,
+      "ping",
+      0.18
+    ],
+    [
+      "c06-night",
+      5.65,
+      "pop",
+      0.14
+    ],
+    [
+      "c06-night",
+      7.85,
+      "whoosh",
+      0.12
+    ],
+    [
+      "c06-night",
+      8.62,
+      "ping",
+      0.18
+    ],
+    [
+      "c07-end",
       0.1,
       "whoosh",
       0.25
+    ],
+    [
+      "c07-end",
+      3.05,
+      "pop",
+      0.2
+    ],
+    [
+      "c07-end",
+      3.6,
+      "whoosh",
+      0.25
+    ],
+    [
+      "c07-end",
+      3.72,
+      "impact",
+      0.22
+    ],
+    [
+      "c07-end",
+      5.2,
+      "pop",
+      0.18
+    ],
+    [
+      "c07-end",
+      5.88,
+      "pop",
+      0.18
+    ],
+    [
+      "c07-end",
+      7.1,
+      "pop",
+      0.18
+    ],
+    [
+      "c07-end",
+      7.86,
+      "ding",
+      0.2
+    ],
+    [
+      "c07-end",
+      9.34,
+      "ding",
+      0.18
     ]
   ]
 }

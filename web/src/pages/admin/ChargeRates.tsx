@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { apost, ErrorNote, Loading, PageHead, Pill, Table, useLoad } from './aui'
+import { act, apost, change, ErrorNote, Loading, PageHead, Pill, swap, useLoad, toast } from './aui'
+import DataTable, { type Col } from './DataTable'
 
 type Fees = { store_commission_pct: number; job_fee: number; job_fee_pabakal: number; job_fee_padala: number }
 type Change = {
@@ -9,8 +10,6 @@ type Change = {
 type Data = { city: { id: number; name: string }; rates: Fees & { enabled: boolean }; next: Change | null; changes: Change[]; can_edit: boolean }
 
 const FIELDS: { key: keyof Fees; label: string; unit: string; step: number; max: number }[] = [
-  { key: 'job_fee_pabakal', label: 'Per Pabakal job', unit: '₱', step: 0.25, max: 50 },
-  { key: 'job_fee_padala', label: 'Per Padala job', unit: '₱', step: 0.25, max: 50 },
   { key: 'job_fee', label: 'Per Kaon delivery', unit: '₱', step: 0.25, max: 50 },
   { key: 'store_commission_pct', label: 'Store commission', unit: '%', step: 0.5, max: 30 },
 ]
@@ -23,7 +22,7 @@ const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 6
 
 /** Super admin: LazeePH's charge rates. A change starts on its date; jobs taken before it keep the old rate. */
 export default function ChargeRates() {
-  const { data, reload } = useLoad<Data>('/admin/billing/rate-changes')
+  const { data, reload, setData } = useLoad<Data>('/admin/billing/rate-changes')
   const [form, setForm] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -41,13 +40,27 @@ export default function ChargeRates() {
         effective_at: at ? new Date(at).toISOString() : null,
         ...Object.fromEntries(FIELDS.map((x) => [x.key, Number(f.get(x.key))])),
       })
-      setForm(false); reload()
+      toast.ok('Rate change scheduled'); setForm(false); reload()
     } catch (x: any) { setErr(x.message) } finally { setBusy(false) }
   }
   const cancel = async (c: Change) => {
     if (!confirm(`Cancel the rate change set for ${when(c.effective_at)}?`)) return
-    try { await apost(`/admin/billing/rate-changes/${c.id}/cancel`); reload() } catch (x: any) { alert(x.message) }
+    void act(() => apost(`/admin/billing/rate-changes/${c.id}/cancel`), { done: 'Rate change cancelled', after: reload,
+      apply: () => change(setData, (d) => ({ ...d, changes: swap(d.changes, c.id, { status: 'cancelled' } as Partial<Change>) })) })
   }
+
+  const cols: Col<Change>[] = [
+    { key: 'starts', label: 'Starts', className: 'whitespace-nowrap', sort: (c) => c.effective_at, text: (c) => when(c.effective_at), render: (c) => when(c.effective_at) },
+    ...FIELDS.map((f): Col<Change> => ({
+      key: f.key, label: { job_fee_pabakal: 'Pabakal', job_fee_padala: 'Padala', job_fee: 'Kaon', store_commission_pct: 'Store' }[f.key], className: 'whitespace-nowrap', sort: (c) => c.rates[f.key],
+      render: (c) => <>{show(f, c.rates[f.key])}{c.previous[f.key] !== c.rates[f.key] && <span className="ml-1 text-xs text-console-mute">was {show(f, c.previous[f.key])}</span>}</>,
+    })),
+    { key: 'note', label: 'Reason', className: 'max-w-xs truncate', sort: (c) => c.note, render: (c) => <span title={c.note}>{c.note}</span> },
+    { key: 'by', label: 'Approved by', sort: (c) => c.by, render: (c) => c.by ?? '—' },
+    { key: 'status', label: 'Status', sort: (c) => LABEL[c.status], text: (c) => `${LABEL[c.status]} ${c.cancelled_by ?? ''}`,
+      render: (c) => <><Pill tone={TONE[c.status]}>{LABEL[c.status]}</Pill>{c.cancelled_by && <span className="ml-1 text-xs text-console-mute">by {c.cancelled_by}</span>}</> },
+    { key: 'act', label: '', render: (c) => data.can_edit && c.status === 'scheduled' && <button className="c-btn-ghost text-xs" onClick={() => cancel(c)}>Cancel</button> },
+  ]
 
   return (
     <div className="space-y-6">
@@ -95,27 +108,9 @@ export default function ChargeRates() {
         </form>
       )}
 
-      <section className="space-y-2">
-        <h2 className="font-semibold text-white">History</h2>
-        <Table head={['Starts', 'Pabakal', 'Padala', 'Kaon', 'Store', 'Reason', 'Approved by', 'Status', '']} empty={!data.changes.length}>
-          {data.changes.map((c) => (
-            <tr key={c.id} className={c.status === 'cancelled' ? 'opacity-60' : ''}>
-              <td className="whitespace-nowrap">{when(c.effective_at)}</td>
-              {FIELDS.map((f) => (
-                <td key={f.key} className="whitespace-nowrap">
-                  {show(f, c.rates[f.key])}
-                  {c.previous[f.key] !== c.rates[f.key] && <span className="ml-1 text-xs text-console-mute">was {show(f, c.previous[f.key])}</span>}
-                </td>
-              ))}
-              <td className="max-w-xs truncate" title={c.note}>{c.note}</td>
-              <td>{c.by ?? '—'}</td>
-              <td><Pill tone={TONE[c.status]}>{LABEL[c.status]}</Pill>{c.cancelled_by && <span className="ml-1 text-xs text-console-mute">by {c.cancelled_by}</span>}</td>
-              <td>{data.can_edit && c.status === 'scheduled' && <button className="c-btn-ghost text-xs" onClick={() => cancel(c)}>Cancel</button>}</td>
-            </tr>
-          ))}
-        </Table>
-        {!data.changes.length && <p className="text-sm text-console-mute">No changes yet. The starting rates are in use.</p>}
-      </section>
+      <DataTable<Change> title="History" rows={data.changes} rowKey={(c) => c.id} columns={cols} defaultSort={{ k: 'starts', dir: 'desc' }}
+        searchPlaceholder="Search reason, who approved, status" empty="No changes yet. The starting rates are in use."
+        rowClassName={(c) => (c.status === 'cancelled' ? 'opacity-60' : '')} />
     </div>
   )
 }

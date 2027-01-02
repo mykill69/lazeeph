@@ -46,7 +46,7 @@ class DriverApplicationController extends Controller
             throw ValidationException::withMessages(['phone' => 'An application for this number is already being reviewed.']);
         }
         if (Vehicle::where('plate_no', $plate)->exists()) {
-            throw ValidationException::withMessages(['plate_no' => 'This plate number is already registered to an accredited driver.']);
+            throw ValidationException::withMessages(['plate_no' => 'This plate number is already registered to a verified driver.']);
         }
 
         $dir = 'applications/'.now()->format('Y/m');
@@ -80,7 +80,7 @@ class DriverApplicationController extends Controller
         return response()->json([
             'reference' => $app->reference,
             'status' => $app->status,
-            'message' => "Application received. Keep your reference number {$app->reference}. {$city->office_short_name} will contact you.",
+            'message' => "Application received. Keep your reference number {$app->reference}. LazeePH will contact you.",
         ], 201);
     }
 

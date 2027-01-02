@@ -1,51 +1,54 @@
-# frame.md - KLIK spatial film, VERTICAL 9:16 cut (design truth)
+# frame.md - LazeePH spatial film, VERTICAL 9:16 cut (design truth)
 
-**1080x1920** (TikTok, Reels, Stories, Shorts), rendered at **60fps**, 57.818s, 7 scenes. Light, crisp KLIK UI floating in a soft blue-white 3D space;
-one night scene (SOS). The phone is an **iPhone-style device** (`.kit-iphone`, no logo). An app ad that walks through
-the real screens: Home -> Sakay -> SOS -> Pabakal -> Padala -> lockup.
-Content per scene lives in each STORYBOARD.md block; this file is the LOOK and the shared rules. Workers obey it to the letter.
+**1080x1920** (TikTok, Reels, Stories, Shorts), rendered at **60fps**, 63.273s, 8 scenes, narrated (v2, 2027-01-02).
+Light, crisp LazeePH UI floating in a warm cream 3D space; one night scene (SOS). The phone is an **iPhone-style
+device** (`.kit-iphone`, no logo). An app ad that walks through the real screens: Home -> Sakay -> SOS -> Pabakal ->
+Padala -> iLista -> lockup. Content per scene lives in each STORYBOARD.md block; this file is the LOOK and the shared
+rules.
 
-## Tokens (from the app's own stylesheet - never invent colors)
+## Tokens (from the app's own stylesheet, web/tailwind.config + src/index.css - never invent colors)
 
 | Role | Value |
 |---|---|
-| canvas / paper (ground) | `#EEF3FF` (`.kit-ground` = radial `#F6F8FC` -> `#EEF3FF` -> `#DCE6FF`) |
-| night ground (s04 only) | `.kit-ground-night` = radial `#1A2340` -> `#0B1020` |
+| canvas / paper (ground) | `.kit-ground` = radial `#FFFAF3` -> `#FFF4E2` -> `#FBE2C2` |
+| night ground (s04 only) | `.kit-ground-night` = radial `#3B2415` -> `#1A0F09` |
 | card / surface, well | `#FFFFFF`, `#F3F4F6` |
-| ink / ink-soft / ink-faint | `#111418` / `#373C44` / `#666D77` |
-| accent (ONE accent) | KLIK blue `#1F4FD8` (deep `#163A9E`) |
-| orange | `#F7931E` - ONLY the dot in the K mark and the "SOON" tag |
+| ink / ink-soft / ink-faint | `#2B170C` / `#5A3A26` / `#7D6250` |
+| accent (ONE accent) | LazeePH orange `#EE6A12` (deep `#C24B06`, 50 `#FFF1DF`); hero gradient = the app's `.hero-brand` |
+| sun | `#F7931E` / `#FFB627` - the "SOON" tag and illustration highlights only |
 | sos | `#D92D20` (s04 only) |
-| routes | rider/driver leg `#16181B`, customer/trip leg `#2563EB` (dashed, like the app) |
-| padala | violet-700 `#6D28D9` (s06 only, the app's Padala accent) |
+| routes | rider/driver leg `#4A2511`, customer/trip leg `#EE6A12` (dashed, like the app) |
+| store pins | `#4A2511` (no blue UI in the film) |
+| padala | same orange `#EE6A12` - there is NO violet Padala accent any more |
 | success | `#067647` |
 | spring ease (CSS) | `cubic-bezier(0.34, 1.56, 0.64, 1)` |
 
-Bans: emoji, neon glow, purple-to-blue gradient, colored left-border cards, circular spinners (use a shimmer
-sweep), stock people, "John Doe", hard cuts, empty frames, any Apple logo or real brand logo (Grab, Jollibee, etc.).
-Data is fictional: driver "Ramon Villanueva" (plate `KAB 4821`, accredited `KAB-D00031`), stores "Inasal sa Plaza",
-"Tita Mely's Bakeshop", "Bautista Hardware", hand-over code `4827`.
+Bans: emoji, neon glow, purple/violet anything, blue UI, colored left-border cards (except the app's own priority
+bars in iLista rows), circular spinners (use a shimmer sweep), stock people, "John Doe", hard cuts, empty frames, any
+Apple logo or real brand logo (Grab, Jollibee, Gaisano, etc.). Never the words CTRAMO or "city emergency team".
+Data is fictional: passenger "Liza", driver "Ramon Villanueva" (plate `KAB 4821`, Body #212), stores "Inasal sa
+Plaza", "Tita Mely's Bakeshop", "Bautista Hardware", hand-over code `4827`, contact "Nanay".
 
 ## Type
 
-Instrument Sans only (the app's font), weights 500 and 700, shipped as a variable font at `assets/fonts/`. Every scene
-declares, inside its template:
+Nunito only (the app's font), variable 200-1000, shipped at `assets/fonts/nunito.woff2`. Every scene declares, inside
+its template:
 
 ```css
-@font-face { font-family: 'Instrument Sans'; font-weight: 400 700; src: url('assets/fonts/instrument-sans.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 200 1000; src: url('assets/fonts/nunito.woff2') format('woff2'); }
 ```
 
-Film text classes (kit): `.kit-eyebrow` 28px/700 caps blue, `.kit-h1` 92px/700 (may go 76-110px), `.kit-h2` 40px/500,
+Film text classes (kit): `.kit-eyebrow` 28px/700 caps brand-deep orange, `.kit-h1` 92px/700 (may go 76-110px), `.kit-h2` 40px/500,
 `.kit-chip` 28px/700. Lockup wordmark `.kit-word` 150px/700. Never below 26px for film-level text. Text inside product
 UI uses the UI's real sizes, scaled with `.kit-zoom`. **All film copy is exactly as written in the storyboard blocks
-(Tagalog/Taglish).** Headlines sit in the left or right third, 120px+ from the frame edge, never over the phone.
+(Taglish).** The voiceover is English; headlines land on the spoken words. Headlines sit in the left or right third, 120px+ from the frame edge, never over the phone.
 
 ## Shared kit - `assets/kit.css` + `references/snippets.html`
 
 Every scene links it inside its template: `<link rel="stylesheet" href="assets/kit.css">`. Copy markup from the
 snippets file; never restyle a kit class inside a scene. Base: `.kit-ground`, `.kit-ground-night`, `.kit-grain`,
 `.kit-zoom`, `.kit-chip`, `.kit-ring`, `.kit-ck`, `.kit-shimmer`, `.kit-h1/.kit-h2/.kit-eyebrow`.
-KLIK: `.kit-mark` (+ `assets/klik-mark.svg`), `.kit-word`, `.kit-iphone` (+ `-bezel -screen -sb -island -view -hi`),
+LazeePH: `.kit-mark` (+ `assets/lazee-mark.png`), `.kit-word`, `.kit-iphone` (+ `-bezel -screen -sb -island -view -hi`),
 `.kit-card`, `.kit-avatar`, `.kit-plate`, `.kit-btn-brand`, `.kit-btn-sos` (+ `.kit-sos-fill`), `.kit-field`,
 `.kit-store-n`, markers `.kit-trike .kit-store-pin .kit-customer .kit-pickup .kit-dest .kit-sos-pin`, `.kit-map`
 (`assets/map-town.svg`), `.kit-route`.
@@ -60,14 +63,22 @@ KLIK: `.kit-mark` (+ `assets/klik-mark.svg`), `.kit-word`, `.kit-iphone` (+ `-be
 
 | File | What | Native px |
 |---|---|---|
-| `klik-mark.svg` | the real KLIK app icon (blue rounded square, white K, orange dot) | vector |
-| `captures/home.png` | KLIK Home (passenger), real capture | 1170x2289 (3x of 390x763) |
-| `captures/pabakal.png` | Pabakal form, real capture | 1170x2289 |
-| `captures/padala.png` | Padala form, real capture | 1170x2289 |
-| `art/art-{sakay,pabakal,padala,kaon,deals,hotlines}.svg` | the app's service illustrations | vector |
-| `map-town.svg` | stylized fictional town map (streets, highway, river, fields) | 2400x1600 vector |
+| `lazee-mark.png` / `lazee-word.svg` | the LazeePH app icon (sloth) / wordmark | 200+ / vector |
+| `captures/home.png` | Home: Sakay, Pabakal, Padala / Kaon SOON, iLista, Deals tiles (real capture, 2027-01) | 1170x2289 (3x of 390x763) |
+| `captures/sakay.png` | Sakay: map + "Maayong aga, Liza", Ride now / Book for later, Tricycles near you · 4 online | 1170x2289 |
+| `captures/sakay-plan.png` | route to Kabankalan Public Market + fare plan | 1170x2289 |
+| `captures/pabakal.png` | Pabakal: orange hero, Buy from / Deliver to, Shopping list (2 items) | 1170x2289 |
+| `captures/padala.png` | Padala: orange hero, pickup / deliver, item-type chips, Package info | 1170x2289 |
+| `captures/ilista.png` | iLista Today: Today at a glance, Important now: Electric bill | 1170x2289 |
+| `captures/ilista-tasks.png` | iLista Tasks: 4 to do (plumber 10:00, Ana 4:30, Electric bill ₱1,850 High, group project Urgent) | 1170x2289 |
+| `captures/assistant.png`, `prioritize.png`, `deals.png` | Assistant, suggested order, deals (not used in v2) | 1170x2289 |
+| `captures/old-2026-12/` | the v1 captures - never use | - |
+| `art/art-{sakay,pabakal,padala,ilista,kaon,deals,hotlines}.svg` | the app's service illustrations (components/illustrations.tsx) | vector |
+| `map-town.svg` | stylized fictional town map | 2400x1600 vector |
+| `audio/voice-promo.wav`, `audio/bgm-promo.wav` | the narration + the ducked music bed, 63.273s each | - |
 
-Capture coordinates are in `references/snippets.html` (1x). Display a capture at or below 3x of 390 wide.
+Home tile centres in home.png (1x view coords): Sakay (70,200), Pabakal (195,200), Padala (320,200), Kaon (70,302),
+iLista (195,302), Deals (320,302); circles 58px. Display a capture at or below 3x of 390 wide.
 
 ## The camera (one rig per scene, same lens everywhere)
 
@@ -111,13 +122,14 @@ shows, ONLY the plate shows (hide the rig under an end plate; keep the in-rig co
 
 | Seam | Time (film) | Shared frame |
 |---|---|---|
-| s07-close -> s01-hook (loop) | 57.818 / 0.000 | **Mark pose:** `.kit-ground` + `assets/klik-mark.svg` 200x200 at left 440, top 860 (centered; use width/height 200px and radius 48px), border-radius 38px, `box-shadow: var(--float)`, flat (no rotation). Nothing else. |
-| s01-hook -> s02-home | 5.455 | **Phone plate:** `.kit-ground` + the iPhone (snippet, `--z:1`, 430x884) showing `captures/home.png` with `--sb:#1F4FD8; --sb-ink:#fff`, flat, centered horizontally, low: outer box left 325, top 760 (430x884). Nothing else. |
-| s02-home -> s03-sakay | 13.091 | **Solid** full-frame `#1F4FD8` (a blue disc grows from the Sakay tile and fills the frame). |
-| s03-sakay -> s04-sos | 24.000 | **Solid** full-frame `#0B1020` (the camera dives into the phone's black Dynamic Island / bezel). |
-| s04-sos -> s05-pabakal | 32.727 | **Solid** full-frame `#FFFFFF` (the camera pushes into the white responder card). |
-| s05-pabakal -> s06-padala | 42.545 | **Whip pan:** `.kit-ground` only for the last 2 frames of s05 and the first 2 of s06; content streaks out to the LEFT (x -> -1600, `power2.in`, 0.45s) and the new content streaks in FROM THE RIGHT (`expo.out`). A static `filter: blur(10px)` on the moving leaves during the streak is allowed. |
-| s06-padala -> s07-close | 51.273 | **Solid** full-frame `#1F4FD8` (the parcel's blue route line swells / camera dives into the blue "Padala" confirmation). s07 then shrinks this blue into the K mark tile. |
+| s08-close -> s01-hook (loop) | 63.273 / 0.000 | **Mark pose:** `.kit-ground` + `assets/lazee-mark.png` 200x200 at left 440, top 860, radius 48px, `box-shadow: var(--float)`, flat. Nothing else. |
+| s01-hook -> s02-home | 5.455 | **Phone plate:** `.kit-ground` + the iPhone (`--z:1`, 430x884) showing `captures/home.png`, status bar `--sb:linear-gradient(90deg,#D8590A,#C65008 50%,#B44707); --sb-ink:#fff`, flat, outer box left 325, top 760. Nothing else. |
+| s02-home -> s03-sakay | 12.000 | **Solid** `#EE6A12` (an orange disc grows from the Sakay tile). |
+| s03-sakay -> s04-sos | 22.909 | **Solid** `#1A0F09` (the camera dives into the phone's Dynamic Island). |
+| s04-sos -> s05-pabakal | 31.636 | **Solid** `#FFFFFF` (the camera pushes into the white safety-monitor card). |
+| s05-pabakal -> s06-padala | 39.273 | **Whip pan:** `.kit-ground` only for the last 2 frames of s05 and the first 2 of s06; content streaks out LEFT, new content streaks in FROM THE RIGHT (`expo.out`). |
+| s06-padala -> s07-ilista | 45.818 | **Solid** `#EE6A12` (an orange disc grows from the Padala drop pin; s07 shrinks it onto the iLista header). |
+| s07-ilista -> s08-close | 53.455 | **Solid** `#EE6A12` (an orange disc grows from the reminder banner; s08 shrinks it into the mark tile). |
 
 `.kit-grain` sits on top of every scene for its whole duration (static).
 
@@ -139,5 +151,5 @@ shows, ONLY the plate shows (hide the rig under an end plate; keep the in-rig co
 ## The spine
 
 The **dashed route line** (app-style, round dots) travels through every scene: the Sakay trip route, the SOS
-signal line from phone to the CTRAMO card, the Pabakal store -> rider -> home legs, the Padala pickup -> drop leg,
-and in s07 it draws the underline under "Sakay · Pabakal · Padala". Second thread: the iPhone.
+signal line from phone to the safety-monitor card, the Pabakal store -> rider -> home legs, the Padala pickup -> drop
+leg, and in s08 it draws the underline under "Sakay · Pabakal · Padala · iLista". iLista (s07) carries the iPhone thread. Second thread: the iPhone.

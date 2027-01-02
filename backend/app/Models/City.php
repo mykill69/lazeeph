@@ -85,6 +85,8 @@ class City extends Model
                 'schedule' => ['enabled' => (bool) $s['rides']['schedule']['enabled'], 'min_lead_minutes' => (int) $s['rides']['schedule']['min_lead_minutes'], 'max_days' => (int) $s['rides']['schedule']['max_days']],
                 'max_stops' => (int) $s['rides']['max_stops'],
                 'pool' => (bool) $s['rides']['pool']['enabled'],
+                'pickup_fee' => ($f = $s['rides']['pickup_fee'] ?? null) && ! empty($f['enabled'])
+                    ? ['max' => (int) $f['max'], 'step' => (int) $f['step'], 'min_distance_m' => (int) $f['min_distance_m'], 'answer_seconds' => (int) $f['answer_seconds']] : null,
             ],
         ];
     }

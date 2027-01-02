@@ -22,7 +22,7 @@ class FoodOrder extends Model
         'store_lat' => 'float', 'store_lng' => 'float', 'declared_value' => 'float', 'discount' => 'float', 'purchased_at' => 'datetime', 'deliver_lat' => 'float', 'deliver_lng' => 'float',
         'accepted_at' => 'datetime', 'ready_at' => 'datetime', 'driver_assigned_at' => 'datetime', 'picked_up_at' => 'datetime',
         'delivered_at' => 'datetime', 'cancelled_at' => 'datetime',
-        'extra_stores' => 'array', 'extra_store_fee' => 'float', 'list_version' => 'integer', 'list_lock_until' => 'datetime',
+        'extra_stores' => 'array', 'extra_store_fee' => 'float', 'cut_rule' => 'array', 'parcel_kg' => 'float', 'list_version' => 'integer', 'list_lock_until' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -98,7 +98,6 @@ class FoodOrder extends Model
     public function driver() { return $this->belongsTo(Driver::class); }
     public function items() { return $this->hasMany(FoodOrderItem::class, 'food_order_id'); }
     public function rider() { return $this->belongsTo(Rider::class); }
-    public function riderGroup() { return $this->belongsTo(RiderGroup::class); }
     public function messages() { return $this->hasMany(OrderMessage::class, 'food_order_id'); }
 
     public function isPabakal(): bool { return $this->type === 'pabakal'; }

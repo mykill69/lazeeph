@@ -33,7 +33,7 @@ export default function Splash({ app, tone = 'brand' }: { app: 'ride' | 'drive' 
         </div>
       </div>
       <p className={`absolute bottom-[max(2rem,env(safe-area-inset-bottom))] text-center text-xs font-medium ${night ? 'text-night-mute' : 'text-ink-3'}`}>
-        {app === 'rider' ? 'Deliveries and Pabakal' : app === 'drive' ? `${city.office.short_name}-accredited tricycles` : app === 'store' ? 'Your store on Kaon' : 'Rides · Food · Pabakal'}<br />{city.name}{city.province ? `, ${city.province}` : ''}
+        {app === 'rider' ? 'Deliveries and Pabakal' : app === 'drive' ? 'Verified tricycle drivers' : app === 'store' ? 'Your store on Kaon' : 'Rides · Food · Pabakal'}<br />{city.name}{city.province ? `, ${city.province}` : ''}
       </p>
     </div>
   )

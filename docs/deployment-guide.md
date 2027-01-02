@@ -74,7 +74,7 @@
 
 ## Backups
 
-- Back up all three databases nightly.
+- Back up all seven databases nightly (trike_main, trike_transactions, trike_audit, trike_rides, trike_pasugo, trike_food, trike_ilista) and the encrypted uploads in `backend/storage/app`. `deploy/backup.sh` does both.
 - Back up `trike_audit` and `trike_transactions` more often. These are the legal record.
 - Test restores every quarter.
 

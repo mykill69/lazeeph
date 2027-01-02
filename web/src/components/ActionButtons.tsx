@@ -19,9 +19,9 @@ export function ActionButtons({ items, tone = 'light' }: { items: (Item | false 
           <>
             <span className={circle}>
               {it.icon}
-              {!!it.badge && <span className={`absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-bold text-white tnum ring-2 ${dark ? 'ring-night-1' : 'ring-white'} bg-sos`} aria-label={`${it.badge} unread`}>{it.badge}</span>}
+              {!!it.badge && <span className={`absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full px-1 t-caption font-bold text-white tnum ring-2 ${dark ? 'ring-night-1' : 'ring-white'} bg-sos`} aria-label={`${it.badge} unread`}>{it.badge}</span>}
             </span>
-            <span className={`text-[13px] font-semibold ${dark ? 'text-night-text' : 'text-ink-2'}`}>{it.label}</span>
+            <span className={`t-caption font-semibold ${dark ? 'text-night-text' : 'text-ink-2'}`}>{it.label}</span>
           </>
         )
         const cls = `group flex flex-col items-center gap-1.5 rounded-2xl py-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand ${it.disabled ? 'pointer-events-none opacity-40' : ''}`

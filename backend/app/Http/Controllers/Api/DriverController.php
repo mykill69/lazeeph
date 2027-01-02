@@ -146,6 +146,10 @@ class DriverController extends Controller
         if ($booking->driver_id !== $d->id) abort(404);
         // Passenger never came: allowed only at the pickup point (GPS) after waiting; gives the passenger a strike.
         if ($action === 'no-show') return ['booking' => BookingView::forDriver($this->bookings->noShow($booking, $d))];
+        if ($action === 'pickup-fee') {
+            $amount = (float) $request->validate(['amount' => 'required|integer|min:1|max:1000'])['amount'];
+            return ['booking' => BookingView::forDriver($this->bookings->askPickupFee($booking, $d, $amount))];
+        }
         $map =['accept' => 'accepted', 'reject' => 'rejected', 'arriving' => 'driver_arriving', 'arrived' => 'arrived',
             'start' => 'in_progress', 'complete' => 'completed', 'cancel' => 'cancelled'];
         if (! isset($map[$action])) abort(404);
@@ -166,7 +170,7 @@ class DriverController extends Controller
     public function history(Request $request)
     {
         $d = $this->driver($request);
-        return Booking::where('driver_id', $d->id)->whereIn('status', Booking::TERMINAL)->latest()->paginate(15)
+        return Booking::where('driver_id', $d->id)->whereIn('status', Booking::TERMINAL)->with(['passenger', 'city', 'driver', 'ratings'])->latest()->paginate(15)
             ->through(fn ($b) => BookingView::forDriver($b));
     }
 

@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Demo: LazeePH fees for the demo orders, and weekly bills. Bills already past due are marked paid (DEMO receipts)
- * so no demo store or rider group starts out paused; last week's bill stays open to show how paying works.
+ * so no demo store or rider starts out paused; last week's bill stays open to show how paying works.
  */
 class BillingDemoSeeder extends Seeder
 {

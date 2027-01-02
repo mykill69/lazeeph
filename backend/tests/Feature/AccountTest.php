@@ -118,9 +118,9 @@ class AccountTest extends TestCase
         $this->actingAs($b)->postJson('/api/v1/me/google', ['credential' => $this->googleToken(['sub' => '5005', 'email' => 'other@gmail.com'])])
             ->assertStatus(422)->assertJsonValidationErrors('credential');
 
-        // Changing the email later drops the verification.
-        $this->actingAs($u)->postJson('/api/v1/me/register', $this->registration(['email' => 'new@example.com']))->assertOk()->assertJsonPath('email_verified', false);
-        $this->actingAs($u)->postJson('/api/v1/me/register', $this->registration())->assertOk()->assertJsonPath('email_verified', false);
+        // Sending the sign-up form again can't change the email (that goes through change-email, which tells the old address).
+        $this->actingAs($u)->postJson('/api/v1/me/register', $this->registration(['email' => 'new@example.com']))->assertOk()
+            ->assertJsonPath('email', 'other@gmail.com')->assertJsonPath('email_verified', true);
     }
 
     public function test_sign_in_with_apple_links_to_a_verified_phone(): void

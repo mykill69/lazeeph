@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Exceptions\DomainException;
+use App\Http\Controllers\Api\Concerns\Tabular;
 use App\Http\Controllers\Api\Controller;
 use App\Models\Booking;
 use App\Models\Driver;
 use App\Models\Rating;
+use App\Models\User;
+use App\Models\Vehicle;
 use App\Services\BookingService;
 use App\Services\Notifier;
 use App\Support\Audit;
@@ -14,6 +17,8 @@ use Illuminate\Http\Request;
 
 class DriverController extends Controller
 {
+    use Tabular;
+
     public function index(Request $request)
     {
         $q = Driver::visibleTo($request->user(), $request->integer('city_id') ?: null)->with(['user:id,name,phone,status', 'vehicle', 'city']);
@@ -26,7 +31,12 @@ class DriverController extends Controller
                 ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$term}%"))
                 ->orWhereHas('vehicle', fn ($v) => $v->where('plate_no', 'like', "%{$term}%")));
         }
-        return $q->orderBy('driver_code')->paginate(25)->through(fn (Driver $d) => $this->row($d));
+        return $this->tablePage($request, $q->orderBy('driver_code'), [
+            'code' => 'driver_code', 'status' => 'status', 'license_expiry' => 'license_expiry', 'franchise_expiry' => 'franchise_expiry',
+            'rating' => 'rating_avg', 'trips' => 'trips_count',
+            'name' => fn ($q, $dir) => $q->orderBy(User::select('name')->whereColumn('users.id', 'drivers.user_id'), $dir),
+            'plate' => fn ($q, $dir) => $q->orderBy(Vehicle::select('plate_no')->whereColumn('vehicles.driver_id', 'drivers.id')->where('active', true)->limit(1), $dir),
+        ])->through(fn (Driver $d) => $this->row($d));
     }
 
     public function show(Request $request, Driver $driver)
@@ -62,14 +72,18 @@ class DriverController extends Controller
         $driver->update(['status' => $d['status'], 'status_reason' => $d['reason'],
             'is_online' => $d['status'] === 'active' ? $driver->is_online : false]);
 
-        // Immediate effect: release a pending request and end the driver's app sessions.
+        // Immediate effect: release every ride not yet started (the passenger is free to book again, with no strike, since
+        // staff cancelled it) and end the driver's app sessions. A trip already under way is left for staff to finish on
+        // the Bookings page: the passenger is in the tricycle.
+        $onTrip = 0;
         if ($d['status'] !== 'active') {
-            foreach (Booking::where('active_driver_id', $driver->id)->where('status', 'pending')->get() as $pending) {
-                $bookings->transition($pending, 'cancelled', $request->user(), 'admin', 'Driver authorization changed');
+            foreach (Booking::where('active_driver_id', $driver->id)->whereIn('status', ['pending', 'accepted', 'driver_arriving', 'arrived'])->get() as $b) {
+                $bookings->transition($b, 'cancelled', $request->user(), 'admin', 'Your driver is no longer available. Please book again.');
             }
+            $onTrip = Booking::where('active_driver_id', $driver->id)->where('status', 'in_progress')->count();
             $driver->user->tokens()->delete();
         }
-        Audit::log('driver.status_changed', $driver, ['from' => $from, 'to' => $d['status'], 'reason' => $d['reason']]);
+        Audit::log('driver.status_changed', $driver, ['from' => $from, 'to' => $d['status'], 'reason' => $d['reason'], 'trip_in_progress' => $onTrip]);
         $notifier->notify($driver->user_id, 'driver.status', 'Authorization '.$d['status'], $d['reason']);
         return $this->row($driver->fresh(['user', 'vehicle', 'city']));
     }

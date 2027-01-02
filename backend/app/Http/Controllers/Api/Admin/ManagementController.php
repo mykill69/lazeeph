@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Exceptions\DomainException;
+use App\Http\Controllers\Api\Concerns\Tabular;
 use App\Http\Controllers\Api\Controller;
 use App\Http\Controllers\Api\TripInteractionController;
 use App\Models\Audit\ActivityLog;
@@ -19,6 +20,8 @@ use Illuminate\Validation\Rules\Password;
 /** Staff accounts, city settings, moderation and the audit trail. */
 class ManagementController extends Controller
 {
+    use Tabular;
+
     /** Roles an actor may give out. Nobody can create or edit an account above their own level. */
     public static function rolesAssignableBy(User $actor): array
     {
@@ -28,11 +31,11 @@ class ManagementController extends Controller
         return array_values(array_filter(self::roleList($actor), fn ($r) => array_diff((array) config("trike.roles.$r"), $mine) === []));
     }
 
-    private static function roleList(User $actor): array
+    /** The roles an actor may manage or deploy at all (their own chain of command). */
+    public static function roleList(User $actor): array
     {
         return match ($actor->role) {
-            // Group in-charges are created from Riders (they need a group), not from user management.
-            'super_admin' => array_values(array_diff(config('trike.staff_roles'), ['group_admin'])),
+            'super_admin' => config('trike.staff_roles'),
             'city_admin' => ['ctramo_admin', 'responder', 'city_admin'],
             default => ['ctramo_admin', 'responder'],
         };
@@ -91,7 +94,16 @@ class ManagementController extends Controller
             'name' => 'sometimes|string|max:80', 'badge_no' => 'sometimes|nullable|string|max:30',
             'phone' => ['sometimes', 'nullable', 'string', 'max:20', Rule::unique('users', 'phone')->ignore($user->id)],
             'password' => ['sometimes', Password::min(12)->mixedCase()->numbers()->symbols()],
-            'reset_two_factor' => 'sometimes|accepted']);  // lost phone: they set it up again at their next sign-in
+            'reset_two_factor' => 'sometimes|accepted',  // lost phone: they set it up again at their next sign-in
+            'city_id' => 'sometimes|integer|exists:cities,id']);
+        // Every role below the super admin works for one city: moving an account (e.g. a super admin, who has none) to
+        // such a role needs its city. Only the super admin moves staff between cities.
+        $newRole = $d['role'] ?? $user->role;
+        if (isset($d['city_id']) && ! $actor->isSuperAdmin()) unset($d['city_id']);
+        if ($newRole === 'super_admin') $d['city_id'] = null;
+        elseif (! ($d['city_id'] ?? $user->city_id)) {
+            throw new DomainException('Choose the city this account works for.', 'city_required', 422);
+        }
         $log = array_keys($d);
         if (isset($d['reset_two_factor'])) {
             unset($d['reset_two_factor']);
@@ -143,17 +155,25 @@ class ManagementController extends Controller
             'settings.fare.base' => 'numeric|between:0,500', 'settings.fare.base_km' => 'numeric|between:0,20', 'settings.fare.per_km' => 'numeric|between:0,200',
             'active' => 'sometimes|boolean',
         ]);
+        $s = [];
         if (isset($d['settings'])) {
             // Only the keys this page manages. Earnings, store kinds and other platform settings are not the city's to change here.
             $s = \Illuminate\Support\Arr::only($d['settings'], ['accept_timeout_seconds', 'location_stale_seconds', 'location_interval_seconds', 'sos_cancel_window_seconds',
                 'nearby_radius_km', 'service_radius_km', 'operating_hours', 'share_phone_during_trip', 'ads_enabled', 'fare']);
             if (isset($s['fare'])) $s['fare'] = \Illuminate\Support\Arr::only((array) $s['fare'], ['base', 'base_km', 'per_km', 'discount_pct', 'max_passengers']);
-            $d['settings'] = array_replace_recursive($city->settings ?? [], $s);
         }
         if (isset($d['active']) && ! $request->user()->isSuperAdmin()) unset($d['active']);
-        $city->update($d);
+        // Settings are one JSON column: merge onto a locked, fresh copy so a save on another page at the same moment
+        // (prices, billing) is never written over.
+        \Illuminate\Support\Facades\DB::transaction(function () use ($city, &$d, $s) {
+            $fresh = \App\Models\City::whereKey($city->id)->lockForUpdate()->firstOrFail();
+            if (isset($d['settings'])) $d['settings'] = array_replace_recursive($fresh->settings ?? [], $s);
+            $fresh->update($d);
+        });
+        $city->refresh();
         Audit::log('city.updated', $city, ['fields' => array_keys($d)], null, $city->id);
         \Cache::forget("public-config:{$city->slug}"); // apps see the new settings at once
+        \Cache::forget('public-cities');
         return $city->fresh()->load('barangays')->publicConfig() + ['settings_raw' => $city->settings];
     }
 
@@ -167,6 +187,7 @@ class ManagementController extends Controller
         ]);
         $city = City::create(collect($d)->except('barangays')->all() + ['code' => strtoupper($d['code'])]);
         foreach ($d['barangays'] ?? [] as $b) $city->barangays()->create(['name' => $b]);
+        \Cache::forget('public-cities');
         Audit::log('city.created', $city, [], null, $city->id);
         return response()->json($city, 201);
     }
@@ -174,10 +195,15 @@ class ManagementController extends Controller
     // ----- Moderation -----
     public function ratings(Request $request)
     {
-        return Rating::visibleTo($request->user())->with(['rater:id,name,role', 'ratee:id,name,role', 'booking:id,reference'])
+        $query = Rating::visibleTo($request->user())->with(['rater:id,name,role', 'ratee:id,name,role', 'booking:id,reference'])
             ->when($request->query('filter') === 'low', fn ($q) => $q->where('stars', '<=', 2))
             ->when($request->query('filter') === 'hidden', fn ($q) => $q->where('moderation_status', 'hidden'))
-            ->latest()->paginate(25);
+            ->latest();
+        return $this->tablePage($request, $query, ['date' => 'created_at', 'stars' => 'stars', 'status' => 'moderation_status'],
+            fn ($q, $s, $like) => $q->where(fn ($w) => $w->where('comment', 'like', $like)
+                ->orWhereHas('booking', fn ($b) => $b->where('reference', 'like', $like))
+                ->orWhereHas('rater', fn ($u) => $u->where('name', 'like', $like))
+                ->orWhereHas('ratee', fn ($u) => $u->where('name', 'like', $like))));
     }
 
     public function moderateRating(Request $request, Rating $rating)
@@ -194,8 +220,11 @@ class ManagementController extends Controller
 
     public function reports(Request $request)
     {
-        return SafetyReport::visibleTo($request->user())->with(['reporter:id,name,role', 'booking:id,reference'])
-            ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))->latest()->paginate(25);
+        $query = SafetyReport::visibleTo($request->user())->with(['reporter:id,name,role', 'booking:id,reference'])
+            ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))->latest();
+        return $this->tablePage($request, $query, ['date' => 'created_at', 'category' => 'category', 'status' => 'status'],
+            fn ($q, $s, $like) => $q->where(fn ($w) => $w->where('details', 'like', $like)->orWhere('category', 'like', $like)
+                ->orWhereHas('booking', fn ($b) => $b->where('reference', 'like', $like))));
     }
 
     public function updateReport(Request $request, SafetyReport $report)
@@ -210,8 +239,31 @@ class ManagementController extends Controller
     public function audit(Request $request)
     {
         $user = $request->user();
-        return ActivityLog::when(! $user->isSuperAdmin(), fn ($q) => $q->where('city_id', $user->city_id))
+        $query = ActivityLog::when(! $user->isSuperAdmin(), fn ($q) => $q->where('city_id', $user->city_id))
             ->when($request->query('action'), fn ($q, $a) => $q->where('action', 'like', "{$a}%"))
-            ->orderByDesc('id')->paginate(50);
+            ->orderByDesc('id');
+        return $this->tablePage($request, $query, ['date' => 'id', 'actor' => 'actor_id', 'action' => 'action', 'ip' => 'ip'],
+            fn ($q, $s, $like) => $this->auditSearch($q, $s, $like));
+    }
+
+    /**
+     * Search the audit trail the way it reads on screen:
+     *   "Rider #5" / "User 49"  that subject (type and id);
+     *   "#44" / "44"            anything done by or to record 44;
+     *   other text              action, subject type, role, IP or the details.
+     */
+    private function auditSearch($q, string $s, string $like): void
+    {
+        if (preg_match('/^([a-z_ ]+?)\s*#?\s*(\d+)$/i', $s, $m)) {
+            $type = str_replace(' ', '', ucwords(strtolower(trim($m[1]))));   // "rider" -> Rider, "safety report" -> SafetyReport
+            $q->where('subject_type', $type)->where('subject_id', (int) $m[2]);
+            return;
+        }
+        if (preg_match('/^#?\s*(\d+)$/', $s, $m)) {
+            $q->where(fn ($w) => $w->where('actor_id', (int) $m[1])->orWhere('subject_id', (int) $m[1])->orWhere('ip', 'like', $like));
+            return;
+        }
+        $q->where(fn ($w) => $w->where('action', 'like', $like)->orWhere('subject_type', 'like', $like)
+            ->orWhere('actor_role', 'like', $like)->orWhere('ip', 'like', $like)->orWhere('meta', 'like', $like));
     }
 }

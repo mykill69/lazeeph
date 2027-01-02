@@ -4,12 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-/** A weekly bill from LazeePH to a store, a rider group, or a rider with no group. Paid outside the app; staff mark it paid. */
+/** A weekly bill from LazeePH to a store or a rider. Paid outside the app; staff mark it paid. */
 class Statement extends Model
 {
     use BelongsToCity;
 
-    public const PAYERS = ['merchant' => 'Store', 'rider_group' => 'Rider group', 'rider' => 'Rider'];
+    public const PAYERS = ['merchant' => 'Store', 'rider' => 'Rider'];
+    /** Old bills of payers that no longer exist (history only). */
+    public const PAST_PAYERS = ['rider_group' => 'Rider group (removed)'];
 
     protected $guarded = ['id'];
     protected $casts = ['gross' => 'float', 'amount_due' => 'float', 'period_start' => 'date', 'period_end' => 'date', 'due_on' => 'date',

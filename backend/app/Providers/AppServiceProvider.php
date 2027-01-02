@@ -65,6 +65,8 @@ class AppServiceProvider extends ServiceProvider
         ]);
         // Promo codes: a few checks a minute per person, so codes and referral codes can't be guessed.
         RateLimiter::for('promo', fn (Request $r) => [Limit::perMinute(12)->by('promo:'.$byUserOrIp($r)), Limit::perHour(120)->by('promo-h:'.$byUserOrIp($r))]);
+        // The automatic LazeePH promo is looked up each time the cart or address changes; no code is guessed, so more room.
+        RateLimiter::for('promo-auto', fn (Request $r) => Limit::perMinute(40)->by('promo-auto:'.$byUserOrIp($r)));
         RateLimiter::for('booking', fn (Request $r) => Limit::perMinute(10)->by($byUserOrIp($r)));
         // Driver / rider job buttons (accept, arrived, deliver, hand-over code...): plenty for real use, too few to guess codes.
         RateLimiter::for('courier-act', fn (Request $r) => Limit::perMinute(20)->by('ca:'.$byUserOrIp($r)));
@@ -85,6 +87,11 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('ads', fn (Request $r) => Limit::perMinute(120)->by($r->ip()));
         RateLimiter::for('media', fn (Request $r) => Limit::perMinute(600)->by($r->ip()));
         // SOS is generous on purpose: never block a real emergency, but stop floods.
+        // Safety reports alert every staff member who handles them: a few an hour per person is plenty.
+        RateLimiter::for('reports', fn (Request $r) => [Limit::perHour(5)->by('rep-h:'.$byUserOrIp($r)), Limit::perDay(20)->by('rep-d:'.$byUserOrIp($r))]);
+        // iLista: everyday writes are generous; the assistant (a shared local model) is not.
+        RateLimiter::for('ilista', fn (Request $r) => Limit::perMinute(90)->by('il:'.$byUserOrIp($r)));
+        RateLimiter::for('ilista-ai', fn (Request $r) => [Limit::perMinute(6)->by('ila:'.$byUserOrIp($r)), Limit::perDay(80)->by('ila-d:'.$byUserOrIp($r))]);
         RateLimiter::for('sos', fn (Request $r) => Limit::perMinute(30)->by($byUserOrIp($r)));
     }
 }

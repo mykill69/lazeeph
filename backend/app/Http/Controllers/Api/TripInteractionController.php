@@ -114,7 +114,7 @@ class TripInteractionController extends Controller
         ]);
         Audit::log('safety_report.created', $report, ['category' => $report->category]);
         $this->notifier->notifyStaff($report->city_id, 'drivers.manage', 'report.new', 'New safety report', ucfirst($report->category), ['report_id' => $report->id]);
-        return response()->json(['id' => $report->id, 'message' => 'Report submitted. The city office will review it.'], 201);
+        return response()->json(['id' => $report->id, 'message' => 'Report submitted. LazeePH will review it.'], 201);
     }
 
     public function notifications(Request $request)

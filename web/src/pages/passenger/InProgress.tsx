@@ -22,7 +22,7 @@ export function InProgressGate({ type, title, children }: { type: 'pabakal' | 'p
     <div className="screen-in flex h-full flex-col bg-paper">
       <header className="flex items-center gap-3 bg-white px-4 pb-3 pt-[max(0.9rem,env(safe-area-inset-top))]">
         <button className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-paper active:scale-95" onClick={() => nav('/ride')} aria-label="Back"><IconBack size={22} /></button>
-        <h1 className="text-xl font-bold leading-tight">{title}</h1>
+        <h1 className="t-headline">{title}</h1>
       </header>
       {!q.data ? <div className="grid flex-1 place-items-center"><Spinner className="h-6 w-6 text-ink-3" /></div> : (
         <main className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
@@ -30,7 +30,7 @@ export function InProgressGate({ type, title, children }: { type: 'pabakal' | 'p
           {open.map((o) => {
             const h = orderHeadline(o)
             return (
-              <button key={o.id} onClick={() => nav(`/ride/food/orders/${o.id}`)} className="card flex w-full items-center gap-3.5 p-4 text-left active:scale-[0.99]">
+              <button key={o.id} onClick={() => nav(`/ride/food/orders/${o.id}`)} className="card flex w-full items-center gap-4 p-4 text-left active:scale-[0.99]">
                 <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-brand-50"><Art size={34} /></span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-700"><span className="h-2 w-2 rounded-full bg-brand" aria-hidden />In progress</span>
