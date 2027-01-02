@@ -384,6 +384,10 @@ Route::prefix('v1')->group(function () {
         });
         // LazeePH's own promos (it pays the discount) and paying riders back: super admin only.
         // E-wallet: super admin and LazeePH staff. Confirming a top-up needs the payment's own reference.
+        // Support LazeePH donations: totals for the super admin, LazeePH staff and partners; only the super admin records.
+        Route::get('donations', [Admin\DonationController::class, 'index'])->middleware('perm:donations.view');
+        Route::post('donations', [Admin\DonationController::class, 'store'])->middleware(['perm:donations.record', 'throttle:booking']);
+        Route::post('donations/{donation}/void', [Admin\DonationController::class, 'void'])->middleware(['perm:donations.record', 'throttle:booking']);
         Route::get('wallet/transactions', [Admin\WalletAdminController::class, 'index'])->middleware('perm:wallet.view');
         Route::post('wallet/transactions/{transaction}/decide', [Admin\WalletAdminController::class, 'decide'])->middleware(['perm:wallet.confirm', 'throttle:booking']);
         Route::middleware('perm:promos.platform')->group(function () {

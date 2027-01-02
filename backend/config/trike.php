@@ -176,7 +176,7 @@ return [
         // Staff who must sign in with a password AND a code from an authenticator app. On by default on a server;
         // on your own computer (APP_ENV=local) it is optional unless STAFF_2FA=true. Anyone can turn it on in their profile.
         'staff_2fa_roles' => env('STAFF_2FA', ! in_array(env('APP_ENV', 'production'), ['local', 'testing'], true))
-            ? ['super_admin', 'city_admin', 'commerce_admin', 'lazee_staff', 'ctramo_admin', 'responder'] : [], // everyone who sees SOS details, documents or manages accounts
+            ? ['super_admin', 'city_admin', 'commerce_admin', 'lazee_staff', 'partner', 'ctramo_admin', 'responder'] : [], // everyone who sees SOS details, documents or manages accounts
     ],
 
     'otp' => [
@@ -254,9 +254,11 @@ return [
         'commerce_admin' => ['commerce.manage', 'ads.manage', 'announcements.manage', 'billing.manage'],
         // LazeePH staff (the super admin's own team): review and approve rider applications, see rider income,
         // and check each e-wallet top-up against the GCash/Maya/counter receipt before confirming it.
-        'lazee_staff' => ['riders.manage', 'riders.approve', 'delivery.analytics', 'wallet.view', 'wallet.confirm'],
+        'lazee_staff' => ['riders.manage', 'riders.approve', 'delivery.analytics', 'wallet.view', 'wallet.confirm', 'donations.view'],
+        // Partner (someone backing LazeePH): sees the Support LazeePH donation totals only, never who gave or anything else.
+        'partner' => ['donations.view'],
         // Super admin only: universal dashboard, approving ad content, setting the ad rate card, LazeePH-paid promos.
-        'super_admin' => ['*', 'platform.view', 'ads.approve', 'ads.rates', 'billing.rates', 'promos.platform', 'wallet.view', 'advisor.use'],
+        'super_admin' => ['*', 'platform.view', 'ads.approve', 'ads.rates', 'billing.rates', 'promos.platform', 'wallet.view', 'advisor.use', 'donations.view', 'donations.record'],
     ],
 
     // Kept with the office that owns them, even for the super admin ('*'): only CTRAMO registers tricycle drivers.
@@ -302,5 +304,5 @@ return [
         'limits' => ['tasks' => 2000, 'lists' => 200, 'items' => 300, 'notes' => 1000, 'money_per_month' => 1500, 'goals' => 50],
     ],
 
-    'staff_roles' => ['ctramo_admin', 'responder', 'city_admin', 'commerce_admin', 'lazee_staff', 'super_admin'],
+    'staff_roles' => ['ctramo_admin', 'responder', 'city_admin', 'commerce_admin', 'lazee_staff', 'partner', 'super_admin'],
 ];

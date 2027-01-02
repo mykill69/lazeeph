@@ -20,7 +20,7 @@ const load = {
   drivers: () => import('./Drivers'), bookings: () => import('./Bookings'), reports: () => import('./Reports'),
   settings: () => import('./Settings'), team: () => import('./Team'), business: () => import('./Business'), ads: () => import('./Ads'),
   riders: () => import('./Riders'), delivery: () => import('./DeliveryAnalytics'), billing: () => import('./Billing'),
-  rates: () => import('./ChargeRates'), lazeePromos: () => import('./LazeePromos'), wallet: () => import('./Wallet'),
+  rates: () => import('./ChargeRates'), lazeePromos: () => import('./LazeePromos'), wallet: () => import('./Wallet'), donations: () => import('./Donations'),
   promos: () => import('./Promos'), news: () => import('./Announcements'),
 }
 const page = <M,>(f: () => Promise<M>, pick: (m: M) => React.ComponentType<any>) => lazy(() => f().then((m) => ({ default: pick(m) })))
@@ -34,7 +34,7 @@ const Team = page(load.team, (m) => m.default), BusinessOverview = page(load.bus
 const FoodOrders = page(load.business, (m) => m.FoodOrders), Merchants = page(load.business, (m) => m.Merchants)
 const Ads = page(load.ads, (m) => m.Ads), Riders = page(load.riders, (m) => m.Riders), DeliveryAnalytics = page(load.delivery, (m) => m.DeliveryAnalytics)
 const Billing = page(load.billing, (m) => m.Billing), ChargeRates = page(load.rates, (m) => m.default)
-const LazeePromos = page(load.lazeePromos, (m) => m.default), Wallet = page(load.wallet, (m) => m.default)
+const LazeePromos = page(load.lazeePromos, (m) => m.default), Wallet = page(load.wallet, (m) => m.default), Donations = page(load.donations, (m) => m.default)
 const Promos = page(load.promos, (m) => m.Promos), Announcements = page(load.news, (m) => m.default)
 const Assistant = lazy(() => import('./Assistant'))
 /** Nav item -> its page's code, for fetching on hover. */
@@ -43,7 +43,7 @@ const PRELOAD: Record<string, () => Promise<unknown>> = {
   applications: load.drivers, drivers: load.drivers, bookings: load.bookings, reports: load.reports, 'passenger-reviews': load.settings,
   moderation: load.settings, team: load.team, settings: load.settings, audit: load.settings, business: load.business,
   merchants: load.business, 'food-orders': load.business, ads: load.ads, riders: load.riders, delivery: load.delivery,
-  billing: load.billing, 'charge-rates': load.rates, 'lazee-promos': load.lazeePromos, wallet: load.wallet, promos: load.promos, 'inbox-news': load.news,
+  billing: load.billing, 'charge-rates': load.rates, 'lazee-promos': load.lazeePromos, wallet: load.wallet, donations: load.donations, promos: load.promos, 'inbox-news': load.news,
 }
 
 export default function AdminApp() {
@@ -139,10 +139,10 @@ function Shell({ onLogout }: { onLogout: () => void }) {
   // Each role lands on its own first page, and can open only the pages in its own menu.
   const home = `/admin/${items[0]?.to ?? 'dashboard'}`
   // A business-only account (Kaon + ads) has no SOS or duty duties; nor does LazeePH staff (riders).
-  const lazee = staff.role === 'lazee_staff'
+  const lazee = staff.role === 'lazee_staff' || staff.role === 'partner'
   const business = !can(staff, 'sos.view') && (can(staff, 'commerce.manage') || lazee)
   // Which desk this console is for: the tricycle office only for its own staff.
-  const place = staff.role === 'super_admin' ? 'Platform admin' : lazee ? `${city.app_name} staff` : business ? `${city.app_name} Business` : staff.role === 'city_admin' ? 'City admin' : city.office.short_name
+  const place = staff.role === 'super_admin' ? 'Platform admin' : lazee ? `${city.app_name} ${staff.role === 'partner' ? 'partner' : 'staff'}` : business ? `${city.app_name} Business` : staff.role === 'city_admin' ? 'City admin' : city.office.short_name
   const sos = usePoll<{ total: number; data: any[] }>(can(staff, 'sos.view') ? '/admin/sos?status=open' : null, 5000, 'admin')
   const notes = usePoll<{ notifications: any[]; unread: number }>('/notifications', 15000, 'admin')
 
@@ -277,6 +277,7 @@ function Shell({ onLogout }: { onLogout: () => void }) {
             <Route path="charge-rates" element={<Allowed page="charge-rates" home={home}><ChargeRates /></Allowed>} />
             <Route path="lazee-promos" element={<Allowed page="lazee-promos" home={home}><LazeePromos /></Allowed>} />
             <Route path="wallet" element={<Allowed page="wallet" home={home}><Wallet /></Allowed>} />
+            <Route path="donations" element={<Allowed page="donations" home={home}><Donations /></Allowed>} />
             <Route path="inbox-news" element={<Allowed page="inbox-news" home={home}><Announcements /></Allowed>} />
             <Route path="*" element={<Navigate to={home} replace />} />
           </Routes>

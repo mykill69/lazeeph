@@ -114,7 +114,10 @@ Staff below `super_admin` only ever see their own city. A request for another ci
 | POST | `/passenger/food/padala` | passenger | now requires `weight_kg` (above 0, at most the size's `max_kg`, never over 10). Gas tanks and fuel are refused (`parcel_not_allowed`), too heavy is `parcel_too_heavy` |
 | POST | `/passenger/food/pabakal/quote` | passenger | the fare (base for the first km, then per km) plus each extra store's fee. No separate buying fee any more |
 | GET | `/admin/delivery-pricing` | dashboard.view | Pabakal and Padala prices, LazeePH's cut, and worked examples (town, nearby barangay, CPSU Main) |
-| PUT | `/admin/delivery-pricing` | billing.rates (super admin) | `{ city_id, pabakal: { base, base_km, per_km, extra_store_fee, cut_pct, cut_multi_pct, cut_min, cut_cap }, padala: { base, base_km, per_km, cut_pct, size_fee{}, max_kg{} (at most 10), cut_cap{} } }`. New orders use it at once; a job keeps the cut it was taken with |
+| PUT | `/admin/delivery-pricing` | billing.rates (super admin) | `{ city_id, pabakal: { base, base_km, per_km, extra_store_fee, cut_pct, cut_multi_pct, cut_min, cut_cap, cut_multi_cap }, padala: { base, base_km, per_km, cut_pct, size_fee{}, max_kg{} (at most 10), cut_cap{} } }`. New orders use it at once; a job keeps the cut it was taken with |
+| GET | `/admin/donations` | donations.view (super admin, LazeePH staff, partner) | `?from&to&by=auto|day|week|month&channel&status=counted|voided` plus table `sort/dir/q/per_page`. Returns `totals` (today, week from Monday, month, year, all time), `range` (total, count, average, previous period), `series`, and the paged `donations`. Partners get no name, reference or note |
+| POST | `/admin/donations` | donations.record (super admin) | `{ received_on (not in the future), amount, channel: gcash|bank|cash|other, reference?, donor_name?, note? }`; a channel + reference is recorded once (`duplicate_reference`) |
+| POST | `/admin/donations/{id}/void` | donations.record | `{ reason }`; the entry stays listed but no longer counts (`already_voided` the second time) |
 
 Rider job cards and rider order views carry `lazeeph_fee` (what LazeePH will bill the rider for that job) and, for Padala, `parcel.kg`.
 

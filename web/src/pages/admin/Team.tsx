@@ -16,7 +16,7 @@ type Officer = {
 }
 type TeamData = { staff: Officer[]; barangays: { id: number; name: string }[]; can_deploy: boolean; can_manage: boolean; assignable_roles: string[] }
 
-const ROLE: Record<string, string> = { ctramo_admin: 'CTRAMO admin', responder: 'Responder', city_admin: 'City admin', commerce_admin: 'Business admin', lazee_staff: 'LazeePH staff', super_admin: 'Super admin' }
+const ROLE: Record<string, string> = { ctramo_admin: 'CTRAMO admin', responder: 'Responder', city_admin: 'City admin', commerce_admin: 'Business admin', lazee_staff: 'LazeePH staff', partner: 'Partner (donations only)', super_admin: 'Super admin' }
 const SHIFTS = ['06:00–14:00', '14:00–22:00', '22:00–06:00', '08:00–17:00']
 
 export default function Team() {

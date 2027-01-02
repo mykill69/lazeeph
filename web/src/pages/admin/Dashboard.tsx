@@ -6,7 +6,7 @@ import { TrikeIcon, MOTO_SVG, vehicleOf } from '../../components/icons'
 import { useConfig } from '../../lib/config'
 import { usePoll } from '../../lib/hooks'
 import { BOOKING_LABEL, SOS_LABEL, ago } from '../../lib/format'
-import { Loading, Pill, Stat, can, statusTone, useStaff } from './aui'
+import { Loading, Pill, Stat, can, statusTone, useLoad, useStaff } from './aui'
 import DataTable, { type Col } from './DataTable'
 import DeliveryPricing from './DeliveryPricing'
 
@@ -60,12 +60,16 @@ const TRIP_COLS: Col<any>[] = [
   { key: 'since', label: 'Since', render: (b) => ago(b.created_at), sort: (b) => b.created_at, className: 'text-console-mute' },
 ]
 
+const peso = (n: number) => `₱${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+
 export default function Dashboard() {
   const { city, platform } = useConfig()
   const staff = useStaff()
   const donations = platform.support ?? []
   const nav = useNavigate()
   const ov = usePoll<any>('/admin/overview', 20000, 'admin')
+  // Donation totals (today, week, month, all time) for whoever may see them; one small page of rows comes along.
+  const gifts = useLoad<{ totals: Record<'today' | 'week' | 'month' | 'all_time', number> }>(can(staff, 'donations.view') ? '/admin/donations?per_page=10' : null)
   const live = usePoll<Live>(can(staff, 'live.view') ? '/admin/live' : null, 5000, 'admin')
   const [tab, setTab] = useState<'active' | 'pending'>('active')
   const markers = useMemo(() => liveMarkers(live.data, () => nav('/admin/live'), (id) => nav(`/admin/sos/${id}`)), [live.data, nav])
@@ -86,12 +90,25 @@ export default function Dashboard() {
       </div>
 
       <DeliveryPricing />
-      <section className="c-panel flex flex-wrap items-center justify-between gap-2 p-4" aria-label="Support LazeePH donations">
-        <div><h2 className="font-semibold text-white">Support LazeePH (donations)</h2>
-          <p className="text-sm text-console-mute">{donations.length
-            ? `Shown to passengers: ${donations.map((a) => a.kind).join(', ')}. Donations go straight to that account, outside the app.`
-            : 'No donation account set, so passengers see "Coming soon". Add one in the server settings (SUPPORT_* in .env) when it is ready.'}</p></div>
-        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${donations.length ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>{donations.length ? 'Live' : 'Coming soon'}</span>
+      <section className="c-panel space-y-3 p-4" aria-label="Support LazeePH donations">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div><h2 className="font-semibold text-white">Support LazeePH (donations)</h2>
+            <p className="text-sm text-console-mute">{donations.length
+              ? `Shown to passengers: ${donations.map((a) => a.kind).join(', ')}. Donations go straight to that account, outside the app.`
+              : 'No donation account set, so passengers see "Coming soon". Add one in the server settings (SUPPORT_* in .env) when it is ready.'}</p></div>
+          <div className="flex items-center gap-2">
+            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${donations.length ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>{donations.length ? 'Live' : 'Coming soon'}</span>
+            {can(staff, 'donations.view') && <button className="c-btn-ghost text-xs" onClick={() => nav('/admin/donations')}>Open donations</button>}
+          </div>
+        </div>
+        {gifts.data && (
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <Stat label="Today" value={peso(gifts.data.totals.today)} onClick={() => nav('/admin/donations')} />
+            <Stat label="This week" value={peso(gifts.data.totals.week)} onClick={() => nav('/admin/donations')} />
+            <Stat label="This month" value={peso(gifts.data.totals.month)} onClick={() => nav('/admin/donations')} />
+            <Stat label="All time" value={peso(gifts.data.totals.all_time)} onClick={() => nav('/admin/donations')} />
+          </div>
+        )}
       </section>
 
       <div className="grid gap-5 xl:grid-cols-3">
