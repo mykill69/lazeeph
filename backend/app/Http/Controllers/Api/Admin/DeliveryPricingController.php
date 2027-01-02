@@ -39,7 +39,8 @@ class DeliveryPricingController extends Controller
             'pabakal.base' => 'required|numeric|between:0,500', 'pabakal.base_km' => 'required|numeric|between:0,20', 'pabakal.per_km' => 'required|numeric|between:0,100',
             'pabakal.extra_store_fee' => 'required|numeric|between:0,200',
             'pabakal.cut_pct' => 'required|numeric|between:0,30', 'pabakal.cut_multi_pct' => 'required|numeric|between:0,30', 'pabakal.cut_cap' => 'required|numeric|between:0,200',
-            'pabakal.cut_min' => 'required|numeric|min:0|lte:pabakal.cut_cap',
+            'pabakal.cut_multi_cap' => 'required|numeric|between:0,200',
+            'pabakal.cut_min' => 'required|numeric|min:0|lte:pabakal.cut_cap|lte:pabakal.cut_multi_cap',
             'padala.base' => 'required|numeric|between:0,500', 'padala.base_km' => 'required|numeric|between:0,20', 'padala.per_km' => 'required|numeric|between:0,100',
             'padala.size_fee' => 'required|array', 'padala.max_kg' => 'required|array', 'padala.cut_cap' => 'required|array',
             'padala.size_fee.*' => 'numeric|between:0,500', 'padala.max_kg.*' => 'numeric|between:0.5,'.self::HARD_MAX_KG, 'padala.cut_cap.*' => 'numeric|between:0,200',
@@ -68,7 +69,7 @@ class DeliveryPricingController extends Controller
             $s['food']['padala'] = array_replace($s['food']['padala'] ?? [], [
                 'fare' => ['base' => (float) $q['base'], 'base_km' => (float) $q['base_km'], 'per_km' => (float) $q['per_km']],
                 'size_fee' => $num($q['size_fee']), 'max_kg' => $kg]);
-            $s['earnings']['pabakal_cut'] = ['pct' => (float) $p['cut_pct'], 'multi_pct' => (float) $p['cut_multi_pct'], 'min' => (float) $p['cut_min'], 'cap' => (float) $p['cut_cap']];
+            $s['earnings']['pabakal_cut'] = ['pct' => (float) $p['cut_pct'], 'multi_pct' => (float) $p['cut_multi_pct'], 'min' => (float) $p['cut_min'], 'cap' => (float) $p['cut_cap'], 'multi_cap' => (float) $p['cut_multi_cap']];
             $s['earnings']['padala_cut'] = ['pct' => (float) $q['cut_pct'], 'cap' => $num($q['cut_cap'])];
             $city->update(['settings' => $s]);
             $after = $this->pricing($city->fresh());
@@ -98,7 +99,8 @@ class DeliveryPricingController extends Controller
         return [
             'pabakal' => $pb['fare'] + ['extra_store_fee' => (float) $pb['extra_store_fee'], 'max_stores' => (int) $pb['max_stores'],
                 'cut_pct' => (float) $e['pabakal_cut']['pct'], 'cut_multi_pct' => (float) $e['pabakal_cut']['multi_pct'],
-                'cut_min' => (float) ($e['pabakal_cut']['min'] ?? 0), 'cut_cap' => (float) $e['pabakal_cut']['cap']],
+                'cut_min' => (float) ($e['pabakal_cut']['min'] ?? 0), 'cut_cap' => (float) $e['pabakal_cut']['cap'],
+                'cut_multi_cap' => (float) ($e['pabakal_cut']['multi_cap'] ?? $e['pabakal_cut']['cap'])],
             'padala' => $pd['fare'] + ['size_fee' => $pd['size_fee'], 'max_kg' => $pd['max_kg'],
                 'cut_pct' => (float) $e['padala_cut']['pct'], 'cut_cap' => $e['padala_cut']['cap']],
         ];

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { act, apost, change, ErrorNote, Loading, PageHead, Pill, swap, useLoad, toast } from './aui'
 import DataTable, { type Col } from './DataTable'
+import DeliveryPricing from './DeliveryPricing'
 
 type Fees = { store_commission_pct: number; job_fee: number; job_fee_pabakal: number; job_fee_padala: number }
 type Change = {
@@ -64,7 +65,7 @@ export default function ChargeRates() {
 
   return (
     <div className="space-y-6">
-      <PageHead title="Charge rates" subtitle={`What LazeePH charges in ${data.city.name}. A new rate starts on the date you choose. Jobs taken before that keep the rate they started with.`}
+      <PageHead title="Charge rates" subtitle={`What LazeePH charges in ${data.city.name}. Kaon and store rates start on the date you choose; Pabakal and Padala changes apply to new jobs at once. Jobs taken before a change keep the rate they started with.`}
         actions={data.can_edit && !form ? <button className="c-btn-primary" onClick={() => setForm(true)}>New rates</button> : undefined} />
 
       <section className="grid gap-3 sm:grid-cols-4">
@@ -78,6 +79,7 @@ export default function ChargeRates() {
           </div>
         ))}
       </section>
+      <DeliveryPricing />
       {!r.enabled && <p className="text-sm text-amber-300">Charging is turned off on the Billing page, so no fees are recorded right now.</p>}
 
       {form && (

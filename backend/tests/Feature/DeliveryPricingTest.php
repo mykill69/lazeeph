@@ -17,7 +17,7 @@ class DeliveryPricingTest extends TestCase
     {
         return array_replace_recursive([
             'city_id' => $this->city()->id,
-            'pabakal' => ['base' => 50, 'base_km' => 3, 'per_km' => 12, 'extra_store_fee' => 15, 'cut_pct' => 20, 'cut_multi_pct' => 20, 'cut_min' => 5, 'cut_cap' => 30],
+            'pabakal' => ['base' => 50, 'base_km' => 3, 'per_km' => 12, 'extra_store_fee' => 15, 'cut_pct' => 20, 'cut_multi_pct' => 20, 'cut_min' => 5, 'cut_cap' => 30, 'cut_multi_cap' => 12],
             'padala' => ['base' => 50, 'base_km' => 3, 'per_km' => 12, 'cut_pct' => 10,
                 'size_fee' => ['small' => 0, 'medium' => 15, 'large' => 30], 'max_kg' => ['small' => 3, 'medium' => 6, 'large' => 10],
                 'cut_cap' => ['small' => 10, 'medium' => 15, 'large' => 20]],
@@ -32,6 +32,9 @@ class DeliveryPricingTest extends TestCase
         // CPSU Main (19 km): ₱205; LazeePH never more than ₱20 on a Pabakal, ₱10 on a small Padala.
         $far = collect($res->json('examples'))->firstWhere('km', 19);
         $this->assertEquals([205, 20, 10], [$far['pabakal']['fee'], $far['pabakal']['lazeeph'], $far['padala_small']['lazeeph']]);
+        // More stores: 15% of fare + one store fee, never over ₱20 however many stores (town 2 km: 15% of ₱60 = ₱9).
+        $town = collect($res->json('examples'))->firstWhere('km', 2);
+        $this->assertEquals([5, 9, 20], [$town['pabakal']['lazeeph'], $town['pabakal_more']['lazeeph'], $far['pabakal_more']['lazeeph']]);
         $this->actingAs($this->staff('city_admin'))->putJson('/api/v1/admin/delivery-pricing', $this->body())->assertForbidden();
 
         $sa = $this->staff('super_admin');
@@ -45,7 +48,8 @@ class DeliveryPricingTest extends TestCase
         $this->assertEquals(50, $c->setting('food.pabakal.fare.base'));
         $this->assertSame(3000.0, (float) $c->setting('food.pabakal.max_budget'), 'other Pabakal settings are kept');
         $this->actingAs($sa)->putJson('/api/v1/admin/delivery-pricing', $this->body(['pabakal' => ['cut_min' => 40]]))->assertStatus(422); // above the cap
-        $this->assertEquals(['pct' => 20, 'multi_pct' => 20, 'min' => 5, 'cap' => 30], $c->setting('earnings.pabakal_cut'));
+        $this->actingAs($sa)->putJson('/api/v1/admin/delivery-pricing', $this->body(['pabakal' => ['cut_min' => 15]]))->assertStatus(422); // above the more-stores cap
+        $this->assertEquals(['pct' => 20, 'multi_pct' => 20, 'min' => 5, 'cap' => 30, 'multi_cap' => 12], $c->setting('earnings.pabakal_cut'));
         // The apps' public config is rebuilt at once.
         $this->getJson('/api/v1/config?city='.$c->slug)->assertOk();
     }

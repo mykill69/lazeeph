@@ -14,13 +14,13 @@ export type Statement = {
 }
 /** The rider job fees in words, e.g. "10% of each Pabakal fee (15% with more stores), up to ₱20; ... ₱5 per Kaon delivery". */
 export const jobFees = (r: Rates) => [
-  r.pabakal_cut && `${r.pabakal_cut.pct}% of each Pabakal fee (${r.pabakal_cut.multi_pct}% with more stores), ${r.pabakal_cut.min ? `at least ${peso(r.pabakal_cut.min)}, ` : ''}up to ${peso(r.pabakal_cut.cap)}`,
+  r.pabakal_cut && `${r.pabakal_cut.pct}% of each Pabakal fee (${r.pabakal_cut.multi_pct}% with more stores, up to ${peso(r.pabakal_cut.multi_cap ?? r.pabakal_cut.cap)}), ${r.pabakal_cut.min ? `at least ${peso(r.pabakal_cut.min)}, ` : ''}up to ${peso(r.pabakal_cut.cap)} with one store`,
   r.padala_cut && `${r.padala_cut.pct}% of each Padala fee, up to ${Object.values(r.padala_cut.cap).map(peso).join(' / ')} by size`,
   `${peso(r.job_fee)} per Kaon delivery`,
 ].filter(Boolean).join('; ')
 const peso = (n: number) => `₱${Number.isInteger(n) ? n : n.toFixed(2)}`
 export type Rates = { enabled: boolean; store_commission_pct: number; job_fee: number; job_fee_pabakal: number; job_fee_padala: number
-  pabakal_cut?: { pct: number; multi_pct: number; min?: number; cap: number } | null; padala_cut?: { pct: number; cap: Record<string, number> } | null; due_days: number; pause_when_overdue: boolean; pay_note: string }
+  pabakal_cut?: { pct: number; multi_pct: number; min?: number; cap: number; multi_cap?: number } | null; padala_cut?: { pct: number; cap: Record<string, number> } | null; due_days: number; pause_when_overdue: boolean; pay_note: string }
 export type Ledger = {
   range: { from: string; to: string }; totals: LedgerSum; this_week: LedgerSum
   entries: { data: LedgerEntry[]; current_page: number; last_page: number }

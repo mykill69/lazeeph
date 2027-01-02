@@ -89,7 +89,7 @@ return [
         //  - Padala: pct of the fee, never more than the cap for the parcel's size.
         // Billed weekly; an unpaid bill pauses the account due_days after the week ends, if pause_when_overdue.
         'earnings' => ['enabled' => true, 'store_commission_pct' => 10, 'job_fee' => 5, 'job_fee_pabakal' => 5, 'job_fee_padala' => 5,
-            'pabakal_cut' => ['pct' => 10, 'multi_pct' => 15, 'min' => 5, 'cap' => 20],
+            'pabakal_cut' => ['pct' => 10, 'multi_pct' => 15, 'min' => 5, 'cap' => 20, 'multi_cap' => 20],
             'padala_cut' => ['pct' => 10, 'cap' => ['small' => 10, 'medium' => 15, 'large' => 20]],
             'due_days' => 7, 'pause_when_overdue' => true,
             'pay_note' => 'Pay at the LazeePH office or by bank deposit to LazeePH\'s business account. Give your statement number.'],

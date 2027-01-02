@@ -70,7 +70,7 @@ class EarningsService
     /**
      * LazeePH's share of a Pabakal or Padala job as [rate %, pesos]; null for other jobs (Kaon pays the flat job_fee).
      * Pabakal: pct of the distance fare; with extra stores, multi_pct of the fare plus ONE extra-store fee (more stores
-     * never raise it); never below min. Padala: pct of the fee. Both never more than their cap (Padala's by parcel size).
+     * never raise it); never below min, never over cap (multi_cap with more stores). Padala: pct of the fee. Both never more than their cap (Padala's by parcel size).
      */
     public static function riderCut(FoodOrder $o, array $earnings): ?array
     {
@@ -85,7 +85,8 @@ class EarningsService
             $one = $ok ? min($extra, isset($ok[0]['fee']) ? (float) $ok[0]['fee'] : $extra / count($ok)) : 0;
             $base = $fee - $extra + $one;
             // At least min (a town job is a flat ₱5, not ₱4.50), at most cap; record() still never bills over the fee.
-            return [$pct, round(min(max($base * $pct / 100, (float) ($c['min'] ?? 0)), (float) $c['cap']), 2)];
+            $cap = $ok ? (float) ($c['multi_cap'] ?? $c['cap']) : (float) $c['cap'];
+            return [$pct, round(min(max($base * $pct / 100, (float) ($c['min'] ?? 0)), $cap), 2)];
         }
         if ($o->type === 'padala') {
             $cap = (float) ($c['cap'][$o->parcel_size] ?? max($c['cap']));

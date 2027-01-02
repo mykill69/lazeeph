@@ -4,7 +4,7 @@ import { apost, ErrorNote, toast, useLoad } from './aui'
 type Sizes = { small: number; medium: number; large: number }
 type Fare = { base: number; base_km: number; per_km: number }
 type Pricing = {
-  pabakal: Fare & { extra_store_fee: number; max_stores: number; cut_pct: number; cut_multi_pct: number; cut_min: number; cut_cap: number }
+  pabakal: Fare & { extra_store_fee: number; max_stores: number; cut_pct: number; cut_multi_pct: number; cut_min: number; cut_cap: number; cut_multi_cap: number }
   padala: Fare & { size_fee: Sizes; max_kg: Sizes; cut_pct: number; cut_cap: Sizes }
 }
 type Cut = { fee: number; lazeeph: number }
@@ -38,7 +38,7 @@ export default function DeliveryPricing() {
       const out = await apost<Pick<Data, 'pricing' | 'examples'>>('/admin/delivery-pricing', {
         city_id: data.city.id,
         pabakal: { base: n('pabakal.base'), base_km: n('pabakal.base_km'), per_km: n('pabakal.per_km'), extra_store_fee: n('pabakal.extra_store_fee'),
-          cut_pct: n('pabakal.cut_pct'), cut_multi_pct: n('pabakal.cut_multi_pct'), cut_min: n('pabakal.cut_min'), cut_cap: n('pabakal.cut_cap') },
+          cut_pct: n('pabakal.cut_pct'), cut_multi_pct: n('pabakal.cut_multi_pct'), cut_min: n('pabakal.cut_min'), cut_cap: n('pabakal.cut_cap'), cut_multi_cap: n('pabakal.cut_multi_cap') },
         padala: { base: n('padala.base'), base_km: n('padala.base_km'), per_km: n('padala.per_km'), cut_pct: n('padala.cut_pct'),
           size_fee: sizes('size_fee'), max_kg: sizes('max_kg'), cut_cap: sizes('cut_cap') },
       }, 'PUT')
@@ -68,7 +68,7 @@ export default function DeliveryPricing() {
             <div className="rounded-xl bg-console-panel2 p-3 text-sm">
               <p className="font-semibold text-white">Pabakal</p>
               <p className="mt-1 text-console-mute">Fee: <b className="text-white">{peso(pb.base)}</b> for the first {pb.base_km} km, then <b className="text-white">{peso(pb.per_km)}</b> a km. Each extra store <b className="text-white">+{peso(pb.extra_store_fee)}</b> (up to {pb.max_stores} stores).</p>
-              <p className="mt-1 text-console-mute">LazeePH gets <b className="text-white">{pb.cut_pct}%</b>, or <b className="text-white">{pb.cut_multi_pct}%</b> of the fee plus one store fee with more stores; at least <b className="text-white">{peso(pb.cut_min)}</b>, never over <b className="text-white">{peso(pb.cut_cap)}</b>.</p>
+              <p className="mt-1 text-console-mute">LazeePH gets <b className="text-white">{pb.cut_pct}%</b> with one store (never over <b className="text-white">{peso(pb.cut_cap)}</b>), or <b className="text-white">{pb.cut_multi_pct}%</b> of the fee plus one store fee with more stores (never over <b className="text-white">{peso(pb.cut_multi_cap)}</b>, however many stores); at least <b className="text-white">{peso(pb.cut_min)}</b>.</p>
             </div>
             <div className="rounded-xl bg-console-panel2 p-3 text-sm">
               <p className="font-semibold text-white">Padala</p>
@@ -107,7 +107,8 @@ export default function DeliveryPricing() {
               {num('pabakal.cut_pct', 'LazeePH, 1 store (%)', pb.cut_pct, { max: 30 })}
               {num('pabakal.cut_multi_pct', 'LazeePH, more stores (%)', pb.cut_multi_pct, { max: 30 })}
               {num('pabakal.cut_min', 'LazeePH at least (₱)', pb.cut_min, { max: 200 })}
-              {num('pabakal.cut_cap', 'LazeePH never over (₱)', pb.cut_cap, { max: 200 })}
+              {num('pabakal.cut_cap', 'LazeePH max, 1 store (₱)', pb.cut_cap, { max: 200 })}
+              {num('pabakal.cut_multi_cap', 'LazeePH max, more stores (₱)', pb.cut_multi_cap, { max: 200 })}
             </div>
           </fieldset>
           <fieldset className="space-y-2">
